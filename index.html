@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+< lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biologiste Omar Benahmed | Portail Scientifique</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<>
+
+    <header class="navbar">
+        <div class="logo">Biologiste <span>Omar Benahmed</span></div>
+        <nav>
+            <a href="#accueil">Accueil</a>
+            <a href="#disciplines">Disciplines</a>
+        </nav>
+    </header>
+
+    <section id="accueil" class="hero">
+        <div class="hero-content">
+            <span class="badge">PORTAIL ACADÉMIQUE & SCIENTIFIQUE</span>
+            <h1>Biologiste Omar Benahmed</h1>
+            <p class="intro-text">
+                Bienvenue sur mon espace dédié aux sciences de la vie et de la terre. En tant qu'étudiant passionné de biologie, j'ai conçu cette plateforme pour partager tout ce que j'ai étudié et compris : cours, schémas, figures et vidéos explicatives afin de vous aider à devenir biologiste.
+            </p>
+            <a href="#disciplines" class="btn-primary">Découvrir les disciplines</a>
+        </div>
+        <div class="hero-media">
+            <img src="images/intro-human.jpg" alt="Biologie humaine" class="hero-img">
+        </div>
+    </section>
+
+    <section id="disciplines" class="disciplines-section">
+        <h2>Les Branches Scientifiques</h2>
+        <p class="subtitle">Sélectionnez une branche pour accéder à la vidéo et aux axes du cours</p>
+        <div class="grid-container" id="branches-grid"></div>
+    </section>
+
+    <section id="explorateur" class="explorer-modal hidden">
+        <div class="explorer-container">
+            <button class="close-btn" onclick="closeExplorer()">✕ Retour aux branches</button>
+
+            <div class="explorer-header">
+                <h2 id="exp-title">Titre</h2>
+                <p id="exp-desc">Description</p>
+            </div>
+
+            <div class="explorer-workspace">
+                <div class="video-stage">
+                    <div class="hint-bar" id="video-caption">Vidéo du cours</div>
+                    <div class="video-box" id="video-area"></div>
+                </div>
+
+                <div class="content-panel">
+                    <div class="breadcrumb" id="breadcrumb">Axes du chapitre</div>
+                    <h3>Les axes de <span id="axes-branch-name"></span></h3>
+                    <div class="axes-list" id="axes-list"></div>
+
+                    <div class="axe-detail-box" id="axe-detail-box">
+                        <h4 id="detail-title">Sélectionnez un axe</h4>
+                        <div id="detail-body"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Résumé complet de l'axe sélectionné + simulateurs interactifs -->
+            <div id="axe-summary-section" class="axe-summary-section"></div>
+        </div>
+    </section>
+<footer>
+    <p>© 2026 Biologiste Omar Benahmed - Tous droits réservés</p>
+  </footer>
+  <script src="script.js"></script>
+  <script src="biochimie-glucides.js"></script>
+<script src="bio-cellulaire-cours.js"></script>
+<script src="biostatistique-cours.js"></script>
+<script src="thermodynamique-mecanique-v2_3.js"></script>
+<script src="techniques-analyse.js"></script>
+<script src="informations-branch.js"></script>
+</body>
+</html>
