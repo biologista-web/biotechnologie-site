@@ -3081,4 +3081,19 @@ function closeExplorer() {
       drawSimGl(ctx, MODES[mIdx].id, sIdx, vals, t);
     }, 35);
   };
-})();
+})();// تغليف جميع الجداول تلقائياً لتعمل بسلاسة على الهاتف
+const wrapTables = () => {
+  document.querySelectorAll('table').forEach((table) => {
+    if (!table.parentElement.classList.contains('table-responsive')) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-responsive';
+      table.parentNode.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    }
+  });
+};
+
+// مراقبة أي محتوى جديد يُضاف للصفحة وتطبيق التغليف عليه فوراً
+const observer = new MutationObserver(wrapTables);
+observer.observe(document.body, { childList: true, subtree: true });
+wrapTables();
