@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TP Biologie Cellulaire — Simulateur de Microscopie Photonique | Biologiste Omar Benahmed</title>
+<style>
+  :root {
+    --bg: #060b16;
+    --bg-card: #0f172a;
+    --bg-panel: #1e293b;
+    --bg-input: #09101f;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #10b981;
+    --accent: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --radius: 14px;
+    --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --mono: 'Consolas', 'Fira Code', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #091326 0%, #064e3b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 15px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .header-inner {
+    max-width: 1480px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 {
+    font-size: 1.22rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .designer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+  }
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #022c22; }
+  .btn-accent { background: var(--accent); color: #082f49; }
+  .btn-warn { background: var(--warn); color: #451a03; }
+  .btn-secondary { background: var(--bg-panel); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+  /* Barre des 7 étapes */
+  .protocol-bar {
+    max-width: 1480px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+  }
+  .steps-track {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 1100px) { .steps-track { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 640px) { .steps-track { grid-template-columns: repeat(2, 1fr); } }
+
+  .step-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.77rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .step-pill .num { font-weight: 800; color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; display: block; }
+  .step-pill .lbl { font-weight: 700; color: var(--text); }
+  .step-pill.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(16, 185, 129, 0.15));
+    border-color: var(--accent);
+  }
+  .step-pill.active .num { color: var(--accent); }
+  .step-pill.done {
+    border-color: var(--primary);
+    background: rgba(16, 185, 129, 0.12);
+  }
+  .step-pill.done .num { color: var(--primary); }
+
+  /* Grille principale */
+  .lab-grid {
+    max-width: 1480px;
+    margin: 16px auto 40px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 335px 1fr 335px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1260px) { .lab-grid { grid-template-columns: 310px 1fr; } }
+  @media (max-width: 880px) { .lab-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 11px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Paillasse */
+  .sample-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 11px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .sample-card:hover { border-color: var(--accent); }
+  .sample-card.selected {
+    border-color: var(--primary);
+    background: rgba(16, 185, 129, 0.14);
+  }
+  .sample-card h4 { font-size: 0.88rem; color: #fff; }
+  .sample-card p { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+  .bench-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 10px;
+  }
+  .bench-step-btn {
+    width: 100%;
+    justify-content: space-between;
+    text-align: left;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  .bench-step-btn:hover:not(:disabled) { border-color: var(--accent); }
+  .bench-step-btn.completed {
+    border-color: var(--primary);
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+  }
+  .bench-step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Animation Lame & Lamelle */
+  .slide-preview-box {
+    margin-top: 12px;
+    background: #060b14;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .glass-slide {
+    width: 210px;
+    height: 66px;
+    margin: 6px auto;
+    background: linear-gradient(135deg, rgba(148, 163, 184, 0.18), rgba(226, 232, 240, 0.08));
+    border: 1.5px solid rgba(148, 163, 184, 0.45);
+    border-radius: 6px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .specimen-blob { width: 32px; height: 20px; border-radius: 50%; opacity: 0; transition: all 0.4s ease; }
+  .stain-drop { width: 42px; height: 42px; border-radius: 50%; position: absolute; opacity: 0; transition: all 0.4s ease; }
+  .coverslip {
+    width: 54px; height: 54px;
+    border: 1.5px solid rgba(56, 189, 248, 0.75);
+    background: rgba(56, 189, 248, 0.12);
+    position: absolute;
+    transform: rotate(-18deg) translateY(-28px);
+    opacity: 0;
+    transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .coverslip.placed { transform: rotate(0deg) translateY(0px); opacity: 1; }
+
+  /* ZONE CENTRALE : VUE EXTERNE DU MICROSCOPE + VUE OCULAIRE */
+  .hud-top {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-panel);
+    padding: 9px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 0.82rem;
+  }
+  .hud-item span { color: var(--accent); font-weight: 800; font-family: var(--mono); }
+
+  .dual-stage-container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    align-items: center;
+    width: 100%;
+  }
+  @media (max-width: 1050px) { .dual-stage-container { grid-template-columns: 1fr; } }
+
+  .microscope-rig-box {
+    background: radial-gradient(circle at 50% 45%, #111c33 0%, #050914 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .rig-title {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+  }
+  canvas#rigCanvas {
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+  }
+
+  .eyepiece-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .eyepiece-frame {
+    width: 100%;
+    max-width: 390px;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: #020408;
+    border: 11px solid #1e293b;
+    box-shadow: 0 0 0 3px #334155, inset 0 0 40px rgba(0,0,0,0.95), 0 14px 36px rgba(0,0,0,0.65);
+    position: relative;
+    overflow: hidden;
+  }
+  canvas#microscopeCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  canvas#microscopeCanvas:active { cursor: grabbing; }
+
+  .scale-bar-overlay {
+    position: absolute;
+    bottom: 24px;
+    right: 54px;
+    background: rgba(2, 6, 23, 0.76);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: #fff;
+    pointer-events: none;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .scale-line { height: 3px; background: #fff; margin-bottom: 2px; width: 48px; }
+
+  .guide-banner {
+    width: 100%;
+    margin-top: 14px;
+    background: rgba(56, 189, 248, 0.11);
+    border-left: 4px solid var(--accent);
+    padding: 11px 13px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .guide-banner strong { color: #7dd3fc; display: block; margin-bottom: 2px; }
+
+  .alert-toast {
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: none;
+  }
+  .alert-toast.warn { display: block; background: rgba(245, 158, 11, 0.16); border: 1px solid var(--warn); color: #fde68a; }
+  .alert-toast.danger { display: block; background: rgba(239, 68, 68, 0.18); border: 1px solid var(--danger); color: #fca5a5; }
+  .alert-toast.ok { display: block; background: rgba(16, 185, 129, 0.16); border: 1px solid var(--primary); color: #6ee7b7; }
+
+  .legend-box {
+    margin-top: 11px;
+    width: 100%;
+    background: #09101f;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Réglages Droite */
+  .control-group {
+    margin-bottom: 12px;
+    background: var(--bg-panel);
+    padding: 10px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #e2e8f0;
+  }
+  .control-label span { color: var(--accent); font-family: var(--mono); }
+  input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+  .obj-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .obj-btn {
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 4px;
+    font-size: 0.79rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .obj-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+  .obj-btn.oil { border-style: dashed; }
+
+  .xy-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 38px);
+    gap: 5px;
+    justify-content: center;
+    margin-top: 5px;
+  }
+  .xy-btn {
+    background: var(--bg-input);
+    color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    height: 34px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .xy-btn:hover { border-color: var(--accent); background: #1e293b; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .quiz-q {
+    background: var(--bg-panel);
+    padding: 11px 13px;
+    border-radius: 10px;
+    margin-bottom: 11px;
+    border: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .quiz-opt {
+    display: block;
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: var(--bg-input);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.84rem;
+  }
+  pre.code-box {
+    background: #050811;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: #93c5fd;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🔬 TP Biologie Cellulaire — Simulateur de Microscopie Photonique</h1>
+      <div class="designer-badge">🧬 Conçu par Biologiste Omar Benahmed • مصمم بواسطة Biologiste Omar Benahmed</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="openModal('reportModal')">📋 Compte-Rendu & Évaluation TP</button>
+      <button class="btn btn-accent" onclick="openModal('embedModal')">&lt;/&gt; Code d'intégration Site</button>
+      <button class="btn btn-danger" onclick="resetLab()">🔄 Recommencer le TP</button>
+    </div>
+  </div>
+</header>
+
+<div class="protocol-bar">
+  <div class="steps-track">
+    <div class="step-pill active" id="pill-1" onclick="jumpStep(1)"><span class="num">Étape 1</span><span class="lbl">Choix de l'échantillon</span></div>
+    <div class="step-pill" id="pill-2" onclick="jumpStep(2)"><span class="num">Étape 2</span><span class="lbl">Préparation Lame/Lamelle</span></div>
+    <div class="step-pill" id="pill-3" onclick="jumpStep(3)"><span class="num">Étape 3</span><span class="lbl">Allumage & Platine</span></div>
+    <div class="step-pill" id="pill-4" onclick="jumpStep(4)"><span class="num">Étape 4</span><span class="lbl">Mise au point x4 (Macro)</span></div>
+    <div class="step-pill" id="pill-5" onclick="jumpStep(5)"><span class="num">Étape 5</span><span class="lbl">Objectif x10 & Diaphragme</span></div>
+    <div class="step-pill" id="pill-6" onclick="jumpStep(6)"><span class="num">Étape 6</span><span class="lbl">Fort grossissement x40</span></div>
+    <div class="step-pill" id="pill-7" onclick="jumpStep(7)"><span class="num">Étape 7</span><span class="lbl">Immersion x100 & Schéma</span></div>
+  </div>
+</div>
+
+<main class="lab-grid">
+  <!-- COLONNE GAUCHE : PAILLASSE -->
+  <section class="card">
+    <div class="card-title">
+      <span>🧪 1. Paillasse & Préparation</span>
+      <span style="font-size:0.74rem; color:var(--primary);" id="prepStatusBadge">En cours</span>
+    </div>
+
+    <div class="sample-card selected" id="sample-oignon" onclick="selectSample('oignon')">
+      <h4>🧅 Épiderme d'Oignon (Allium cepa)</h4>
+      <p>Cellule végétale : paroi pectocellulosique, noyau, vacuole.</p>
+    </div>
+
+    <div class="sample-card" id="sample-buccale" onclick="selectSample('buccale')">
+      <h4>🧫 Épithélium Buccal Humain</h4>
+      <p>Cellule animale : membrane souple, cytoplasme, noyau central.</p>
+    </div>
+
+    <div class="sample-card" id="sample-elodee" onclick="selectSample('elodee')">
+      <h4>🌿 Feuille d'Élodée (Elodea canadensis)</h4>
+      <p>Cellule chlorophyllienne : chloroplastes mobiles (cyclose).</p>
+    </div>
+
+    <div class="sample-card" id="sample-bacteries" onclick="selectSample('bacteries')">
+      <h4>🦠 Frottis Bactérien (Cocci & Bacilles)</h4>
+      <p>Procaryotes (1–3 µm) : nécessite l'immersion x100 + huile.</p>
+    </div>
+
+    <div class="bench-actions">
+      <button class="bench-step-btn" id="btn-prelever" onclick="doPrep('prelever')">
+        <span>1. Prélever et déposer sur la lame</span>
+        <span id="chk-prelever">⬜</span>
+      </button>
+      <button class="bench-step-btn" id="btn-colorer" onclick="doPrep('colorer')" disabled>
+        <span id="lbl-colorer">2. Colorer (Bleu de méthylène)</span>
+        <span id="chk-colorer">⬜</span>
+      </button>
+      <button class="bench-step-btn" id="btn-lamelle" onclick="doPrep('lamelle')" disabled>
+        <span>3. Poser la lamelle à 45°</span>
+        <span id="chk-lamelle">⬜</span>
+      </button>
+      <button class="bench-step-btn" id="btn-platine" onclick="doPrep('platine')" disabled>
+        <span>4. Placer la lame sous le microscope</span>
+        <span id="chk-platine">⬜</span>
+      </button>
+    </div>
+
+    <div class="slide-preview-box">
+      <div style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">LAME PORTE-OBJET SUR PAILLASSE</div>
+      <div class="glass-slide">
+        <div class="stain-drop" id="visStain"></div>
+        <div class="specimen-blob" id="visSpecimen"></div>
+        <div class="coverslip" id="visCoverslip"></div>
+      </div>
+      <div style="font-size:0.74rem; color:#94a3b8;" id="slideCaption">Lame vierge prête sur la paillasse</div>
+    </div>
+  </section>
+
+  <!-- COLONNE CENTRALE : MICROSCOPE EN VUE EXTERNE + OCULAIRE -->
+  <section class="card">
+    <div class="hud-top">
+      <div class="hud-item">Oculaire : <span>x10</span></div>
+      <div class="hud-item">Objectif : <span id="hudObj">x4</span></div>
+      <div class="hud-item">Grossissement Total : <span id="hudTotal">x40</span></div>
+      <div class="hud-item">Netteté : <span id="hudFocus">0%</span></div>
+    </div>
+
+    <div class="dual-stage-container">
+      <!-- VUE EXTERNE EN DIRECT DU MICROSCOPE ET DE L'ÉCHANTILLON SUR LA PLATINE -->
+      <div class="microscope-rig-box">
+        <div class="rig-title">🔬 Vue Externe : Échantillon sur Platine</div>
+        <canvas id="rigCanvas" width="280" height="390"></canvas>
+        <div style="font-size:0.72rem; color:var(--text-muted); text-align:center; margin-top:6px;">
+          Observez la lame + lamelle fixée sous l'objectif, le faisceau lumineux et la montée de la platine !
+        </div>
+      </div>
+
+      <!-- VUE INTERNE DANS L'OCULAIRE -->
+      <div class="eyepiece-column">
+        <div class="rig-title">👁️ Vue dans l'Oculaire (Champ Microscopique)</div>
+        <div class="eyepiece-frame">
+          <canvas id="microscopeCanvas" width="420" height="420"></canvas>
+          <div class="scale-bar-overlay" id="scaleOverlay" style="display:none;">
+            <div class="scale-line"></div>
+            <div id="scaleText">250 µm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="alertToast" class="alert-toast"></div>
+
+    <div class="guide-banner">
+      <strong id="guideTitle">Étape 1 & 2 : Préparation de la lame mince sur la paillasse</strong>
+      <span id="guideDesc">Préparez votre lame à gauche puis cliquez sur « 4. Placer la lame sous le microscope » pour la voir s'installer sur la platine entre les valets.</span>
+    </div>
+
+    <div class="legend-box">
+      <strong style="color:#fff;">🔍 Structures observables & légende biologique :</strong>
+      <div id="legendContent" style="margin-top:4px; color:var(--text-muted);">
+        Installez la lame sur la platine du microscope et allumez la lampe pour observer l'échantillon.
+      </div>
+    </div>
+  </section>
+
+  <!-- COLONNE DROITE : COMMANDES -->
+  <section class="card">
+    <div class="card-title">
+      <span>⚙️ 2. Réglages du Microscope</span>
+      <button class="btn btn-secondary" style="padding:4px 9px; font-size:0.74rem;" onclick="autoFocusHint()">💡 Aide réglage</button>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>💡 Lampe & Rhéostat lumineux</span>
+        <span id="valLight">0% (Éteint)</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-warn" id="btnPower" style="padding:6px 10px; font-size:0.79rem;" onclick="togglePower()">Allumer</button>
+        <input type="range" id="sliderLight" min="0" max="100" value="0" oninput="updateControls()">
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>🔭 Tourelle Porte-Objectifs</span>
+        <span id="valObjLabel">x4 (Faible)</span>
+      </div>
+      <div class="obj-grid">
+        <button class="obj-btn active" id="obj-4" onclick="setObjective(4)">x4</button>
+        <button class="obj-btn" id="obj-10" onclick="setObjective(10)">x10</button>
+        <button class="obj-btn" id="obj-40" onclick="setObjective(40)">x40</button>
+        <button class="obj-btn oil" id="obj-100" onclick="setObjective(100)">x100</button>
+      </div>
+      <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:0.76rem; color:var(--text-muted);">💧 Huile à immersion :</span>
+        <button class="btn btn-secondary" id="btnOil" style="padding:4px 9px; font-size:0.75rem;" onclick="toggleOil()">Non déposée</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>🎛️ Vis Macrométrique (Monte platine)</span>
+        <span id="valMacro">15</span>
+      </div>
+      <input type="range" id="sliderMacro" min="0" max="100" value="15" oninput="updateControls()">
+      <div style="font-size:0.71rem; color:#fca5a5; margin-top:3px;">⚠️ Interdite aux objectifs x40 et x100 (casse la lame).</div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>🎚️ Vis Micrométrique (Netteté fine)</span>
+        <span id="valMicro">0</span>
+      </div>
+      <input type="range" id="sliderMicro" min="-25" max="25" value="0" oninput="updateControls()">
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>🔆 Diaphragme (Contraste)</span>
+        <span id="valIris">50%</span>
+      </div>
+      <input type="range" id="sliderIris" min="10" max="100" value="50" oninput="updateControls()">
+    </div>
+
+    <div class="control-group" style="margin-bottom:0;">
+      <div class="control-label">
+        <span>🧭 Déplacement de la lame (X/Y)</span>
+        <span id="valXY">0, 0</span>
+      </div>
+      <div class="xy-pad">
+        <div></div>
+        <button class="xy-btn" onclick="moveStage(0, -18)">▲</button>
+        <div></div>
+        <button class="xy-btn" onclick="moveStage(-18, 0)">◀</button>
+        <button class="xy-btn" onclick="moveStage(0, 0, true)" title="Centrer">●</button>
+        <button class="xy-btn" onclick="moveStage(18, 0)">▶</button>
+        <div></div>
+        <button class="xy-btn" onclick="moveStage(0, 18)">▼</button>
+        <div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal Compte-Rendu -->
+<div class="modal-backdrop" id="reportModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📋 Compte-Rendu de TP & Auto-Évaluation — Biologiste Omar Benahmed</h3>
+      <button class="btn btn-secondary" onclick="closeModal('reportModal')">✕ Fermer</button>
+    </div>
+    <div style="background:var(--bg-panel); padding:11px 13px; border-radius:10px; margin-bottom:13px;">
+      <strong style="color:var(--primary);">Bilan de votre manipulation pratique :</strong>
+      <ul id="practicalSummary" style="margin-left:18px; margin-top:6px; font-size:0.85rem; color:#e2e8f0;"></ul>
+    </div>
+    <div class="quiz-q">
+      <strong>1. Pourquoi commence-t-on toujours l'observation microscopique par le plus faible grossissement (objectif x4) ?</strong>
+      <label class="quiz-opt"><input type="radio" name="q1" value="a"> Champ large et grande distance frontale évitant d'écraser la lame.</label>
+      <label class="quiz-opt"><input type="radio" name="q1" value="b"> L'objectif x4 nécessite de l'huile à immersion.</label>
+    </div>
+    <div class="quiz-q">
+      <strong>2. Avec un oculaire x10 et un objectif x40, quel est le grossissement total ?</strong>
+      <label class="quiz-opt"><input type="radio" name="q2" value="a"> x50</label>
+      <label class="quiz-opt"><input type="radio" name="q2" value="b"> x400 (G_total = G_oculaire × G_objectif)</label>
+    </div>
+    <div class="quiz-q">
+      <strong>3. Quelle vis utilise-t-on exclusivement aux objectifs x40 et x100 ?</strong>
+      <label class="quiz-opt"><input type="radio" name="q3" value="a"> La vis micrométrique uniquement.</label>
+      <label class="quiz-opt"><input type="radio" name="q3" value="b"> La vis macrométrique.</label>
+    </div>
+    <div class="quiz-q">
+      <strong>4. Pourquoi pose-t-on la lamelle à 45° sur la préparation ?</strong>
+      <label class="quiz-opt"><input type="radio" name="q4" value="a"> Pour chasser l'air et éviter les bulles d'air.</label>
+      <label class="quiz-opt"><input type="radio" name="q4" value="b"> Pour colorer le noyau.</label>
+    </div>
+    <div id="quizFeedback" style="margin-bottom:11px; font-weight:700; font-size:0.9rem;"></div>
+    <button class="btn btn-primary" onclick="evaluateQuiz()">✅ Valider mon compte-rendu</button>
+  </div>
+</div>
+
+<!-- Modal Embed -->
+<div class="modal-backdrop" id="embedModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>&lt;/&gt; Intégrer ce simulateur TP dans votre site web</h3>
+      <button class="btn btn-secondary" onclick="closeModal('embedModal')">✕ Fermer</button>
+    </div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
+      Hébergez ce fichier HTML sur votre serveur puis insérez cette balise dans votre page :
+    </p>
+    <pre class="code-box" id="embedSnippet">&lt;iframe src="tp_microscope_biologie_cellulaire.html" width="100%" height="920" style="border:none; border-radius:14px;" allowfullscreen&gt;&lt;/iframe&gt;</pre>
+    <div style="margin-top:11px;">
+      <button class="btn btn-primary" onclick="copyEmbedCode()">📋 Copier la balise iframe</button>
+      <span id="copyConfirm" style="margin-left:10px; color:var(--primary); font-size:0.85rem; font-weight:700;"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAMPLES = {
+  oignon: {
+    name: "Épiderme d'Oignon (Allium cepa)",
+    stainName: "2. Colorer (Bleu de méthylène)",
+    stainColor: "rgba(37, 99, 235, 0.65)",
+    specimenColor: "#93c5fd",
+    rigSpecimenHex: "#2563eb",
+    bgTint: [215, 230, 252],
+    idealMacro: 52, idealMicro: 4, idealIris: 45,
+    legend: `
+      <div class="legend-item"><span class="dot" style="background:#1e3a8a;"></span><span><strong>Paroi pectocellulosique :</strong> enveloppe rigide polygonale.</span></div>
+      <div class="legend-item"><span class="dot" style="background:#1d4ed8;"></span><span><strong>Noyau :</strong> sphérique coloré en bleu foncé contre la paroi.</span></div>
+      <div class="legend-item"><span class="dot" style="background:#93c5fd;"></span><span><strong>Vacuole centrale :</strong> occupe la majorité du volume cellulaire.</span></div>
+    `
+  },
+  buccale: {
+    name: "Épithélium Buccal Humain",
+    stainName: "2. Colorer (Bleu de méthylène)",
+    stainColor: "rgba(29, 78, 216, 0.65)",
+    specimenColor: "#bfdbfe",
+    rigSpecimenHex: "#3b82f6",
+    bgTint: [228, 238, 250],
+    idealMacro: 58, idealMicro: -3, idealIris: 38,
+    legend: `
+      <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span><span><strong>Membrane plasmique :</strong> contour souple irrégulier.</span></div>
+      <div class="legend-item"><span class="dot" style="background:#1e40af;"></span><span><strong>Noyau central :</strong> dense et nettement coloré au centre.</span></div>
+      <div class="legend-item"><span class="dot" style="background:#bfdbfe;"></span><span><strong>Cytoplasme :</strong> granuleux autour du noyau.</span></div>
+    `
+  },
+  elodee: {
+    name: "Feuille d'Élodée (Elodea canadensis)",
+    stainName: "2. Monter dans une goutte d'eau",
+    stainColor: "rgba(56, 189, 248, 0.45)",
+    specimenColor: "#22c55e",
+    rigSpecimenHex: "#16a34a",
+    bgTint: [232, 248, 236],
+    idealMacro: 48, idealMicro: 6, idealIris: 55,
+    legend: `
+      <div class="legend-item"><span class="dot" style="background:#15803d;"></span><span><strong>Chloroplastes :</strong> organites verts mobiles le long de la paroi (cyclose).</span></div>
+      <div class="legend-item"><span class="dot" style="background:#166534;"></span><span><strong>Paroi cellulosique :</strong> cadre rectangulaire régulier.</span></div>
+    `
+  },
+  bacteries: {
+    name: "Frottis Bactérien (Lactobacillus & Streptococcus)",
+    stainName: "2. Colorer (Bleu de méthylène)",
+    stainColor: "rgba(99, 102, 241, 0.65)",
+    specimenColor: "#a5b4fc",
+    rigSpecimenHex: "#6366f1",
+    bgTint: [236, 238, 252],
+    idealMacro: 64, idealMicro: -5, idealIris: 75,
+    legend: `
+      <div class="legend-item"><span class="dot" style="background:#4338ca;"></span><span><strong>Bacilles :</strong> bâtonnets allongés (visibles à x100 immersion).</span></div>
+      <div class="legend-item"><span class="dot" style="background:#6d28d9;"></span><span><strong>Coques :</strong> petites sphères en chaînettes.</span></div>
+    `
+  }
+};
+
+let lab = {
+  sampleKey: 'oignon',
+  prep: { prelever: false, colorer: false, lamelle: false, platine: false },
+  powerOn: false,
+  light: 0,
+  objective: 4,
+  oilApplied: false,
+  macro: 15,
+  micro: 0,
+  iris: 50,
+  stageX: 0,
+  stageY: 0,
+  slideBroken: false,
+  visitedObj: { 4: true, 10: false, 40: false, 100: false },
+  currentStep: 1,
+  cycloseAngle: 0
+};
+
+const canvas = document.getElementById('microscopeCanvas');
+const ctx = canvas.getContext('2d');
+const rigCanvas = document.getElementById('rigCanvas');
+const rigCtx = rigCanvas.getContext('2d');
+
+// Interaction glisser-déposer (drag & touch) directement dans l'oculaire pour déplacer la lame
+let isDraggingViewport = false;
+let dragStartX = 0, dragStartY = 0;
+canvas.addEventListener('pointerdown', (e) => {
+  isDraggingViewport = true;
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+});
+window.addEventListener('pointermove', (e) => {
+  if (!isDraggingViewport) return;
+  const dx = (e.clientX - dragStartX) * 0.45;
+  const dy = (e.clientY - dragStartY) * 0.45;
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  moveStage(Math.round(dx), Math.round(dy));
+});
+window.addEventListener('pointerup', () => { isDraggingViewport = false; });
+
+function selectSample(key) {
+  lab.sampleKey = key;
+  document.querySelectorAll('.sample-card').forEach(el => el.classList.remove('selected'));
+  document.getElementById('sample-' + key).classList.add('selected');
+
+  lab.prep = { prelever: false, colorer: false, lamelle: false, platine: false };
+  lab.slideBroken = false;
+  lab.oilApplied = false;
+  document.getElementById('btnOil').textContent = 'Non déposée';
+  document.getElementById('btnOil').className = 'btn btn-secondary';
+
+  document.getElementById('lbl-colorer').textContent = SAMPLES[key].stainName;
+  updatePrepUI();
+  updateGuide(1, "Échantillon sélectionné : " + SAMPLES[key].name,
+    "Cliquez sur l'étape 1 à gauche ('Prélever et déposer sur la lame').");
+}
+
+function doPrep(stage) {
+  const s = SAMPLES[lab.sampleKey];
+  if (stage === 'prelever') {
+    lab.prep.prelever = true;
+    document.getElementById('visSpecimen').style.opacity = '1';
+    document.getElementById('visSpecimen').style.background = s.specimenColor;
+    document.getElementById('slideCaption').textContent = "Échantillon déposé sur la lame";
+    updateGuide(2, "Échantillon déposé", "Ajoutez maintenant la goutte de colorant (étape 2).");
+  } else if (stage === 'colorer' && lab.prep.prelever) {
+    lab.prep.colorer = true;
+    document.getElementById('visStain').style.opacity = '1';
+    document.getElementById('visStain').style.background = s.stainColor;
+    document.getElementById('slideCaption').textContent = "Colorant appliqué sur l'échantillon";
+    updateGuide(2, "Coloration effectuée", "Posez la lamelle couvre-objet à 45° (étape 3).");
+  } else if (stage === 'lamelle' && lab.prep.colorer) {
+    lab.prep.lamelle = true;
+    document.getElementById('visCoverslip').classList.add('placed');
+    document.getElementById('slideCaption').textContent = "Lame + lamelle prêtes";
+    updateGuide(2, "Montage terminé !", "Cliquez sur l'étape 4 pour placer la lame sur la platine du microscope.");
+  } else if (stage === 'platine' && lab.prep.lamelle) {
+    lab.prep.platine = true;
+    document.getElementById('slideCaption').textContent = "✅ Lame fixée sur la platine du microscope";
+    document.getElementById('prepStatusBadge').textContent = "Sous objectif";
+    document.getElementById('legendContent').innerHTML = s.legend;
+    updateGuide(3, "Étape 3 : Lame installée sur la platine !",
+      "Regardez la vue externe du microscope : votre lame colorée est fixée sous l'objectif. Allumez la lampe à droite !");
+  }
+  updatePrepUI();
+}
+
+function updatePrepUI() {
+  const stages = ['prelever', 'colorer', 'lamelle', 'platine'];
+  stages.forEach((st, idx) => {
+    const btn = document.getElementById('btn-' + st);
+    const chk = document.getElementById('chk-' + st);
+    const done = lab.prep[st];
+    chk.textContent = done ? '✅' : '⬜';
+    btn.classList.toggle('completed', done);
+    if (idx === 0) btn.disabled = false;
+    else btn.disabled = !lab.prep[stages[idx - 1]];
+  });
+
+  if (!lab.prep.prelever) {
+    document.getElementById('visSpecimen').style.opacity = '0';
+    document.getElementById('visStain').style.opacity = '0';
+    document.getElementById('visCoverslip').classList.remove('placed');
+    document.getElementById('prepStatusBadge').textContent = "En cours";
+  }
+}
+
+function togglePower() {
+  lab.powerOn = !lab.powerOn;
+  const btn = document.getElementById('btnPower');
+  const slider = document.getElementById('sliderLight');
+  if (lab.powerOn) {
+    btn.textContent = 'Éteindre';
+    btn.className = 'btn btn-danger';
+    if (parseInt(slider.value) === 0) slider.value = 72;
+    if (lab.prep.platine && lab.objective === 4) {
+      updateGuide(4, "Étape 4 : Mise au point à x4 (Vis macrométrique)",
+        "Faites monter la platine avec la vis macrométrique jusqu'à aligner la lame avec le plan focal de l'objectif x4.");
+    }
+  } else {
+    btn.textContent = 'Allumer';
+    btn.className = 'btn btn-warn';
+    slider.value = 0;
+  }
+  updateControls();
+}
+
+function setObjective(obj) {
+  if (lab.slideBroken) {
+    showToast("danger", "🚨 La lame est cassée ! Cliquez sur 'Recommencer le TP' ou refaites une préparation à gauche.");
+    return;
+  }
+  lab.objective = obj;
+  lab.visitedObj[obj] = true;
+
+  [4, 10, 40, 100].forEach(o => {
+    document.getElementById('obj-' + o).classList.toggle('active', o === obj);
+  });
+
+  const labels = { 4: 'x4 (Faible)', 10: 'x10 (Moyen)', 40: 'x40 (Fort)', 100: 'x100 (Immersion)' };
+  document.getElementById('valObjLabel').textContent = labels[obj];
+  document.getElementById('hudObj').textContent = 'x' + obj;
+  document.getElementById('hudTotal').textContent = 'x' + (obj * 10);
+
+  const scales = { 4: '250 µm', 10: '100 µm', 40: '25 µm', 100: '10 µm' };
+  document.getElementById('scaleText').textContent = scales[obj];
+
+  if (obj === 10) {
+    updateGuide(5, "Étape 5 : Objectif moyen (x10 — Total x100)",
+      "Notez sur le microscope externe que l'objectif x10 est plus long et plus proche de la lamelle. Ajustez la vis micrométrique.");
+  } else if (obj === 40) {
+    updateGuide(6, "Étape 6 : Fort grossissement (x40 — Total x400)",
+      "⚠️ L'objectif x40 frôle la lamelle ! Utilisez uniquement la vis micrométrique.");
+  } else if (obj === 100) {
+    if (!lab.oilApplied) {
+      showToast("warn", "💧 Déposez une goutte d'huile à immersion (à droite) pour combler l'espace entre la lamelle et l'objectif x100 !");
+    }
+    updateGuide(7, "Étape 7 : Immersion à l'huile (x100 — Total x1000)",
+      "Activez la goutte d'huile à immersion : observez-la apparaître entre l'objectif x100 et la lamelle sur le schéma externe !");
+  }
+  updateControls();
+}
+
+function toggleOil() {
+  lab.oilApplied = !lab.oilApplied;
+  const btn = document.getElementById('btnOil');
+  if (lab.oilApplied) {
+    btn.textContent = "✅ Huile déposée";
+    btn.className = "btn btn-primary";
+    hideToast();
+  } else {
+    btn.textContent = "Non déposée";
+    btn.className = "btn btn-secondary";
+  }
+  updateControls();
+}
+
+function moveStage(dx, dy, reset = false) {
+  if (reset) { lab.stageX = 0; lab.stageY = 0; }
+  else {
+    lab.stageX = Math.max(-140, Math.min(140, lab.stageX + dx));
+    lab.stageY = Math.max(-140, Math.min(140, lab.stageY + dy));
+  }
+  document.getElementById('valXY').textContent = `${lab.stageX}, ${lab.stageY}`;
+}
+
+function updateControls() {
+  const prevMacro = lab.macro;
+  lab.light = parseInt(document.getElementById('sliderLight').value);
+  lab.macro = parseInt(document.getElementById('sliderMacro').value);
+  lab.micro = parseInt(document.getElementById('sliderMicro').value);
+  lab.iris = parseInt(document.getElementById('sliderIris').value);
+
+  if (lab.light > 0 && !lab.powerOn) {
+    lab.powerOn = true;
+    document.getElementById('btnPower').textContent = 'Éteindre';
+    document.getElementById('btnPower').className = 'btn btn-danger';
+  } else if (lab.light === 0 && lab.powerOn) {
+    lab.powerOn = false;
+    document.getElementById('btnPower').textContent = 'Allumer';
+    document.getElementById('btnPower').className = 'btn btn-warn';
+  }
+
+  document.getElementById('valLight').textContent = lab.powerOn ? `${lab.light}%` : '0% (Éteint)';
+  document.getElementById('valMacro').textContent = lab.macro;
+  document.getElementById('valMicro').textContent = lab.micro;
+  document.getElementById('valIris').textContent = `${lab.iris}%`;
+
+  if (lab.prep.platine && (lab.objective === 40 || lab.objective === 100) && Math.abs(lab.macro - prevMacro) >= 6) {
+    lab.slideBroken = true;
+    showToast("danger", "💥 CRAC ! L'objectif x" + lab.objective + " a percuté et fissuré la lamelle car vous avez tourné la vis macrométrique !");
+  }
+
+  const s = SAMPLES[lab.sampleKey];
+  const macroDiff = Math.abs(lab.macro - s.idealMacro);
+  const microDiff = Math.abs(lab.micro - s.idealMicro);
+  let sharpness = Math.max(0, 100 - (macroDiff * 2.2 + microDiff * 1.4));
+  if (lab.objective === 100 && !lab.oilApplied) sharpness = Math.min(sharpness, 22);
+  sharpness = Math.round(sharpness);
+
+  document.getElementById('hudFocus').textContent = lab.powerOn && lab.prep.platine ? sharpness + '%' : '0%';
+  document.getElementById('scaleOverlay').style.display = (lab.powerOn && lab.prep.platine && sharpness > 45) ? 'block' : 'none';
+
+  if (lab.powerOn && lab.prep.platine && sharpness >= 88 && !lab.slideBroken) {
+    showToast("ok", `✨ Mise au point parfaite (${sharpness}%) au grossissement total x${lab.objective * 10} !`);
+  } else if (!lab.slideBroken && !(lab.objective === 100 && !lab.oilApplied)) {
+    hideToast();
+  }
+}
+
+function autoFocusHint() {
+  const s = SAMPLES[lab.sampleKey];
+  if (!lab.prep.platine) {
+    showToast("warn", "💡 Préparez d'abord la lame à gauche et cliquez sur « 4. Placer la lame sous le microscope ».");
+    return;
+  }
+  if (!lab.powerOn) togglePower();
+  lab.macro = s.idealMacro;
+  lab.micro = s.idealMicro;
+  lab.iris = s.idealIris;
+  document.getElementById('sliderMacro').value = lab.macro;
+  document.getElementById('sliderMicro').value = lab.micro;
+  document.getElementById('sliderIris').value = lab.iris;
+  if (lab.objective === 100 && !lab.oilApplied) toggleOil();
+  updateControls();
+}
+
+function updateGuide(stepNum, title, desc) {
+  lab.currentStep = stepNum;
+  document.getElementById('guideTitle').textContent = title;
+  document.getElementById('guideDesc').textContent = desc;
+  for (let i = 1; i <= 7; i++) {
+    const p = document.getElementById('pill-' + i);
+    p.classList.remove('active', 'done');
+    if (i < stepNum) p.classList.add('done');
+    else if (i === stepNum) p.classList.add('active');
+  }
+}
+
+function jumpStep(step) {
+  const guides = {
+    1: ["Étape 1 : Choix de l'échantillon", "Sélectionnez un échantillon biologique sur la paillasse à gauche."],
+    2: ["Étape 2 : Préparation Lame/Lamelle", "Prélevez, colorez et posez la lamelle à 45°."],
+    3: ["Étape 3 : Installation sur la platine & Éclairage", "Fixez la lame sous l'objectif et allumez la lampe."],
+    4: ["Étape 4 : Mise au point à x4", "Utilisez la vis macrométrique pour approcher la platine de l'objectif x4."],
+    5: ["Étape 5 : Observation à x10", "Passez à l'objectif x10 et ajustez le diaphragme."],
+    6: ["Étape 6 : Détails à x40", "Passez à x40 en utilisant uniquement la vis micrométrique."],
+    7: ["Étape 7 : Immersion x100", "Déposez l'huile de cèdre sous l'objectif x100 puis ouvrez le compte-rendu."]
+  };
+  updateGuide(step, guides[step][0], guides[step][1]);
+}
+
+function showToast(type, msg) {
+  const el = document.getElementById('alertToast');
+  el.className = 'alert-toast ' + type;
+  el.textContent = msg;
+}
+function hideToast() { document.getElementById('alertToast').className = 'alert-toast'; }
+
+// ============================================================================
+// RENDU 1 : VUE EXTERNE EN TEMPS RÉEL DU MICROSCOPE + ÉCHANTILLON SUR PLATINE
+// ============================================================================
+function renderMicroscopeRig() {
+  const W = rigCanvas.width;
+  const H = rigCanvas.height;
+  rigCtx.clearRect(0, 0, W, H);
+
+  rigCtx.fillStyle = '#1e293b';
+  rigCtx.strokeStyle = '#475569';
+  rigCtx.lineWidth = 2;
+
+  // Socle inférieur
+  rigCtx.beginPath();
+  rigCtx.roundRect(35, 342, 210, 26, 8);
+  rigCtx.fill();
+  rigCtx.stroke();
+
+  // Potence courbe à droite
+  rigCtx.beginPath();
+  rigCtx.moveTo(205, 342);
+  rigCtx.quadraticCurveTo(255, 220, 210, 82);
+  rigCtx.lineTo(185, 82);
+  rigCtx.quadraticCurveTo(222, 215, 178, 342);
+  rigCtx.closePath();
+  rigCtx.fillStyle = '#273549';
+  rigCtx.fill();
+  rigCtx.stroke();
+
+  // Tube optique & Oculaire x10 en haut
+  rigCtx.fillStyle = '#0f172a';
+  rigCtx.fillRect(102, 16, 36, 22);
+  rigCtx.strokeRect(102, 16, 36, 22);
+  rigCtx.fillStyle = '#334155';
+  rigCtx.fillRect(94, 38, 52, 46);
+  rigCtx.strokeRect(94, 38, 52, 46);
+
+  rigCtx.fillStyle = '#94a3b8';
+  rigCtx.font = 'bold 10px Segoe UI';
+  rigCtx.textAlign = 'center';
+  rigCtx.fillText('Oculaire x10', 120, 12);
+
+  // Tourelle revolver
+  rigCtx.beginPath();
+  rigCtx.arc(120, 92, 34, 0, Math.PI, false);
+  rigCtx.fillStyle = '#1e293b';
+  rigCtx.fill();
+  rigCtx.stroke();
+
+  const objSpecs = {
+    4:   { len: 26, color: '#ef4444', ring: 'x4' },
+    10:  { len: 36, color: '#eab308', ring: 'x10' },
+    40:  { len: 48, color: '#38bdf8', ring: 'x40' },
+    100: { len: 58, color: '#f8fafc', ring: 'x100' }
+  };
+  const activeSpec = objSpecs[lab.objective];
+
+  // Objectifs latéraux décoratifs
+  rigCtx.save();
+  rigCtx.translate(93, 98);
+  rigCtx.rotate(0.45);
+  rigCtx.fillStyle = '#334155';
+  rigCtx.fillRect(-7, 0, 14, 28);
+  rigCtx.restore();
+
+  rigCtx.save();
+  rigCtx.translate(147, 98);
+  rigCtx.rotate(-0.45);
+  rigCtx.fillStyle = '#334155';
+  rigCtx.fillRect(-7, 0, 14, 32);
+  rigCtx.restore();
+
+  // Objectif actif au centre
+  const objTopY = 104;
+  const objBottomY = objTopY + activeSpec.len;
+  rigCtx.fillStyle = '#475569';
+  rigCtx.fillRect(109, objTopY, 22, activeSpec.len);
+  rigCtx.strokeStyle = '#94a3b8';
+  rigCtx.strokeRect(109, objTopY, 22, activeSpec.len);
+  rigCtx.fillStyle = activeSpec.color;
+  rigCtx.fillRect(109, objBottomY - 9, 22, 4);
+
+  rigCtx.fillStyle = '#38bdf8';
+  rigCtx.font = 'bold 11px Consolas';
+  rigCtx.textAlign = 'left';
+  rigCtx.fillText(`Obj. ${activeSpec.ring}`, 138, objTopY + 18);
+
+  // Lampe en bas
+  rigCtx.fillStyle = lab.powerOn ? '#facc15' : '#334155';
+  rigCtx.beginPath();
+  rigCtx.arc(120, 336, 15, Math.PI, 0, false);
+  rigCtx.fill();
+
+  // Position verticale dynamique de la platine
+  const stageY = 252 - (lab.macro * 0.62) - (lab.micro * 0.12);
+
+  // Faisceau lumineux
+  if (lab.powerOn && lab.light > 0) {
+    const beamAlpha = (lab.light / 100) * 0.42;
+    const irisWidth = 10 + (lab.iris / 100) * 26;
+    const beamGrad = rigCtx.createLinearGradient(0, 332, 0, objBottomY);
+    beamGrad.addColorStop(0, `rgba(253, 224, 71, ${beamAlpha})`);
+    beamGrad.addColorStop(0.65, `rgba(254, 240, 138, ${beamAlpha * 0.85})`);
+    beamGrad.addColorStop(1, `rgba(56, 189, 248, ${beamAlpha * 0.4})`);
+
+    rigCtx.fillStyle = beamGrad;
+    rigCtx.beginPath();
+    rigCtx.moveTo(120 - irisWidth, 332);
+    rigCtx.lineTo(120 + irisWidth, 332);
+    rigCtx.lineTo(128, objBottomY);
+    rigCtx.lineTo(112, objBottomY);
+    rigCtx.closePath();
+    rigCtx.fill();
+  }
+
+  // Platine porte-objet
+  rigCtx.fillStyle = '#0f172a';
+  rigCtx.strokeStyle = '#64748b';
+  rigCtx.lineWidth = 2;
+  rigCtx.fillRect(46, stageY, 156, 11);
+  rigCtx.strokeRect(46, stageY, 156, 11);
+
+  // Condenseur & Diaphragme
+  rigCtx.fillStyle = '#334155';
+  rigCtx.fillRect(102, stageY + 11, 36, 14);
+  rigCtx.fillStyle = '#38bdf8';
+  rigCtx.fillRect(120 - (lab.iris * 0.16), stageY + 16, lab.iris * 0.32, 3);
+
+  // Lame + Échantillon + Lamelle + Valets sur la platine
+  if (lab.prep.platine) {
+    const s = SAMPLES[lab.sampleKey];
+    const slideShiftX = lab.stageX * 0.14;
+    const slideX = 76 + slideShiftX;
+    const slideY = stageY - 5;
+
+    rigCtx.fillStyle = 'rgba(186, 230, 253, 0.45)';
+    rigCtx.strokeStyle = '#7dd3fc';
+    rigCtx.lineWidth = 1.2;
+    rigCtx.fillRect(slideX, slideY, 88, 5);
+    rigCtx.strokeRect(slideX, slideY, 88, 5);
+
+    rigCtx.fillStyle = s.rigSpecimenHex;
+    rigCtx.beginPath();
+    rigCtx.ellipse(slideX + 44, slideY - 1.5, 13, 2.4, 0, 0, Math.PI * 2);
+    rigCtx.fill();
+
+    rigCtx.fillStyle = 'rgba(224, 242, 254, 0.75)';
+    rigCtx.fillRect(slideX + 27, slideY - 3.5, 34, 2);
+
+    if (lab.oilApplied) {
+      rigCtx.fillStyle = 'rgba(250, 204, 21, 0.85)';
+      rigCtx.beginPath();
+      rigCtx.ellipse(120, slideY - 5, 7, 3.5, 0, 0, Math.PI * 2);
+      rigCtx.fill();
+    }
+
+    rigCtx.strokeStyle = '#cbd5e1';
+    rigCtx.lineWidth = 2;
+    rigCtx.beginPath();
+    rigCtx.moveTo(64, stageY);
+    rigCtx.lineTo(86, slideY - 1);
+    rigCtx.moveTo(182, stageY);
+    rigCtx.lineTo(154, slideY - 1);
+    rigCtx.stroke();
+
+    rigCtx.fillStyle = '#6ee7b7';
+    rigCtx.font = 'bold 10px Segoe UI';
+    rigCtx.textAlign = 'left';
+    rigCtx.fillText('◀ Lame + Échantillon', 46, stageY - 13);
+  } else {
+    rigCtx.fillStyle = '#94a3b8';
+    rigCtx.font = '10px Segoe UI';
+    rigCtx.textAlign = 'center';
+    rigCtx.fillText('(Platine vide : placez la lame)', 124, stageY - 8);
+  }
+
+  // Vis macrométrique et micrométrique sur la potence
+  rigCtx.save();
+  rigCtx.translate(215, 255);
+  rigCtx.rotate(lab.macro * 0.08);
+  rigCtx.fillStyle = '#475569';
+  rigCtx.strokeStyle = '#94a3b8';
+  rigCtx.beginPath();
+  rigCtx.arc(0, 0, 17, 0, Math.PI * 2);
+  rigCtx.fill();
+  rigCtx.stroke();
+  rigCtx.beginPath();
+  rigCtx.moveTo(-14, 0);
+  rigCtx.lineTo(14, 0);
+  rigCtx.stroke();
+
+  rigCtx.rotate(lab.micro * 0.15);
+  rigCtx.fillStyle = '#10b981';
+  rigCtx.beginPath();
+  rigCtx.arc(0, 0, 8, 0, Math.PI * 2);
+  rigCtx.fill();
+  rigCtx.restore();
+}
+
+// ============================================================================
+// RENDU 2 : VUE DANS L'OCULAIRE (CELLULES ET ORGANITES EN TEMPS RÉEL)
+// ============================================================================
+function renderViewport() {
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  if (!lab.powerOn || lab.light === 0) {
+    ctx.fillStyle = '#03050a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 14px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText('Lampe éteinte', W / 2, H / 2 - 6);
+    ctx.font = '12px Segoe UI';
+    ctx.fillText('Allumez la source lumineuse à droite', W / 2, H / 2 + 15);
+    return;
+  }
+
+  const s = SAMPLES[lab.sampleKey];
+  const brightness = (lab.light / 100) * (0.45 + 0.55 * (lab.iris / 100));
+  const [r, g, b] = lab.prep.platine ? s.bgTint : [245, 248, 255];
+
+  const grad = ctx.createRadialGradient(W / 2, H / 2, 25, W / 2, H / 2, W / 2);
+  grad.addColorStop(0, `rgb(${Math.min(255, r * brightness)}, ${Math.min(255, g * brightness)}, ${Math.min(255, b * brightness)})`);
+  grad.addColorStop(0.88, `rgb(${Math.min(255, r * brightness * 0.88)}, ${Math.min(255, g * brightness * 0.88)}, ${Math.min(255, b * brightness * 0.88)})`);
+  grad.addColorStop(1, '#020408');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  if (!lab.prep.platine) {
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+    ctx.font = 'bold 13px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText('Aucune lame sur la platine', W / 2, H / 2);
+    return;
+  }
+
+  const macroDiff = Math.abs(lab.macro - s.idealMacro);
+  const microDiff = Math.abs(lab.micro - s.idealMicro);
+  let blurPx = macroDiff * 0.45 + microDiff * 0.25;
+  if (lab.objective === 100 && !lab.oilApplied) blurPx += 14;
+
+  const zoomMap = { 4: 0.52, 10: 1.0, 40: 2.35, 100: 4.3 };
+  const zoom = zoomMap[lab.objective];
+
+  ctx.save();
+  ctx.filter = `blur(${Math.min(22, blurPx).toFixed(1)}px)`;
+  ctx.translate(W / 2 + lab.stageX * zoom * 0.5, H / 2 + lab.stageY * zoom * 0.5);
+  ctx.scale(zoom, zoom);
+
+  const contrastAlpha = 1.15 - (lab.iris / 160);
+
+  if (lab.sampleKey === 'oignon') drawOnionCells(ctx, contrastAlpha);
+  else if (lab.sampleKey === 'buccale') drawCheekCells(ctx, contrastAlpha);
+  else if (lab.sampleKey === 'elodee') {
+    lab.cycloseAngle += 0.012;
+    drawElodeaCells(ctx, contrastAlpha, lab.cycloseAngle);
+  } else if (lab.sampleKey === 'bacteries') drawBacteria(ctx, contrastAlpha);
+
+  if (lab.slideBroken) {
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.lineWidth = 3 / zoom;
+    ctx.beginPath();
+    ctx.moveTo(-180, -140);
+    ctx.lineTo(-20, 10);
+    ctx.lineTo(150, -90);
+    ctx.moveTo(-20, 10);
+    ctx.lineTo(60, 170);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawOnionCells(ctx, alpha) {
+  const cols = 7, rows = 9, cw = 95, ch = 46;
+  const startX = -(cols * cw) / 2, startY = -(rows * ch) / 2;
+  for (let r = 0; r < rows; r++) {
+    const offset = (r % 2) * (cw * 0.45);
+    for (let c = 0; c < cols; c++) {
+      const x = startX + c * cw + offset - 25, y = startY + r * ch;
+      ctx.fillStyle = `rgba(191, 219, 254, ${0.32 * alpha})`;
+      ctx.fillRect(x, y, cw, ch);
+      ctx.strokeStyle = `rgba(30, 58, 138, ${0.88 * alpha})`;
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(x, y, cw, ch);
+
+      const nx = x + ((r * 37 + c * 53) % 58) + 18;
+      const ny = y + ((r * 19 + c * 29) % 20) + 13;
+      ctx.beginPath();
+      ctx.arc(nx, ny, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(29, 78, 216, ${0.9 * alpha})`;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(nx + 2, ny - 1, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(15, 23, 42, ${0.95 * alpha})`;
+      ctx.fill();
+    }
+  }
+}
+
+function drawCheekCells(ctx, alpha) {
+  const coords = [
+    [-95, -75, 1.05, 0.3], [35, -85, 0.95, 1.2], [-25, 15, 1.15, 2.1],
+    [105, 45, 0.92, 0.7], [-110, 75, 1.0, 1.8], [15, 115, 1.08, 2.6],
+    [-160, -10, 0.9, 0.9], [155, -35, 1.0, 1.5]
+  ];
+  coords.forEach(([cx, cy, sc, rot]) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.scale(sc, sc);
+    ctx.beginPath();
+    ctx.moveTo(-48, -12);
+    ctx.bezierCurveTo(-52, -42, -10, -50, 22, -40);
+    ctx.bezierCurveTo(54, -30, 56, 12, 36, 36);
+    ctx.bezierCurveTo(14, 54, -34, 46, -46, 20);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(147, 197, 253, ${0.42 * alpha})`;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(37, 99, 235, ${0.85 * alpha})`;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(3, -2, 11, 9, 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(30, 58, 138, ${0.92 * alpha})`;
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+function drawElodeaCells(ctx, alpha, angle) {
+  const cols = 6, rows = 8, cw = 84, ch = 44;
+  const startX = -(cols * cw) / 2, startY = -(rows * ch) / 2;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = startX + c * cw, y = startY + r * ch;
+      ctx.fillStyle = `rgba(220, 252, 231, ${0.35 * alpha})`;
+      ctx.fillRect(x, y, cw, ch);
+      ctx.strokeStyle = `rgba(20, 83, 45, ${0.9 * alpha})`;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(x, y, cw, ch);
+
+      const numChl = 12;
+      for (let k = 0; k < numChl; k++) {
+        const t = (k / numChl) * Math.PI * 2 + angle + (r + c) * 0.4;
+        const px = x + cw / 2 + Math.cos(t) * (cw * 0.36);
+        const py = y + ch / 2 + Math.sin(t) * (ch * 0.32);
+        ctx.beginPath();
+        ctx.ellipse(px, py, 4.8, 3.1, t, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(22, 163, 74, ${0.92 * alpha})`;
+        ctx.fill();
+      }
+    }
+  }
+}
+
+function drawBacteria(ctx, alpha) {
+  for (let i = -180; i <= 180; i += 28) {
+    for (let j = -180; j <= 180; j += 28) {
+      const hash = Math.abs(Math.sin(i * 12.9898 + j * 78.233));
+      const bx = i + (hash * 14 - 7);
+      const by = j + ((hash * 23) % 14 - 7);
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(hash * Math.PI);
+      if (hash > 0.45) {
+        ctx.fillStyle = `rgba(67, 56, 202, ${0.9 * alpha})`;
+        ctx.beginPath();
+        ctx.roundRect(-5, -1.6, 10, 3.2, 1.6);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = `rgba(109, 40, 217, ${0.92 * alpha})`;
+        [-3.5, 0, 3.5].forEach(dx => {
+          ctx.beginPath();
+          ctx.arc(dx, 0, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.restore();
+    }
+  }
+}
+
+function mainLoop() {
+  renderMicroscopeRig();
+  renderViewport();
+  requestAnimationFrame(mainLoop);
+}
+
+function openModal(id) {
+  if (id === 'reportModal') {
+    const ul = document.getElementById('practicalSummary');
+    const allPrep = lab.prep.prelever && lab.prep.colorer && lab.prep.lamelle && lab.prep.platine;
+    const obsList = Object.entries(lab.visitedObj).filter(([, v]) => v).map(([k]) => 'x' + k).join(', ');
+    ul.innerHTML = `
+      <li><strong>Échantillon étudié :</strong> ${SAMPLES[lab.sampleKey].name}</li>
+      <li><strong>Montage lame / lamelle :</strong> ${allPrep ? '✅ Protocole complet' : '⚠️ Incomplet'}</li>
+      <li><strong>Objectifs explorés :</strong> ${obsList}</li>
+      <li><strong>Intégrité du matériel :</strong> ${lab.slideBroken ? '❌ Lame cassée' : '✅ Intact'}</li>
+    `;
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function evaluateQuiz() {
+  const ans = { q1: 'a', q2: 'b', q3: 'a', q4: 'a' };
+  let score = 0;
+  for (const [q, correct] of Object.entries(ans)) {
+    const sel = document.querySelector(`input[name="${q}"]:checked`);
+    if (sel && sel.value === correct) score++;
+  }
+  const fb = document.getElementById('quizFeedback');
+  fb.style.color = score === 4 ? '#34d399' : '#fbbf24';
+  fb.textContent = `📊 Score : ${score} / 4`;
+}
+
+function resetLab() {
+  lab = {
+    sampleKey: 'oignon',
+    prep: { prelever: false, colorer: false, lamelle: false, platine: false },
+    powerOn: false, light: 0, objective: 4, oilApplied: false,
+    macro: 15, micro: 0, iris: 50, stageX: 0, stageY: 0,
+    slideBroken: false, visitedObj: { 4: true, 10: false, 40: false, 100: false },
+    currentStep: 1, cycloseAngle: 0
+  };
+  document.getElementById('sliderLight').value = 0;
+  document.getElementById('sliderMacro').value = 15;
+  document.getElementById('sliderMicro').value = 0;
+  document.getElementById('sliderIris').value = 50;
+  document.getElementById('btnPower').textContent = 'Allumer';
+  document.getElementById('btnPower').className = 'btn btn-warn';
+  document.getElementById('btnOil').textContent = 'Non déposée';
+  document.getElementById('btnOil').className = 'btn btn-secondary';
+  selectSample('oignon');
+  setObjective(4);
+  hideToast();
+}
+
+function copyEmbedCode() {
+  const txt = document.getElementById('embedSnippet').textContent;
+  const tempInput = document.createElement('textarea');
+  tempInput.value = txt;
+  document.body.appendChild(tempInput);
+  tempInput.select();
+  document.execCommand('copy');
+  document.body.removeChild(tempInput);
+  document.getElementById('copyConfirm').textContent = '✅ Code copié !';
+}
+
+window.onload = function() {
+  selectSample('oignon');
+  updateControls();
+  mainLoop();
+};
+</script>
+</body>
+</html>

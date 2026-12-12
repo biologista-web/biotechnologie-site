@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulateur TD Python (TD1 à TD5) — Biologie S3 | Biologiste Omar Benahmed</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #111827;
+      --bg-panel: #1e293b;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+      --radius: 12px;
+      --mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 22px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .designer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.25), rgba(56, 189, 248, 0.25));
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      color: #ecfdf5;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
+    }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+    }
+    .brand p {
+      font-size: 0.82rem;
+      color: #a7f3d0;
+      margin: 4px 0 0;
+    }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .stat-pill {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .stat-pill span { color: var(--primary); }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); color: #022c22; }
+    .btn-primary:hover { background: #34d399; }
+    .btn-accent { background: var(--accent); color: #082f49; }
+    .btn-accent:hover { background: #7dd3fc; }
+    .btn-warn { background: var(--warn); color: #451a03; }
+    .btn-secondary { background: var(--bg-panel); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .container {
+      max-width: 1380px;
+      margin: 20px auto;
+      padding: 0 18px 40px;
+      display: grid;
+      grid-template-columns: 315px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      height: fit-content;
+      position: sticky;
+      top: 105px;
+    }
+    @media (max-width: 960px) { .sidebar { position: static; } }
+
+    .filter-group { margin-bottom: 14px; }
+    .filter-group label {
+      display: block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .exo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 10px;
+    }
+    .exo-btn {
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .exo-btn:hover { border-color: var(--accent); }
+    .exo-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); font-weight: 800; }
+    .exo-btn.done-ok { background: rgba(16, 185, 129, 0.22); border-color: var(--primary); color: #6ee7b7; }
+    .exo-btn.done-err { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: #fca5a5; }
+
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .exo-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .badge-td { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-diff { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
+    .badge-src { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .exo-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 0 0 10px;
+    }
+    .exo-statement {
+      background: var(--bg-panel);
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      white-space: pre-line;
+      margin-bottom: 14px;
+    }
+    .exo-example {
+      background: #090d16;
+      border: 1px dashed var(--border);
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1120px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .pane {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .pane-header {
+      background: #162033;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .code-editor {
+      width: 100%;
+      min-height: 250px;
+      background: #070b14;
+      color: #e2e8f0;
+      border: none;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      resize: vertical;
+      tab-size: 4;
+    }
+    .stdin-box {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      background: #0d1424;
+    }
+    .stdin-box label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--warn);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .stdin-input {
+      width: 100%;
+      min-height: 62px;
+      background: #060911;
+      color: #fde68a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      resize: vertical;
+    }
+    .console-out {
+      flex: 1;
+      min-height: 220px;
+      background: #05080f;
+      color: #a7f3d0;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      overflow-y: auto;
+    }
+    .console-err { color: #fca5a5; }
+    .console-info { color: #7dd3fc; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    .verdict-box {
+      margin-top: 18px;
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: none;
+    }
+    .verdict-box.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.13);
+      border: 1px solid var(--primary);
+    }
+    .verdict-box.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.13);
+      border: 1px solid var(--danger);
+    }
+    .verdict-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .verdict-box.ok .verdict-title { color: #34d399; }
+    .verdict-box.err .verdict-title { color: #f87171; }
+    .justification {
+      font-size: 0.91rem;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+    .ref-solution {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: #93c5fd;
+      white-space: pre-wrap;
+      margin-top: 8px;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .py-status {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-weight: 600;
+    }
+    .py-status.ready {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="designer-badge">
+        <span>🧬 Conçu par Biologiste Omar Benahmed</span>
+        <span>•</span>
+        <span dir="rtl">مصمم بواسطة Biologiste Omar Benahmed</span>
+      </div>
+      <h1>Simulateur TD Python — Biologie S3 (TD1 à TD5)</h1>
+      <p>Université Mohammed Premier • FSA Nador • Prof. S. Essahraui — Éditeur, Exécution en direct &amp; Correction avec Justification</p>
+    </div>
+    <div class="stats-bar">
+      <div id="pyStatus" class="py-status">⚡ Moteur Python : Chargement...</div>
+      <div class="stat-pill">Réussis : <span id="scoreOk">0</span> / 50</div>
+      <button class="btn btn-accent" type="button" onclick="openModal('sandboxModal')">💻 Bac à Sable Python Libre</button>
+      <button class="btn btn-secondary" type="button" onclick="openModal('embedModal')">&lt;/&gt; Intégrer au site</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <aside class="sidebar">
+    <div class="filter-group">
+      <label for="tdFilter">Filtrer par Série TD / TP</label>
+      <select id="tdFilter" onchange="renderGrid()">
+        <option value="ALL">Toutes les séries (50 Exercices)</option>
+        <option value="TD1">TD1/TP1 : Types de Données &amp; Opérateurs (1–10)</option>
+        <option value="TD2">TD2/TP2 : Structures Conditionnelles (11–20)</option>
+        <option value="TD3">TD3/TP3 : Les Boucles while (21–30)</option>
+        <option value="TD4">TD4/TP4 : Les Boucles for (31–40)</option>
+        <option value="TD5">TD5/TP5 : Listes, Chaînes &amp; Dictionnaires (41–50)</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="statusFilter">Statut</label>
+      <select id="statusFilter" onchange="renderGrid()">
+        <option value="ALL">Tous</option>
+        <option value="TODO">Non résolus</option>
+        <option value="OK">Validés (Corrects)</option>
+        <option value="ERR">À revoir (Incorrects)</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="searchBox">Rechercher un exercice</label>
+      <input type="text" id="searchBox" placeholder="Ex: factoriel, premier, liste, dictionnaire..." oninput="renderGrid()" />
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+      <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">NAVIGATION RAPIDE (1–50)</span>
+      <button id="btnResetSidebar" class="btn btn-danger" type="button" style="padding:4px 9px; font-size:0.75rem;" onclick="handleResetProgress()">Réinitialiser</button>
+    </div>
+    <div id="resetConfirmBanner" style="display:none; margin-top:8px; padding:8px; border-radius:8px; background:rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.45); font-size:0.78rem;">
+      <div style="margin-bottom:6px; color:#fecaca; font-weight:600;">Confirmer la réinitialisation de toute la progression ?</div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:0.74rem;" onclick="confirmResetProgress()">Oui, effacer</button>
+        <button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.74rem;" onclick="cancelResetProgress()">Annuler</button>
+      </div>
+    </div>
+
+    <div class="exo-grid" id="exoGrid"></div>
+  </aside>
+
+  <main class="main-area">
+    <div class="card">
+      <div class="exo-meta">
+        <div>
+          <span class="badge badge-td" id="exoSeries">TD1/TP1</span>
+          <span class="badge badge-diff" id="exoLevel">Niveau : Base</span>
+          <span class="badge badge-src" id="exoOrigin">Exercice Officiel</span>
+        </div>
+        <span style="font-size:0.85rem; color:var(--text-muted); font-weight:700;" id="exoCounter">Exercice 1 / 50</span>
+      </div>
+
+      <h2 class="exo-title" id="exoTitle">Titre de l'exercice</h2>
+      <div class="exo-statement" id="exoDesc">Énoncé...</div>
+      <div class="exo-example" id="exoExample">Exemple...</div>
+
+      <div class="workspace-grid">
+        <!-- Espace d'écriture du code -->
+        <div class="pane">
+          <div class="pane-header">
+            <span>✍️ Espace réservé à l'étudiant — Écrivez votre code Python</span>
+            <button class="btn btn-secondary" type="button" style="padding:4px 9px; font-size:0.76rem;" onclick="resetCurrentCode()">Effacer / Modèle</button>
+          </div>
+          <textarea id="studentCode" class="code-editor" spellcheck="false" placeholder="# Écrivez votre programme Python ici..."></textarea>
+          <div class="stdin-box">
+            <label for="studentStdin">⌨️ Entrées simulées pour input() (une valeur par ligne) :</label>
+            <textarea id="studentStdin" class="stdin-input" placeholder="Ex:&#10;7"></textarea>
+          </div>
+        </div>
+
+        <!-- Espace d'exécution du code -->
+        <div class="pane">
+          <div class="pane-header">
+            <span>🖥️ Console d'exécution — Testez votre code en direct</span>
+            <button class="btn btn-secondary" type="button" style="padding:4px 9px; font-size:0.76rem;" onclick="clearConsole()">Vider la console</button>
+          </div>
+          <div id="consoleOutput" class="console-out"><span class="console-info">Cliquez sur "▶ Exécuter / Tester mon code" pour tester votre programme avec les valeurs saisies dans input().</span></div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-accent" type="button" onclick="runStudentCode()">▶ Exécuter / Tester mon code</button>
+        <button class="btn btn-primary" type="button" onclick="gradeStudentCode()">✅ Vérifier &amp; Corriger ma réponse</button>
+        <button class="btn btn-warn" type="button" onclick="toggleSolution()">👁️ Afficher la correction type</button>
+      </div>
+
+      <div id="verdictBox" class="verdict-box">
+        <div class="verdict-title" id="verdictTitle"></div>
+        <div class="justification" id="verdictJustification"></div>
+        <div id="solutionWrapper" style="display:none;">
+          <strong style="font-size:0.85rem; color:#93c5fd;">📌 Correction officielle / de référence :</strong>
+          <pre class="ref-solution" id="refSolutionCode"></pre>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button class="btn btn-secondary" type="button" onclick="prevExo()">⬅️ Exercice précédent</button>
+        <button class="btn btn-secondary" type="button" onclick="nextExo()">Exercice suivant ➡️</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Bac à Sable Libre -->
+<div class="modal-backdrop" id="sandboxModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:1.1rem; font-weight:700;">💻 Bac à Sable Python Libre (Testez n'importe quel script)</h3>
+      <button class="btn btn-secondary" type="button" onclick="closeModal('sandboxModal')">✕ Fermer</button>
+    </div>
+    <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+      Utilisez cet espace libre pour expérimenter vos boucles <code>for</code>, <code>while</code>, conditions <code>if/elif/else</code>, listes, chaînes et dictionnaires.
+    </p>
+    <div class="workspace-grid">
+      <div class="pane">
+        <div class="pane-header"><span>Code Python libre</span></div>
+        <textarea id="freeCode" class="code-editor" spellcheck="false"># Exemple : Table de multiplication
+n = int(input("Entrez un nombre : "))
+for i in range(1, 11):
+    print(f"{n} x {i} = {n * i}")</textarea>
+        <div class="stdin-box">
+          <label>Entrées input() (une par ligne) :</label>
+          <textarea id="freeStdin" class="stdin-input">7</textarea>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="pane-header"><span>Sortie Console</span></div>
+        <div id="freeConsole" class="console-out"><span class="console-info">Prêt à exécuter...</span></div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-accent" type="button" onclick="runFreeCode()">▶ Exécuter le script libre</button>
+      <button class="btn btn-secondary" type="button" onclick="document.getElementById('freeConsole').innerHTML=''">Vider</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Intégration HTML -->
+<div class="modal-backdrop" id="embedModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:1.1rem; font-weight:700;">&lt;/&gt; Intégrer ce simulateur dans votre site web</h3>
+      <button class="btn btn-secondary" type="button" onclick="closeModal('embedModal')">✕ Fermer</button>
+    </div>
+    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px;">
+      Ce fichier HTML est 100% autonome. Hébergez-le (ex: <code>simulateur_td_python_s3.html</code>) puis collez cette balise <code>&lt;iframe&gt;</code> dans votre page :
+    </p>
+    <textarea id="embedCode" readonly rows="3" class="ref-solution" style="width:100%; resize:none;">&lt;iframe src="simulateur_td_python_s3.html" width="100%" height="880" style="border:none; border-radius:12px;" allowfullscreen&gt;&lt;/iframe&gt;</textarea>
+    <div class="action-row">
+      <button class="btn btn-primary" type="button" onclick="copyEmbed()">📋 Copier le code iframe</button>
+      <span id="copyFeedback" style="display:none; color:#34d399; font-size:0.85rem; font-weight:700;">✅ Code copié dans le presse-papiers !</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// BASE DE DONNÉES DE 50 EXERCICES (TD1 à TD5 — FSA NADOR SVI S3)
+// Conçu par Biologiste Omar Benahmed
+// ============================================================================
+const EXERCISES = [
+  // -------------------- TD1 / TP1 : TYPES & OPÉRATEURS (1-10) --------------------
+  {
+    id: 1, td: "TD1", level: "Base", origin: "TD1 - Exercice 1 (Q1)",
+    title: "Affectations multiples et opérateurs composés (Partie 1)",
+    desc: "On considère les instructions suivantes :\na, b, c = 5, 10, 15\na, b = b, a\nc += a\nb -= 3\na *= 2\nÉcrivez un programme qui exécute ces instructions et affiche les valeurs finales de a, b et c.",
+    example: "Sortie attendue :\na = 20 b = 2 c = 25",
+    starter: "a, b, c = 5, 10, 15\n# Complétez les instructions et affichez a, b, c\n",
+    stdin: "",
+    requiredTokens: ["a, b = b, a", "c += a", "b -= 3", "a *= 2", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["20", "2", "25"],
+    justification: "1) a, b = b, a échange a et b → a = 10, b = 5.\n2) c += a ajoute a (10) à c (15) → c = 25.\n3) b -= 3 soustrait 3 à b (5) → b = 2.\n4) a *= 2 multiplie a (10) par 2 → a = 20.",
+    solution: "a, b, c = 5, 10, 15\na, b = b, a\nc += a\nb -= 3\na *= 2\nprint(f'a={a}, b={b}, c={c}')"
+  },
+  {
+    id: 2, td: "TD1", level: "Base", origin: "TD1 - Exercice 1 (Q2)",
+    title: "Division entière (//) et modulo (%) sur variables",
+    desc: "En partant de a = 20, b = 2, c = 25 :\nx, y, z = a, b, c\nx, z = z, x\ny //= 2\nz %= 4\nÉcrivez le script et affichez x, y et z.",
+    example: "Sortie attendue :\nx = 25 y = 1 z = 0",
+    starter: "a, b, c = 20, 2, 25\nx, y, z = a, b, c\n# Complétez les opérations et affichez x, y, z\n",
+    stdin: "",
+    requiredTokens: ["//=", "%=", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["25", "1", "0"],
+    justification: "• Après x, z = z, x : x = 25 et z = 20.\n• y //= 2 effectue la division entière 2 // 2 = 1.\n• z %= 4 calcule le reste de 20 divisé par 4, soit 0.",
+    solution: "a, b, c = 20, 2, 25\nx, y, z = a, b, c\nx, z = z, x\ny //= 2\nz %= 4\nprint(f'x={x}, y={y}, z={z}')"
+  },
+  {
+    id: 3, td: "TD1", level: "Base", origin: "TD1 - Exercice 2",
+    title: "Permutation circulaire de trois variables A, B et C",
+    desc: "On dispose de trois variables A, B et C (par exemple A=1, B=2, C=3). Écrivez un programme transférant à B la valeur de A, à C la valeur de B et à A la valeur de C, puis affichez A, B et C.",
+    example: "Entrée : A=1, B=2, C=3\nSortie : A = 3 B = 1 C = 2",
+    starter: "A = 1\nB = 2\nC = 3\n# Réalisez la permutation circulaire\n\nprint('A =', A, 'B =', B, 'C =', C)",
+    stdin: "",
+    requiredTokens: ["print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["A = 3", "B = 1", "C = 2"],
+    justification: "En Python, l'affectation simultanée A, B, C = C, A, B permet de transférer sans variable temporaire la valeur de C dans A, de A dans B et de B dans C.",
+    solution: "A = 1\nB = 2\nC = 3\nA, B, C = C, A, B\nprint('A =', A, 'B =', B, 'C =', C)"
+  },
+  {
+    id: 4, td: "TD1", level: "Base", origin: "TD1 - Exercice 3",
+    title: "Calculatrice arithmétique complète sur deux réels",
+    desc: "Écrivez un programme Python qui demande à l'utilisateur de saisir deux nombres réels a et b, puis affiche : la somme, la soustraction, la multiplication, la division décimale (/), la division entière (//), le reste (%) et la puissance (a**b).",
+    example: "Entrées : 10 et 3\nSomme: 13.0 | Soustraction: 7.0 | Multiplication: 30.0 | Division: 3.333... | Div entière: 3.0 | Reste: 1.0 | Puissance: 1000.0",
+    starter: "a = float(input('Entrez a : '))\nb = float(input('Entrez b : '))\n# Affichez les 7 opérations\n",
+    stdin: "10\n3",
+    requiredTokens: ["input", "+", "-", "*", "/", "//", "%", "**", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["13", "7", "30", "1000"],
+    justification: "Les opérateurs arithmétiques en Python sont : + (addition), - (soustraction), * (multiplication), / (division réelle), // (quotient entier), % (modulo/reste) et ** (exposant).",
+    solution: "a = float(input('Entrez a : '))\nb = float(input('Entrez b : '))\nprint('Somme:', a + b)\nprint('Soustraction:', a - b)\nprint('Multiplication:', a * b)\nprint('Division décimale:', a / b)\nprint('Division entière:', a // b)\nprint('Reste de la division:', a % b)\nprint('Puissance:', a ** b)"
+  },
+  {
+    id: 5, td: "TD1", level: "Base", origin: "TD1 - Application Biologie",
+    title: "Conversion de temps en secondes vers Heures, Minutes, Secondes",
+    desc: "Écrivez un programme Python qui lit une durée entière en secondes (ex: 3665) et affiche l'équivalent en heures, minutes et secondes en utilisant // et %.",
+    example: "Entrée : 3665\nSortie : 1 h 1 min 5 s",
+    starter: "total = int(input('Durée en secondes : '))\n# Utilisez // et %\n",
+    stdin: "3665",
+    requiredTokens: ["//", "%", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["1", "5"],
+    justification: "1 heure = 3600 secondes : heures = total // 3600. Le reste (total % 3600) divisé par 60 donne les minutes (reste // 60), et le reste final (reste % 60) donne les secondes.",
+    solution: "total = int(input('Durée en secondes : '))\nh = total // 3600\nreste = total % 3600\nm = reste // 60\ns = reste % 60\nprint(f'{h} h {m} min {s} s')"
+  },
+  {
+    id: 6, td: "TD1", level: "Base", origin: "TD1 - Application Biologie",
+    title: "Calcul de la concentration molaire C = n / V",
+    desc: "En laboratoire de biochimie, on dissout une masse m (en g) d'un soluté de masse molaire M (en g/mol) dans un volume V (en L). Écrivez un programme qui lit m, M et V et affiche la concentration molaire C (en mol/L).",
+    example: "Entrées : m=18, M=180, V=0.5\nSortie : Concentration = 0.2 mol/L",
+    starter: "m = float(input('Masse m (g) : '))\nM = float(input('Masse molaire M (g/mol) : '))\nV = float(input('Volume V (L) : '))\n",
+    stdin: "18\n180\n0.5",
+    requiredTokens: ["float", "/", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["0.2"],
+    justification: "La quantité de matière vaut n = m / M, puis la concentration molaire vaut C = n / V = m / (M * V). Avec m=18, M=180 et V=0.5, on obtient 0.2 mol/L.",
+    solution: "m = float(input('Masse m (g) : '))\nM = float(input('Masse molaire M (g/mol) : '))\nV = float(input('Volume V (L) : '))\nC = (m / M) / V\nprint('Concentration =', C, 'mol/L')"
+  },
+  {
+    id: 7, td: "TD1", level: "Base", origin: "TD1 - Application",
+    title: "Périmètre et surface d'un cercle",
+    desc: "Écrivez un script Python qui demande le rayon R d'un cercle (réel) et affiche son périmètre (2 * pi * R) et sa surface (pi * R^2), avec pi = 3.14159.",
+    example: "Entrée : 5\nPérimètre : 31.4159\nSurface : 78.53975",
+    starter: "R = float(input('Rayon R : '))\npi = 3.14159\n",
+    stdin: "5",
+    requiredTokens: ["*", "**", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["31.4159", "78.53975"],
+    justification: "Le périmètre se calcule par 2 * pi * R et l'aire par pi * (R ** 2) en utilisant l'opérateur puissance **.",
+    solution: "R = float(input('Rayon R : '))\npi = 3.14159\nprint('Périmètre :', 2 * pi * R)\nprint('Surface :', pi * (R ** 2))"
+  },
+  {
+    id: 8, td: "TD1", level: "Moyen", origin: "TD1 - Application",
+    title: "Extraction des chiffres d'un entier à 3 chiffres",
+    desc: "Écrivez un programme qui lit un entier N à 3 chiffres (ex: 482) et affiche séparément son chiffre des centaines, des dizaines et des unités à l'aide de // et %.",
+    example: "Entrée : 482\nCentaines: 4, Dizaines: 8, Unités: 2",
+    starter: "N = int(input('Entrez un entier à 3 chiffres : '))\n",
+    stdin: "482",
+    requiredTokens: ["//", "%", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["4", "8", "2"],
+    justification: "• Centaines : N // 100 (482 // 100 = 4).\n• Dizaines : (N // 10) % 10 (48 % 10 = 8).\n• Unités : N % 10 (482 % 10 = 2).",
+    solution: "N = int(input('Entrez un entier à 3 chiffres : '))\nc = N // 100\nd = (N // 10) % 10\nu = N % 10\nprint('Centaines:', c, 'Dizaines:', d, 'Unités:', u)"
+  },
+  {
+    id: 9, td: "TD1", level: "Base", origin: "TD1 - Application",
+    title: "Calcul de prix TTC avec remise et TVA",
+    desc: "Un article coûte un prix HT saisi par l'utilisateur. Appliquez une remise de 10% puis une TVA de 20% et affichez le montant TTC final.",
+    example: "Entrée : 100\nSortie : Prix TTC = 108.0",
+    starter: "ht = float(input('Prix HT : '))\n",
+    stdin: "100",
+    requiredTokens: ["*", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["108"],
+    justification: "Après remise de 10%, le prix vaut ht * 0.90. Avec 20% de TVA, on multiplie par 1.20 : 100 * 0.9 * 1.2 = 108.0.",
+    solution: "ht = float(input('Prix HT : '))\nremise = ht * 0.90\nttc = remise * 1.20\nprint('Prix TTC =', ttc)"
+  },
+  {
+    id: 10, td: "TD1", level: "Base", origin: "TD1 - Types & Booléens",
+    title: "Expressions booléennes et priorité des opérateurs",
+    desc: "Évaluez et affichez le résultat booléen (True ou False) des trois expressions suivantes avec x = 8 et y = 3 :\n1) (x > 5) and (y < 2)\n2) (x % y == 2) or (x < 0)\n3) not (x == y)",
+    example: "Sortie attendue :\nFalse\nTrue\nTrue",
+    starter: "x, y = 8, 3\n# Affichez les 3 résultats booléens\n",
+    stdin: "",
+    requiredTokens: ["and", "or", "not", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["False", "True", "True"],
+    justification: "1) True and False donne False.\n2) 8 % 3 vaut 2 (True), donc True or False donne True.\n3) 8 == 3 est False, donc not False donne True.",
+    solution: "x, y = 8, 3\nprint((x > 5) and (y < 2))\nprint((x % y == 2) or (x < 0))\nprint(not (x == y))"
+  },
+
+  // -------------------- TD2 / TP2 : STRUCTURES CONDITIONNELLES (11-20) --------------------
+  {
+    id: 11, td: "TD2", level: "Base", origin: "TD2 - Exercice 1 (Q1)",
+    title: "Parité d'un nombre entier (Pair ou Impair)",
+    desc: "Écrivez un algorithme en Python qui demande un nombre entier à l'utilisateur et affiche s'il est 'Pair' ou 'Impair'.",
+    example: "Entrée : 14\nSortie : Pair",
+    starter: "n = int(input('Entrez un entier : '))\n# Testez la parité avec %\n",
+    stdin: "14",
+    requiredTokens: ["if", "%", "2", "else", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["Pair"],
+    justification: "Un entier n est pair si le reste de sa division euclidienne par 2 est nul (n % 2 == 0), sinon il est impair.",
+    solution: "n = int(input('Entrez un entier : '))\nif n % 2 == 0:\n    print('Pair')\nelse:\n    print('Impair')"
+  },
+  {
+    id: 12, td: "TD2", level: "Base", origin: "TD2 - Exercice 1 (Q2)",
+    title: "Maximum de trois valeurs entières a, b et c",
+    desc: "Écrivez un programme qui lit trois valeurs entières a, b et c et affiche le maximum des trois nombres.",
+    example: "Entrées : 12, 45, 29\nSortie : Maximum = 45",
+    starter: "a = int(input('a : '))\nb = int(input('b : '))\nc = int(input('c : '))\n",
+    stdin: "12\n45\n29",
+    requiredTokens: ["if", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["45"],
+    justification: "On initialise max_val = a, puis on compare successivement avec b (if b > max_val: max_val = b) et avec c (if c > max_val: max_val = c).",
+    solution: "a = int(input('a : '))\nb = int(input('b : '))\nc = int(input('c : '))\nmaxi = a\nif b > maxi:\n    maxi = b\nif c > maxi:\n    maxi = c\nprint('Maximum =', maxi)"
+  },
+  {
+    id: 13, td: "TD2", level: "Moyen", origin: "TD2 - Exercice 1 (Q3)",
+    title: "Résolution dans R de l'équation ax + b = 0",
+    desc: "Écrivez un programme qui lit deux réels a et b et résout dans R l'équation ax + b = 0 en traitant tous les cas (a != 0, a == 0 et b == 0, a == 0 et b != 0).",
+    example: "Entrées : a=2, b=-8\nSortie : Solution unique x = 4.0",
+    starter: "a = float(input('a : '))\nb = float(input('b : '))\n# Traitez les 3 cas possibles\n",
+    stdin: "2\n-8",
+    requiredTokens: ["if", "elif", "else", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["4.0"],
+    justification: "• Si a != 0 : solution unique x = -b / a.\n• Si a == 0 et b == 0 : infinité de solutions (R).\n• Si a == 0 et b != 0 : aucune solution (ensemble vide).",
+    solution: "a = float(input('a : '))\nb = float(input('b : '))\nif a != 0:\n    print('Solution unique x =', -b / a)\nelif b == 0:\n    print('Infinité de solutions dans R')\nelse:\n    print('Aucune solution')"
+  },
+  {
+    id: 14, td: "TD2", level: "Moyen", origin: "TD2 - Exercice 2",
+    title: "Signe du produit sans effectuer la multiplication",
+    desc: "Écrivez un programme qui demande deux nombres à l'utilisateur et affiche si leur produit est 'Positif', 'Négatif' ou 'Nul', SANS calculer le produit a * b.",
+    example: "Entrées : -5 et 12\nSortie : Produit négatif",
+    starter: "a = float(input('a : '))\nb = float(input('b : '))\n# Interdit d'utiliser a * b !\n",
+    stdin: "-5\n12",
+    requiredTokens: ["if", "elif", "else", "print"],
+    forbiddenTokens: ["a*b", "a * b"],
+    expectedOutputs: ["négatif"],
+    justification: "• Si a == 0 ou b == 0 : le produit est nul.\n• Si (a > 0 and b > 0) or (a < 0 and b < 0) : même signe → produit positif.\n• Sinon : signes opposés → produit négatif.",
+    solution: "a = float(input('a : '))\nb = float(input('b : '))\nif a == 0 or b == 0:\n    print('Produit nul')\nelif (a > 0 and b > 0) or (a < 0 and b < 0):\n    print('Produit positif')\nelse:\n    print('Produit négatif')"
+  },
+  {
+    id: 15, td: "TD2", level: "Moyen", origin: "TD2 - Exercice 3",
+    title: "Calcul de moyenne pondérée et décision d'admission",
+    desc: "Lisez le nom, le prénom et 3 notes (TP: 20%, Devoir: 30%, Examen: 50%). Calculez la moyenne et affichez la décision :\n- Moyenne >= 12 : Étudiant admis\n- 5 <= Moyenne < 12 : Étudiant ajourné\n- Moyenne < 5 : Étudiant exclu",
+    example: "Entrées : Alami, Sara, 14, 13, 15\nMoyenne: 14.2 -> Étudiant admis",
+    starter: "nom = input('Nom : ')\nprenom = input('Prénom : ')\ntp = float(input('TP : '))\ndevoir = float(input('Devoir : '))\nexamen = float(input('Examen : '))\n",
+    stdin: "Alami\nSara\n14\n13\n15",
+    requiredTokens: ["0.2", "0.3", "0.5", "if", "elif", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["14.2", "admis"],
+    justification: "La moyenne pondérée vaut tp*0.2 + devoir*0.3 + examen*0.5 = 2.8 + 3.9 + 7.5 = 14.2. Comme 14.2 >= 12, l'étudiant est admis.",
+    solution: "nom = input('Nom : ')\nprenom = input('Prénom : ')\ntp = float(input('TP : '))\ndevoir = float(input('Devoir : '))\nexamen = float(input('Examen : '))\nmoyenne = tp * 0.2 + devoir * 0.3 + examen * 0.5\nprint('Moyenne:', moyenne)\nif moyenne >= 12 and moyenne <= 20:\n    print('Décision: Étudiant admis')\nelif moyenne >= 5 and moyenne < 12:\n    print('Décision: Étudiant ajourné')\nelif moyenne >= 0 and moyenne < 5:\n    print('Décision: Étudiant exclu')"
+  },
+  {
+    id: 16, td: "TD2", level: "Moyen", origin: "TD2 - Exercice 4",
+    title: "Classement de trois entiers par ordre croissant",
+    desc: "Écrivez un script qui prend en entrée trois entiers a, b, c et les affiche classés par ordre croissant (du plus petit au plus grand).",
+    example: "Entrées : 30, 10, 20\nSortie : 10 < 20 < 30",
+    starter: "a = int(input('a : '))\nb = int(input('b : '))\nc = int(input('c : '))\n# Triez a, b, c par échanges successifs\n",
+    stdin: "30\n10\n20",
+    requiredTokens: ["if", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["10", "20", "30"],
+    justification: "On compare et échange si nécessaire : (a et b), puis (a et c) pour placer le minimum dans a, puis (b et c) pour ordonner les deux derniers.",
+    solution: "a = int(input('a : '))\nb = int(input('b : '))\nc = int(input('c : '))\nif a > b:\n    a, b = b, a\nif a > c:\n    a, c = c, a\nif b > c:\n    b, c = c, b\nprint(a, '<', b, '<', c)"
+  },
+  {
+    id: 17, td: "TD2", level: "Base", origin: "TD2 - Exercice 5",
+    title: "Catégorie sportive d'un enfant selon son âge",
+    desc: "Demandez l'âge d'un enfant et affichez sa catégorie :\n- 6 à 7 ans : Poussin\n- 8 à 9 ans : Pupille\n- 10 à 11 ans : Minime\n- 12 ans et plus : Cadet",
+    example: "Entrée : 10\nSortie : Catégorie Minime",
+    starter: "age = int(input('Âge de l\\'enfant : '))\n",
+    stdin: "10",
+    requiredTokens: ["if", "elif", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["Minime"],
+    justification: "En testant par ordre décroissant (age >= 12, elif age >= 10, elif age >= 8, elif age >= 6), chaque tranche est filtrée proprement.",
+    solution: "age = int(input('Âge de l\\'enfant : '))\nif age >= 12:\n    print('Catégorie Cadet')\nelif age >= 10:\n    print('Catégorie Minime')\nelif age >= 8:\n    print('Catégorie Pupille')\nelif age >= 6:\n    print('Catégorie Poussin')"
+  },
+  {
+    id: 18, td: "TD2", level: "Moyen", origin: "TD2 - Exercice 6",
+    title: "Calcul d'imposition selon le sexe et l'âge",
+    desc: "Règles de la ville XX :\n- Les hommes ('M') de plus de 20 ans paient l'impôt.\n- Les femmes ('F') entre 18 et 35 ans inclus paient l'impôt.\n- Les autres ne paient pas.\nLisez le sexe ('M'/'F') et l'âge, et affichez 'Imposable' ou 'Non Imposable'.",
+    example: "Entrées : F et 25\nSortie : Imposable",
+    starter: "sexe = input('Sexe (M/F) : ')\nage = int(input('Âge : '))\n",
+    stdin: "F\n25",
+    requiredTokens: ["if", "and", "or", "else", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["Imposable"],
+    justification: "On combine les deux conditions logiques : c1 = (sexe == 'M' and age > 20) et c2 = (sexe == 'F' and 18 <= age <= 35). Si c1 or c2 est vrai, l'habitant est imposable.",
+    solution: "sexe = input('Sexe (M/F) : ')\nage = int(input('Âge : '))\nc1 = (sexe == 'M' and age > 20)\nc2 = (sexe == 'F' and age >= 18 and age <= 35)\nif c1 or c2:\n    print('Imposable')\nelse:\n    print('Non Imposable')"
+  },
+  {
+    id: 19, td: "TD2", level: "Moyen", origin: "TD2 - Application Chimie",
+    title: "Nature d'une solution aqueuse selon son pH",
+    desc: "Écrivez un programme qui lit la valeur du pH (réel entre 0 et 14) et affiche :\n- 'Solution acide' si pH < 7\n- 'Solution neutre' si pH == 7\n- 'Solution basique' si pH > 7",
+    example: "Entrée : 4.5\nSortie : Solution acide",
+    starter: "ph = float(input('Valeur du pH : '))\n",
+    stdin: "4.5",
+    requiredTokens: ["if", "elif", "else", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["acide"],
+    justification: "À 25°C, une solution aqueuse est acide lorsque pH < 7, neutre lorsque pH = 7 et basique (alcaline) lorsque pH > 7.",
+    solution: "ph = float(input('Valeur du pH : '))\nif ph < 7:\n    print('Solution acide')\nelif ph == 7:\n    print('Solution neutre')\nelse:\n    print('Solution basique')"
+  },
+  {
+    id: 20, td: "TD2", level: "Avancé", origin: "TD2 - Application Maths",
+    title: "Résolution de l'équation du second degré ax² + bx + c = 0",
+    desc: "Lisez a (non nul), b et c. Calculez le discriminant delta = b**2 - 4*a*c et affichez les racines réelles selon le signe de delta.",
+    example: "Entrées : 1, -5, 6\nSortie : Deux racines : 2.0 et 3.0",
+    starter: "a = float(input('a : '))\nb = float(input('b : '))\nc = float(input('c : '))\n",
+    stdin: "1\n-5\n6",
+    requiredTokens: ["if", "elif", "else", "**", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["2.0", "3.0"],
+    justification: "delta = 25 - 24 = 1 > 0. Les deux racines réelles sont x1 = (-b - delta**0.5)/(2*a) = 2.0 et x2 = (-b + delta**0.5)/(2*a) = 3.0.",
+    solution: "a = float(input('a : '))\nb = float(input('b : '))\nc = float(input('c : '))\ndelta = b**2 - 4*a*c\nif delta > 0:\n    x1 = (-b - delta**0.5) / (2*a)\n    x2 = (-b + delta**0.5) / (2*a)\n    print('Deux racines :', x1, 'et', x2)\nelif delta == 0:\n    print('Racine double :', -b / (2*a))\nelse:\n    print('Pas de racine réelle')"
+  },
+
+  // -------------------- TD3 / TP3 : LES BOUCLES WHILE (21-30) --------------------
+  {
+    id: 21, td: "TD3", level: "Base", origin: "TD3 - Exercice 1 (Q1)",
+    title: "Répétition 100 fois avec boucle while",
+    desc: "Écrivez un script utilisant une boucle while qui affiche 100 fois la phrase :\n\"La cellule est l'unité fondamentale du vivant.\"",
+    example: "Affiche 100 lignes identiques.",
+    starter: "i = 1\n# Utilisez une boucle while\n",
+    stdin: "",
+    requiredTokens: ["while", "print"],
+    forbiddenTokens: ["for "],
+    expectedOutputs: ["La cellule est l'unité fondamentale du vivant."],
+    justification: "Avec while, il faut impérativement initialiser un compteur (i = 1), tester la condition (while i <= 100:) et incrémenter le compteur (i += 1) pour éviter une boucle infinie.",
+    solution: "i = 1\nwhile i <= 100:\n    print(\"La cellule est l'unité fondamentale du vivant.\")\n    i = i + 1"
+  },
+  {
+    id: 22, td: "TD3", level: "Base", origin: "TD3 - Exercice 1 (Q2)",
+    title: "Affichage des entiers impairs de 1 à 100 avec while",
+    desc: "Écrivez un script avec la boucle while qui affiche tous les entiers impairs compris entre 1 et 100.",
+    example: "1, 3, 5, ..., 99",
+    starter: "n = 1\n# Boucle while\n",
+    stdin: "",
+    requiredTokens: ["while", "print"],
+    forbiddenTokens: ["for "],
+    expectedOutputs: ["1", "99"],
+    justification: "Un nombre est impair si n % 2 != 0 (ou en partant de n = 1 et en faisant n += 2 jusqu'à 100).",
+    solution: "n = 1\nwhile n <= 100:\n    if n % 2 != 0:\n        print(n)\n    n = n + 1"
+  },
+  {
+    id: 23, td: "TD3", level: "Base", origin: "TD3 - Exercice 1 (Q3)",
+    title: "Affichage des entiers pairs de 1 à 100 avec while",
+    desc: "Écrivez un script avec la boucle while qui affiche tous les entiers pairs compris entre 1 et 100.",
+    example: "2, 4, 6, ..., 100",
+    starter: "n = 1\n# Boucle while\n",
+    stdin: "",
+    requiredTokens: ["while", "print"],
+    forbiddenTokens: ["for "],
+    expectedOutputs: ["2", "100"],
+    justification: "On parcourt les entiers de 1 à 100 avec while n <= 100 et on affiche n lorsque n % 2 == 0.",
+    solution: "n = 1\nwhile n <= 100:\n    if n % 2 == 0:\n        print(n)\n    n = n + 1"
+  },
+  {
+    id: 24, td: "TD3", level: "Moyen", origin: "TD3 - Exercice 2 (Q1)",
+    title: "Maximum d'une suite arrêtée par 0 (sentinelle)",
+    desc: "Demandez à l'utilisateur de saisir successivement des nombres jusqu'à ce qu'il entre 0 (qui marque la fin sans être compté). Affichez le plus grand parmi eux.",
+    example: "Entrées : 2, 6, 8, 0\nSortie : Le plus grand de ces nombres est 8.0",
+    starter: "n = float(input('Entrez le nombre numéro 1 : '))\nmax_n = n\n# Continuez tant que n != 0\n",
+    stdin: "2\n6\n8\n0",
+    requiredTokens: ["while", "0", "if", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["8.0"],
+    justification: "La boucle while n != 0 lit le nombre suivant. On vérifie if n != 0 and n > max_n: max_n = n afin que 0 ne soit pas pris en compte (important si les nombres saisis sont négatifs).",
+    solution: "i = 1\nn = float(input('Entrez le nombre numéro 1: '))\nmax_n = n\nwhile n != 0:\n    i += 1\n    n = float(input(f'Entrez le nombre numéro {i}: '))\n    if n != 0 and n > max_n:\n        max_n = n\nprint('Le plus grand de ces nombres est', max_n)"
+  },
+  {
+    id: 25, td: "TD3", level: "Avancé", origin: "TD3 - Exercice 2 (Q2)",
+    title: "Maximum et sa position de saisie (suite arrêtée par 0)",
+    desc: "Reprenez l'exercice précédent et affichez en plus la position (rang 1, 2, 3...) à laquelle le plus grand nombre a été saisi.",
+    example: "Entrées : 4, 9, 3, 0\nSortie : Le plus grand nombre saisi est 9.0, à la position 2.",
+    starter: "i = 1\nposition = 1\nn = float(input('Nombre 1 : '))\nmax_n = n\n",
+    stdin: "4\n9\n3\n0",
+    requiredTokens: ["while", "if", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["9.0", "2"],
+    justification: "On maintient un compteur de rang i et une variable position. Dès qu'un nouveau maximum strict (n > max_n) est trouvé, on met à jour max_n = n et position = i.",
+    solution: "i = 1\nposition = 1\nn = float(input('Entrez le nombre numéro 1: '))\nmax_n = n\nwhile n != 0:\n    i += 1\n    n = float(input(f'Entrez le nombre numéro {i}: '))\n    if n != 0 and n > max_n:\n        max_n = n\n        position = i\nprint(f'Le plus grand nombre saisi est {max_n}, à la position {position}.')"
+  },
+  {
+    id: 26, td: "TD3", level: "Moyen", origin: "TD3 - Exercice 3",
+    title: "Jeu de devinette : Trop petit / Trop grand",
+    desc: "Soit un nombre mystère fixé (par exemple mystere = 15). Le joueur propose des entiers tant qu'il n'a pas trouvé : affichez 'Trop petit !' si n < mystere, 'Trop grand !' si n > mystere, et 'Bravo !' une fois trouvé.",
+    example: "Entrées : 10, 18, 15\nSorties : Trop petit ! / Trop grand ! / Bravo !",
+    starter: "mystere = 15\nn = int(input('Entrez votre proposition : '))\n",
+    stdin: "10\n18\n15",
+    requiredTokens: ["while", "if", "else", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["Trop petit", "Trop grand", "Bravo"],
+    justification: "La boucle while n != mystere répète la comparaison et redemande une saisie à la fin de chaque itération jusqu'à égalité.",
+    solution: "mystere = 15\nn = int(input('Entrez votre proposition: '))\nwhile n != mystere:\n    if n < mystere:\n        print('Trop petit !')\n    else:\n        print('Trop grand !')\n    n = int(input('Essayez encore: '))\nprint(f'Bravo ! Vous avez trouvé le nombre mystère: {mystere}')"
+  },
+  {
+    id: 27, td: "TD3", level: "Base", origin: "TD3 - Exercice 4",
+    title: "Calcul du factoriel n! avec une boucle while",
+    desc: "Écrivez un algorithme qui lit un entier positif n et calcule n! = 1 x 2 x ... x n à l'aide d'une boucle while (avec 0! = 1).",
+    example: "Entrée : 5\nSortie : Le factoriel de 5 est: 120",
+    starter: "n = int(input('Entrez un entier positif : '))\nfact = 1\ni = 1\n",
+    stdin: "5",
+    requiredTokens: ["while", "*", "print"],
+    forbiddenTokens: ["for "],
+    expectedOutputs: ["120"],
+    justification: "On initialise fact = 1 et i = 1. Tant que i <= n, on multiplie fact *= i et on incrémente i += 1. Pour n = 5, 1*2*3*4*5 = 120.",
+    solution: "n = int(input('Entrez un entier positif: '))\nwhile n < 0:\n    n = int(input('Erreur ! Entrez un entier positif: '))\nfact = 1\ni = 1\nwhile i <= n:\n    fact = fact * i\n    i = i + 1\nprint(f'Le factoriel de {n} est: {fact}')"
+  },
+  {
+    id: 28, td: "TD3", level: "Moyen", origin: "TD3 - Application Biologie",
+    title: "Croissance bactérienne (temps de doublement)",
+    desc: "Une population bactérienne démarre à N0 = 100 bactéries et double toutes les heures. Écrivez un script avec while qui calcule au bout de combien d'heures la population dépasse 10 000 bactéries.",
+    example: "Sortie : Nombre d'heures : 7 (population = 12800)",
+    starter: "pop = 100\nheures = 0\n# Boucle while\n",
+    stdin: "",
+    requiredTokens: ["while", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["7", "12800"],
+    justification: "À chaque heure (heures += 1), pop *= 2 : 1h→200, 2h→400, 3h→800, 4h→1600, 5h→3200, 6h→6400, 7h→12800 (> 10000).",
+    solution: "pop = 100\nheures = 0\nwhile pop <= 10000:\n    pop *= 2\n    heures += 1\nprint(\"Nombre d'heures :\", heures, 'population =', pop)"
+  },
+  {
+    id: 29, td: "TD3", level: "Moyen", origin: "TD3 - Application",
+    title: "Somme des chiffres d'un entier positif avec while",
+    desc: "Écrivez un script qui lit un entier positif (ex: 2451) et calcule la somme de ses chiffres (2+4+5+1 = 12) grâce aux divisions successives par 10 (// et %).",
+    example: "Entrée : 2451\nSortie : Somme des chiffres = 12",
+    starter: "n = int(input('Entier positif : '))\nsomme = 0\n",
+    stdin: "2451",
+    requiredTokens: ["while", "%", "//", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["12"],
+    justification: "Tant que n > 0 : on ajoute le dernier chiffre (n % 10) à somme, puis on supprime ce chiffre par n = n // 10.",
+    solution: "n = int(input('Entier positif : '))\nsomme = 0\nwhile n > 0:\n    somme += n % 10\n    n //= 10\nprint('Somme des chiffres =', somme)"
+  },
+  {
+    id: 30, td: "TD3", level: "Avancé", origin: "TD3 - Application",
+    title: "PGCD de deux entiers par l'algorithme d'Euclide",
+    desc: "Calculez le PGCD de deux entiers positifs a et b à l'aide d'une boucle while selon la méthode d'Euclide : tant que b != 0, a, b = b, a % b.",
+    example: "Entrées : 48 et 18\nSortie : PGCD = 6",
+    starter: "a = int(input('a : '))\nb = int(input('b : '))\n",
+    stdin: "48\n18",
+    requiredTokens: ["while", "%", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["6"],
+    justification: "Itérations d'Euclide : (48, 18) → (18, 12) → (12, 6) → (6, 0). Lorsque b = 0, a contient le PGCD soit 6.",
+    solution: "a = int(input('a : '))\nb = int(input('b : '))\nwhile b != 0:\n    a, b = b, a % b\nprint('PGCD =', a)"
+  },
+
+  // -------------------- TD4 / TP4 : LES BOUCLES FOR (31-40) --------------------
+  {
+    id: 31, td: "TD4", level: "Base", origin: "TD4 - Exercice 1",
+    title: "Table de multiplication d'un entier (boucle for)",
+    desc: "Écrivez un algorithme qui reçoit en entrée un entier n entre 1 et 10 et affiche sa table de multiplication de 1 à 10 à l'aide d'une boucle for.",
+    example: "Entrée : 7\n7 x 1 = 7\n...\n7 x 10 = 70",
+    starter: "n = int(input('Entrez un nombre entre 1 et 10 : '))\n# Utilisez for i in range(1, 11):\n",
+    stdin: "7",
+    requiredTokens: ["for", "range", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["7", "14", "70"],
+    justification: "range(1, 11) génère les entiers de 1 inclus à 11 exclu (donc 1 à 10). À chaque tour, on affiche n * i.",
+    solution: "n = int(input('Entrez un nombre entre 1 et 10: '))\nwhile n < 1 or n > 10:\n    n = int(input('Erreur ! Entrez un nombre entre 1 et 10: '))\nprint(f'Table de multiplication de {n} :')\nfor i in range(1, 11):\n    print(f'{n} x {i} = {n * i}')"
+  },
+  {
+    id: 32, td: "TD4", level: "Moyen", origin: "TD4 - Exercice 2",
+    title: "Test de primalité d'un nombre entier p",
+    desc: "Un entier p > 1 est premier si ses seuls diviseurs positifs sont 1 et p. Écrivez un script qui lit p et détermine s'il est premier ou non avec une boucle for.",
+    example: "Entrée : 17\nSortie : 17 est un nombre premier.",
+    starter: "p = int(input('Entrez un entier > 1 : '))\nest_premier = True\n",
+    stdin: "17",
+    requiredTokens: ["for", "range", "%", "if", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["premier"],
+    justification: "On teste tous les diviseurs potentiels i de 2 à p-1 (range(2, p)). Si p % i == 0 pour au moins un i, est_premier passe à False.",
+    solution: "p = int(input('Entrez un nombre entier supérieur à 1: '))\nest_premier = True\nfor i in range(2, p):\n    if p % i == 0:\n        est_premier = False\nif est_premier:\n    print(f'{p} est un nombre premier.')\nelse:\n    print(f\"{p} n'est pas un nombre premier.\")"
+  },
+  {
+    id: 33, td: "TD4", level: "Base", origin: "TD4 - Exercice 3",
+    title: "Calcul du factoriel n! avec une boucle for",
+    desc: "Écrivez un programme Python qui demande un entier n et affiche n! en utilisant une boucle for et range(1, n + 1).",
+    example: "Entrée : 6\nSortie : Factorielle de 6 = 720",
+    starter: "n = int(input('Valeur de n : '))\nj = 1\n",
+    stdin: "6",
+    requiredTokens: ["for", "range", "*", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["720"],
+    justification: "range(1, n + 1) parcourt 1, 2, ..., n. On accumule le produit dans j = j * i. Pour n = 6, j = 720.",
+    solution: "n = int(input('Entrez la valeur de n: '))\nj = 1\nfor i in range(1, n + 1):\n    j = j * i\nprint('Factorielle de', n, '! =', j)"
+  },
+  {
+    id: 34, td: "TD4", level: "Avancé", origin: "TD4 - Exercice 4",
+    title: "Vérification de l'ordre croissant de 10 entiers avec break",
+    desc: "Lisez 10 nombres entiers saisis successivement. Affichez 'Nombres triés' si chaque nombre est >= au précédent. Sinon, affichez 'Non triés' et arrêtez immédiatement la lecture (break).",
+    example: "Entrées : 1, 3, 5, 5, 8, 9, 10, 12, 15, 20\nSortie : Nombres triés",
+    starter: "prec = int(input('Nombre 1 : '))\nflag = True\n# Boucle for pour les 9 nombres suivants\n",
+    stdin: "1\n3\n5\n5\n8\n9\n10\n12\n15\n20",
+    requiredTokens: ["for", "range", "if", "break", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["Nombres triés"],
+    justification: "On mémorise le premier nombre dans prec. Pour i de 2 à 10, si la nouvelle valeur a < prec, on met flag = False et on quitte la boucle immédiatement avec break.",
+    solution: "prec = int(input('Donner le nbre num 1: '))\nflag = True\nfor i in range(2, 11):\n    a = int(input(f'Valeur num {i}: '))\n    if a < prec:\n        flag = False\n        break\n    prec = a\nif flag:\n    print('Nombres triés')\nelse:\n    print('Non triés')"
+  },
+  {
+    id: 35, td: "TD4", level: "Moyen", origin: "TD4 - Exercice 5",
+    title: "Triangle rempli d'étoiles avec boucles for imbriquées",
+    desc: "Écrivez un algorithme utilisant deux boucles for imbriquées pour afficher un triangle rectangle d'étoiles sur n lignes saisi par l'utilisateur.",
+    example: "Entrée : 4\n*\n**\n***\n****",
+    starter: "n = int(input('Nombre de lignes : '))\n# Utilisez deux boucles for imbriquées\n",
+    stdin: "4",
+    requiredTokens: ["for", "range", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["*", "**", "***", "****"],
+    justification: "La boucle externe i parcourt les lignes de 1 à n. La boucle interne j parcourt 1 à i et affiche '*' sans retour à la ligne (end=''), suivi d'un print() vide en fin de ligne.",
+    solution: "n = int(input('Donner un entier: '))\nfor i in range(1, n + 1):\n    for j in range(1, i + 1):\n        print('*', end='')\n    print()"
+  },
+  {
+    id: 36, td: "TD4", level: "Base", origin: "TD4 - Application",
+    title: "Somme des N premiers entiers (1 + 2 + ... + N)",
+    desc: "Lisez un entier N et calculez la somme S = 1 + 2 + 3 + ... + N à l'aide d'une boucle for.",
+    example: "Entrée : 10\nSortie : Somme = 55",
+    starter: "N = int(input('N : '))\nS = 0\n",
+    stdin: "10",
+    requiredTokens: ["for", "range", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["55"],
+    justification: "On ajoute chaque valeur de i dans range(1, N+1) à l'accumulateur S. Pour N=10, 1+2+...+10 = 55.",
+    solution: "N = int(input('N : '))\nS = 0\nfor i in range(1, N + 1):\n    S += i\nprint('Somme =', S)"
+  },
+  {
+    id: 37, td: "TD4", level: "Moyen", origin: "TD4 - Application",
+    title: "Affichage des diviseurs d'un entier N",
+    desc: "Écrivez un programme qui demande un entier positif N et affiche tous ses diviseurs positifs dans l'ordre croissant.",
+    example: "Entrée : 12\nSortie : 1, 2, 3, 4, 6, 12",
+    starter: "N = int(input('N : '))\n",
+    stdin: "12",
+    requiredTokens: ["for", "range", "%", "if", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["1", "2", "3", "4", "6", "12"],
+    justification: "On teste tous les entiers i de 1 à N inclus (range(1, N+1)). Dès que N % i == 0, i est un diviseur de N.",
+    solution: "N = int(input('N : '))\nfor i in range(1, N + 1):\n    if N % i == 0:\n        print(i)"
+  },
+  {
+    id: 38, td: "TD4", level: "Moyen", origin: "TD4 - Application",
+    title: "Suite de Fibonacci (N premiers termes)",
+    desc: "Affichez les N premiers termes de la suite de Fibonacci (0, 1, 1, 2, 3, 5, 8...) à l'aide d'une boucle for.",
+    example: "Entrée : 7\nSortie : 0 1 1 2 3 5 8",
+    starter: "N = int(input('Nombre de termes N : '))\na, b = 0, 1\n",
+    stdin: "7",
+    requiredTokens: ["for", "range", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["0", "1", "2", "3", "5", "8"],
+    justification: "À chaque itération, on affiche a puis on met à jour simultanément a, b = b, a + b.",
+    solution: "N = int(input('Nombre de termes N : '))\na, b = 0, 1\nfor i in range(N):\n    print(a, end=' ')\n    a, b = b, a + b"
+  },
+  {
+    id: 39, td: "TD4", level: "Avancé", origin: "TD4 - Application",
+    title: "Vérification d'un nombre parfait",
+    desc: "Un entier est parfait s'il est égal à la somme de ses diviseurs stricts (ex: 6 = 1 + 2 + 3, 28 = 1 + 2 + 4 + 7 + 14). Écrivez un programme qui vérifie si N est parfait.",
+    example: "Entrée : 28\nSortie : 28 est un nombre parfait",
+    starter: "N = int(input('Entier N : '))\nsomme_div = 0\n",
+    stdin: "28",
+    requiredTokens: ["for", "range", "%", "if", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["parfait"],
+    justification: "On somme les diviseurs i dans range(1, N) tels que N % i == 0. Si somme_div == N, le nombre est parfait.",
+    solution: "N = int(input('Entier N : '))\nsomme_div = 0\nfor i in range(1, N):\n    if N % i == 0:\n        somme_div += i\nif somme_div == N:\n    print(N, 'est un nombre parfait')\nelse:\n    print(N, \"n'est pas parfait\")"
+  },
+  {
+    id: 40, td: "TD4", level: "Moyen", origin: "TD4 - Application",
+    title: "Triangle inversé d'étoiles",
+    desc: "Affichez un triangle inversé d'étoiles pour n lignes (ex: n=4 affiche 4 étoiles, puis 3, puis 2, puis 1).",
+    example: "Entrée : 4\n****\n***\n**\n*",
+    starter: "n = int(input('Nombre de lignes : '))\n",
+    stdin: "4",
+    requiredTokens: ["for", "range", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["****", "***", "**", "*"],
+    justification: "Avec range(n, 0, -1), i décroît de n jusqu'à 1, permettant d'afficher i étoiles à chaque ligne.",
+    solution: "n = int(input('Nombre de lignes : '))\nfor i in range(n, 0, -1):\n    for j in range(i):\n        print('*', end='')\n    print()"
+  },
+
+  // -------------------- TD5 / TP5 : LISTES, CHAÎNES & DICTIONNAIRES (41-50) --------------------
+  {
+    id: 41, td: "TD5", level: "Base", origin: "TD5 - Exercice 1",
+    title: "Nombre d'occurrences d'un élément X dans une liste L",
+    desc: "Soit L une liste de N réels saisis par l'utilisateur. Écrivez un programme qui lit N, remplit la liste L, lit un nombre X et calcule combien de fois X figure dans L.",
+    example: "Entrées : N=4, [2.5, 4.0, 2.5, 7.0], X=2.5\nSortie : Le nombre 2.5 apparaît 2 fois dans la liste.",
+    starter: "N = int(input('Donner N : '))\nL = []\n# Remplissez L puis comptez les occurrences de X\n",
+    stdin: "4\n2.5\n4.0\n2.5\n7.0\n2.5",
+    requiredTokens: ["append", "for", "if", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["2"],
+    justification: "On remplit L avec L.append(val) dans une première boucle, puis on parcourt L en incrémentant un compteur occurrences chaque fois que L[i] == X.",
+    solution: "N = int(input('Donner le nombre d\\'éléments: '))\nL = []\nfor i in range(N):\n    val = float(input(f'Élément {i+1}: '))\n    L.append(val)\nX = float(input('Nombre X à rechercher: '))\noccurrences = 0\nfor i in range(N):\n    if L[i] == X:\n        occurrences += 1\nprint(f'Le nombre {X} apparaît {occurrences} fois dans la liste.')"
+  },
+  {
+    id: 42, td: "TD5", level: "Base", origin: "TD5 - Exercice 2",
+    title: "Comptage des valeurs positives et négatives d'une liste",
+    desc: "L est une liste de n entiers. Remplissez L puis affichez le nombre de valeurs strictement positives et le nombre de valeurs strictement négatives.",
+    example: "Entrées : n=6, [1, -5, -9, 3, 4, 6]\nPositifs : 4 | Négatifs : 2",
+    starter: "n = int(input('Donner n : '))\nL = []\n",
+    stdin: "6\n1\n-5\n-9\n3\n4\n6",
+    requiredTokens: ["append", "if", "elif", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["4", "2"],
+    justification: "On utilise deux compteurs positif = 0 et negatif = 0. Pour chaque élément : si L[i] > 0 → positif += 1 ; elif L[i] < 0 → negatif += 1 (0 n'est ni positif ni négatif).",
+    solution: "n = int(input('Donner n: '))\nL = []\nfor i in range(n):\n    L.append(int(input(f'Entrer L[{i}]: ')))\npositif = 0\nnegatif = 0\nfor val in L:\n    if val > 0:\n        positif += 1\n    elif val < 0:\n        negatif += 1\nprint('Le nombre des nombres positifs :', positif)\nprint('Le nombre des nombres négatifs :', negatif)"
+  },
+  {
+    id: 43, td: "TD5", level: "Avancé", origin: "TD5 - Exercice 3",
+    title: "Liste des valeurs uniques (L1) et de leurs effectifs (L2)",
+    desc: "Lisez n entiers dans une liste L, puis construisez deux listes : L1 contenant chaque entier sans doublon, et L2 contenant le nombre d'occurrences correspondant.",
+    example: "Entrées : n=7, [4, 4, 8, 4, 9, 7, 7]\nL1 : [4, 8, 9, 7]\nL2 : [3, 1, 1, 2]",
+    starter: "n = int(input('Nombre d\\'éléments : '))\nL, L1, L2 = [], [], []\n",
+    stdin: "7\n4\n4\n8\n4\n9\n7\n7",
+    requiredTokens: ["not in", "append", "count", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["[4, 8, 9, 7]", "[3, 1, 1, 2]"],
+    justification: "Pour chaque val de L : si val not in L1, on l'ajoute à L1 (L1.append(val)) et on ajoute son effectif L.count(val) dans L2.",
+    solution: "L, L1, L2 = [], [], []\nn = int(input('Donner le nombre d\\'éléments: '))\nfor i in range(n):\n    L.append(int(input(f'Entrer L[{i}]: ')))\nfor val in L:\n    if val not in L1:\n        L1.append(val)\n        L2.append(L.count(val))\nprint('L1 :', L1)\nprint('L2 :', L2)"
+  },
+  {
+    id: 44, td: "TD5", level: "Moyen", origin: "TD5 - Exercice 4",
+    title: "Découpage (slicing) et manipulation d'une chaîne de caractères",
+    desc: "Soit ch = \"Bienvenue dans le M1 Humanités numériques !\". Calculez et affichez :\n1. la taille t de ch\n2. le 1er (c1) et dernier caractère (c2)\n3. sch1 du début au 9e caractère\n4. sch2 du 11e au 20e caractère\n5. sch3 du 22e caractère à la fin\n6. chM en minuscules",
+    example: "t = 43 | c1 = B | c2 = ! | sch1 = Bienvenue",
+    starter: "ch = \"Bienvenue dans le M1 Humanités numériques !\"\n# Complétez les 6 étapes\n",
+    stdin: "",
+    requiredTokens: ["len", "lower", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["43", "Bienvenue", "dans le M1", "Humanités numériques !"],
+    justification: "En Python, l'indexation commence à 0 : ch[:9] prend les indices 0 à 8, ch[10:20] du 11e au 20e caractère, ch[21:] du 22e jusqu'à la fin, et ch.lower() convertit en minuscules.",
+    solution: "ch = \"Bienvenue dans le M1 Humanités numériques !\"\nt = len(ch)\nc1 = ch[0]\nc2 = ch[-1]\nsch1 = ch[:9]\nsch2 = ch[10:20]\nsch3 = ch[21:]\nchM = ch.lower()\nprint('Longueur:', t)\nprint('c1:', c1, 'c2:', c2)\nprint('sch1:', sch1)\nprint('sch2:', sch2)\nprint('sch3:', sch3)\nprint('chM:', chM)"
+  },
+  {
+    id: 45, td: "TD5", level: "Moyen", origin: "TD5 - Exercice 5",
+    title: "Manipulation de la chaîne 'INFO S1 FSSM'",
+    desc: "1. Créez mot = \"INFO S1 FSSM\".\n2. Affichez sa longueur, le 1er et dernier caractère, les 5 premiers caractères, et les caractères d'indice pair (mot[::2]).\n3. Parcourez mot avec for pour afficher chaque lettre suivie de '*'.\n4. Créez mot2 en remplaçant 'S1' par 'S2'.",
+    example: "Longueur: 12 | mot2: INFO S2 FSSM",
+    starter: "mot = \"INFO S1 FSSM\"\n",
+    stdin: "",
+    requiredTokens: ["len", "for", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["12", "INFO ", "INFO S2 FSSM"],
+    justification: "mot[::2] extrait un caractère sur deux (indices pairs 0, 2, 4...). Les chaînes étant immuables en Python, on construit mot2 par concaténation : mot[:5] + 'S2' + mot[7:].",
+    solution: "mot = \"INFO S1 FSSM\"\nprint('Longueur:', len(mot))\nprint('Premier:', mot[0], 'Dernier:', mot[-1])\nprint('5 premiers:', mot[:5])\nprint('Positions paires:', mot[::2])\nfor lettre in mot:\n    print(lettre, end='*')\nprint()\nmot2 = mot[:5] + 'S2' + mot[7:]\nprint('Chaîne modifiée:', mot2)"
+  },
+  {
+    id: 46, td: "TD5", level: "Moyen", origin: "TD5 - Exercice 6",
+    title: "Opérations complètes sur un dictionnaire produit",
+    desc: "Soit produit = {'id': 101, 'nom': 'Clavier', 'prix': 250.0, 'stock': 15}.\n1. Affichez les clés et les valeurs.\n2. Affichez chaque paire clé -> valeur.\n3. Modifiez 'prix' à 300.0.\n4. Ajoutez 'couleur': 'noir'.\n5. Supprimez 'stock' (del).\n6. Affichez le dictionnaire final.",
+    example: "Dictionnaire final : {'id': 101, 'nom': 'Clavier', 'prix': 300.0, 'couleur': 'noir'}",
+    starter: "produit = {'id': 101, 'nom': 'Clavier', 'prix': 250.0, 'stock': 15}\n",
+    stdin: "",
+    requiredTokens: ["keys", "values", "del", "300.0", "noir", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["300.0", "noir"],
+    justification: "On accède aux clés via .keys(), aux valeurs via .values(), on modifie/ajoute une entrée avec dict[cle] = val et on supprime une clé avec del produit['stock'].",
+    solution: "produit = {'id': 101, 'nom': 'Clavier', 'prix': 250.0, 'stock': 15}\nprint('Clés:', produit.keys())\nprint('Valeurs:', produit.values())\nfor k in produit.keys():\n    print(k, '->', produit[k])\nproduit['prix'] = 300.0\nproduit['couleur'] = 'noir'\ndel produit['stock']\nprint('Final:', produit)"
+  },
+  {
+    id: 47, td: "TD5", level: "Moyen", origin: "TD5 - Application Bioinformatique",
+    title: "Complémentarité d'un brin d'ADN (A↔T, C↔G)",
+    desc: "En génétique moléculaire, l'adénine (A) s'apparie avec la thymine (T) et la cytosine (C) avec la guanine (G). Écrivez un script qui lit une séquence ADN (ex: 'ATGCGA') et affiche son brin complémentaire ('TACGCT').",
+    example: "Entrée : ATGCGA\nSortie : TACGCT",
+    starter: "adn = input('Séquence ADN : ')\ncomp = ''\n",
+    stdin: "ATGCGA",
+    requiredTokens: ["for", "if", "elif", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["TACGCT"],
+    justification: "On parcourt chaque nucléotide de la séquence avec for base in adn et on ajoute sa base complémentaire (A→T, T→A, C→G, G→C) à la chaîne résultat.",
+    solution: "adn = input('Séquence ADN : ')\ncomp = ''\nfor base in adn:\n    if base == 'A':\n        comp += 'T'\n    elif base == 'T':\n        comp += 'A'\n    elif base == 'C':\n        comp += 'G'\n    elif base == 'G':\n        comp += 'C'\nprint(comp)"
+  },
+  {
+    id: 48, td: "TD5", level: "Moyen", origin: "TD5 - Application Bioinformatique",
+    title: "Calcul du pourcentage GC (%GC) d'une séquence d'ADN",
+    desc: "La stabilité thermique de l'ADN dépend de sa teneur en bases G et C. Écrivez un programme qui lit une séquence ADN (ex: 'ATGCGCAT') et affiche le pourcentage de G + C.",
+    example: "Entrée : ATGCGCAT\nSortie : %GC = 50.0 %",
+    starter: "seq = input('Séquence ADN : ')\n",
+    stdin: "ATGCGCAT",
+    requiredTokens: ["len", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["50.0"],
+    justification: "%GC = ((nombre de G + nombre de C) / longueur totale) * 100. Sur 'ATGCGCAT' (8 bases), il y a 2 G et 2 C, soit (4/8)*100 = 50.0%.",
+    solution: "seq = input('Séquence ADN : ')\ngc = seq.count('G') + seq.count('C')\npourcentage = (gc / len(seq)) * 100\nprint('%GC =', pourcentage, '%')"
+  },
+  {
+    id: 49, td: "TD5", level: "Moyen", origin: "TD5 - Application",
+    title: "Vérification d'un palindrome (chaîne de caractères)",
+    desc: "Un palindrome est un mot qui se lit de la même façon de gauche à droite et de droite à gauche (ex: 'radar', 'laval'). Écrivez un script qui teste si un mot saisi est un palindrome.",
+    example: "Entrée : radar\nSortie : Palindrome",
+    starter: "mot = input('Entrez un mot : ')\n",
+    stdin: "radar",
+    requiredTokens: ["if", "else", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["Palindrome"],
+    justification: "En Python, mot[::-1] inverse la chaîne. Si mot == mot[::-1], le mot est un palindrome.",
+    solution: "mot = input('Entrez un mot : ')\nif mot == mot[::-1]:\n    print('Palindrome')\nelse:\n    print('Non palindrome')"
+  },
+  {
+    id: 50, td: "TD5", level: "Avancé", origin: "TD5 - Application Dictionnaire",
+    title: "Fréquence des bases nucléiques dans un dictionnaire",
+    desc: "Écrivez un programme qui prend la séquence arn = 'AUGCUAUGGC' et construit un dictionnaire comptant l'effectif de chaque nucléotide ('A', 'U', 'G', 'C'), puis affiche le dictionnaire.",
+    example: "Sortie : {'A': 2, 'U': 3, 'G': 3, 'C': 2}",
+    starter: "arn = 'AUGCUAUGGC'\nfreq = {}\n",
+    stdin: "",
+    requiredTokens: ["for", "print"],
+    forbiddenTokens: [],
+    expectedOutputs: ["2", "3"],
+    justification: "Pour chaque base dans arn : si la base est déjà une clé de freq, on incrémente freq[base] += 1, sinon on l'initialise à freq[base] = 1.",
+    solution: "arn = 'AUGCUAUGGC'\nfreq = {}\nfor base in arn:\n    if base in freq:\n        freq[base] += 1\n    else:\n        freq[base] = 1\nprint(freq)"
+  }
+];
+
+// ============================================================================
+// ÉTAT DE L'APPLICATION & SAUVEGARDE LOCALE
+// ============================================================================
+let currentIndex = 0;
+let state = {};
+try {
+  state = JSON.parse(localStorage.getItem('fsa_nador_td_python_omar_v1') || '{}');
+} catch (e) {
+  state = {};
+}
+if (!state.codes) state.codes = {};
+if (!state.stdins) state.stdins = {};
+if (!state.status) state.status = {};
+
+let pyodideInstance = null;
+let pyodideLoading = false;
+
+async function initPyodideEngine() {
+  if (pyodideInstance || pyodideLoading) return pyodideInstance;
+  pyodideLoading = true;
+  const badge = document.getElementById('pyStatus');
+  try {
+    if (!window.loadPyodide) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    pyodideInstance = await window.loadPyodide();
+    badge.textContent = '⚡ Python 3.11 Actif';
+    badge.classList.add('ready');
+    return pyodideInstance;
+  } catch (e) {
+    badge.textContent = '⚠️ Mode Hors-Ligne (Évaluation statique)';
+    return null;
+  } finally {
+    pyodideLoading = false;
+  }
+}
+
+async function executePython(code, stdinText) {
+  const py = await initPyodideEngine();
+  if (!py) {
+    return {
+      ok: false,
+      output: "Impossible de charger Pyodide (vérifiez votre connexion Internet pour l'exécution en direct).\nVous pouvez tout de même utiliser le bouton 'Vérifier & Corriger ma réponse' !"
+    };
+  }
+  const lines = (stdinText || '').split('\n');
+  let lineIdx = 0;
+  let captured = '';
+
+  py.setStdout({ batched: (msg) => { captured += msg + '\n'; } });
+  py.setStderr({ batched: (msg) => { captured += '[Erreur] ' + msg + '\n'; } });
+  py.globals.set('__custom_input__', (promptText) => {
+    if (promptText) captured += String(promptText);
+    const val = lineIdx < lines.length ? lines[lineIdx++] : '0';
+    captured += val + '\n';
+    return val;
+  });
+
+  const wrapper = `
+import builtins
+builtins.input = __custom_input__
+` + code;
+
+  try {
+    await py.runPythonAsync(wrapper);
+    return { ok: true, output: captured || '(Programme exécuté sans affichage)' };
+  } catch (err) {
+    return { ok: false, output: captured + '\n❌ Erreur Python :\n' + err.message };
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('fsa_nador_td_python_omar_v1', JSON.stringify(state));
+  } catch (e) {}
+  updateStats();
+}
+
+function updateStats() {
+  const okCount = Object.values(state.status).filter(v => v === 'OK').length;
+  document.getElementById('scoreOk').textContent = okCount;
+}
+
+function renderGrid() {
+  const tdVal = document.getElementById('tdFilter').value;
+  const stVal = document.getElementById('statusFilter').value;
+  const query = document.getElementById('searchBox').value.trim().toLowerCase();
+  const grid = document.getElementById('exoGrid');
+  grid.innerHTML = '';
+
+  EXERCISES.forEach((exo, idx) => {
+    const st = state.status[exo.id] || 'TODO';
+    if (tdVal !== 'ALL' && exo.td !== tdVal) return;
+    if (stVal !== 'ALL' && st !== stVal) return;
+    if (query && !(exo.title.toLowerCase().includes(query) || exo.desc.toLowerCase().includes(query))) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'exo-btn' +
+      (idx === currentIndex ? ' active' : '') +
+      (st === 'OK' ? ' done-ok' : st === 'ERR' ? ' done-err' : '');
+    btn.textContent = exo.id;
+    btn.title = `${exo.td} - ${exo.title}`;
+    btn.onclick = () => loadExercise(idx);
+    grid.appendChild(btn);
+  });
+}
+
+function loadExercise(idx) {
+  currentIndex = idx;
+  const exo = EXERCISES[idx];
+  document.getElementById('exoSeries').textContent = exo.td + '/TP' + exo.td.slice(2);
+  document.getElementById('exoLevel').textContent = 'Niveau : ' + exo.level;
+  document.getElementById('exoOrigin').textContent = exo.origin;
+  document.getElementById('exoCounter').textContent = `Exercice ${exo.id} / ${EXERCISES.length}`;
+  document.getElementById('exoTitle').textContent = `${exo.id}. ${exo.title}`;
+  document.getElementById('exoDesc').textContent = exo.desc;
+  document.getElementById('exoExample').textContent = exo.example;
+
+  const savedCode = state.codes[exo.id];
+  const savedStdin = state.stdins[exo.id];
+  document.getElementById('studentCode').value = savedCode !== undefined ? savedCode : exo.starter;
+  document.getElementById('studentStdin').value = savedStdin !== undefined ? savedStdin : exo.stdin;
+
+  document.getElementById('consoleOutput').innerHTML = '<span class="console-info">Prêt. Cliquez sur "▶ Exécuter / Tester mon code" pour lancer votre script.</span>';
+  const vBox = document.getElementById('verdictBox');
+  vBox.className = 'verdict-box';
+  document.getElementById('solutionWrapper').style.display = 'none';
+  document.getElementById('refSolutionCode').textContent = exo.solution;
+
+  renderGrid();
+}
+
+document.getElementById('studentCode').addEventListener('input', (e) => {
+  state.codes[EXERCISES[currentIndex].id] = e.target.value;
+  saveState();
+});
+document.getElementById('studentStdin').addEventListener('input', (e) => {
+  state.stdins[EXERCISES[currentIndex].id] = e.target.value;
+  saveState();
+});
+
+document.getElementById('studentCode').addEventListener('keydown', function(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const start = this.selectionStart;
+    const end = this.selectionEnd;
+    this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+    this.selectionStart = this.selectionEnd = start + 4;
+  }
+});
+
+function resetCurrentCode() {
+  const exo = EXERCISES[currentIndex];
+  document.getElementById('studentCode').value = exo.starter;
+  document.getElementById('studentStdin').value = exo.stdin;
+  state.codes[exo.id] = exo.starter;
+  state.stdins[exo.id] = exo.stdin;
+  saveState();
+}
+
+function clearConsole() {
+  document.getElementById('consoleOutput').textContent = '';
+}
+
+async function runStudentCode() {
+  const code = document.getElementById('studentCode').value;
+  const stdin = document.getElementById('studentStdin').value;
+  const outEl = document.getElementById('consoleOutput');
+  outEl.innerHTML = '<span class="console-info">⏳ Exécution en cours...</span>';
+  const res = await executePython(code, stdin);
+  outEl.textContent = res.output;
+  outEl.className = 'console-out' + (res.ok ? '' : ' console-err');
+}
+
+async function gradeStudentCode() {
+  const exo = EXERCISES[currentIndex];
+  const code = document.getElementById('studentCode').value.trim();
+  const vBox = document.getElementById('verdictBox');
+  const vTitle = document.getElementById('verdictTitle');
+  const vJust = document.getElementById('verdictJustification');
+
+  if (!code || code === exo.starter.trim()) {
+    vBox.className = 'verdict-box err';
+    vTitle.textContent = '❌ Réponse incomplète / Incorrecte';
+    vJust.textContent = "Justification : Vous n'avez pas encore complété le programme. Écrivez les instructions demandées dans l'éditeur puis relancez la vérification.\n\nExplication attendue :\n" + exo.justification;
+    state.status[exo.id] = 'ERR';
+    saveState();
+    renderGrid();
+    return;
+  }
+
+  for (const forb of exo.forbiddenTokens) {
+    if (code.replace(/\s+/g, '').includes(forb.replace(/\s+/g, ''))) {
+      vBox.className = 'verdict-box err';
+      vTitle.textContent = '❌ Incorrect — Contrainte de l\'énoncé non respectée';
+      vJust.textContent = `Justification : Votre code utilise une instruction interdite pour cet exercice ("${forb}").\n\nRappel de la méthode attendue :\n${exo.justification}`;
+      state.status[exo.id] = 'ERR';
+      saveState();
+      renderGrid();
+      return;
+    }
+  }
+
+  const execRes = await executePython(code, exo.stdin);
+  const outEl = document.getElementById('consoleOutput');
+  outEl.textContent = execRes.output;
+  outEl.className = 'console-out' + (execRes.ok ? '' : ' console-err');
+
+  if (!execRes.ok && !execRes.output.includes('Impossible de charger Pyodide')) {
+    vBox.className = 'verdict-box err';
+    vTitle.textContent = '❌ Incorrect — Erreur de syntaxe ou d\'exécution Python';
+    vJust.textContent = `Justification : Votre script comporte une erreur lors de l'exécution :\n${execRes.output}\n\nExplication de la solution :\n${exo.justification}`;
+    state.status[exo.id] = 'ERR';
+    saveState();
+    renderGrid();
+    return;
+  }
+
+  const missingTokens = exo.requiredTokens.filter(tok => !code.includes(tok));
+  const outText = execRes.output || '';
+  const pyAvailable = !outText.includes('Impossible de charger Pyodide');
+  const missingOutputs = pyAvailable
+    ? exo.expectedOutputs.filter(exp => !outText.includes(exp))
+    : [];
+
+  if (missingTokens.length === 0 && missingOutputs.length === 0) {
+    vBox.className = 'verdict-box ok';
+    vTitle.textContent = '✅ Correct ! Bravo, votre algorithme est valide.';
+    vJust.textContent = `Justification de la validation :\n• Structure algorithmique conforme (${exo.requiredTokens.join(', ')}).\n• Résultat d'exécution exact conforme aux attentes du TD.\n\nRappel pédagogique :\n${exo.justification}`;
+    state.status[exo.id] = 'OK';
+  } else {
+    let reasons = [];
+    if (missingTokens.length > 0) {
+      reasons.push(`• Éléments syntaxiques ou structures attendus manquants : ${missingTokens.join(', ')}.`);
+    }
+    if (missingOutputs.length > 0) {
+      reasons.push(`• Valeur(s) attendue(s) absente(s) de la sortie pour l'exemple test (${exo.stdin.replace(/\n/g, ', ') || 'sans entrée'}) : ${missingOutputs.join(', ')}.`);
+    }
+    vBox.className = 'verdict-box err';
+    vTitle.textContent = '❌ Incorrect — Le résultat ou la structure ne correspond pas';
+    vJust.textContent = `Justification détaillée :\n${reasons.join('\n')}\n\nComment corriger :\n${exo.justification}`;
+    state.status[exo.id] = 'ERR';
+  }
+
+  saveState();
+  renderGrid();
+}
+
+function toggleSolution() {
+  const vBox = document.getElementById('verdictBox');
+  const solWrap = document.getElementById('solutionWrapper');
+  if (!vBox.classList.contains('ok') && !vBox.classList.contains('err')) {
+    vBox.className = 'verdict-box ok';
+    document.getElementById('verdictTitle').textContent = '📌 Correction officielle et explication';
+    document.getElementById('verdictJustification').textContent = EXERCISES[currentIndex].justification;
+  }
+  solWrap.style.display = solWrap.style.display === 'none' ? 'block' : 'none';
+}
+
+function prevExo() {
+  if (currentIndex > 0) loadExercise(currentIndex - 1);
+}
+function nextExo() {
+  if (currentIndex < EXERCISES.length - 1) loadExercise(currentIndex + 1);
+}
+
+function handleResetProgress() {
+  document.getElementById('resetConfirmBanner').style.display = 'block';
+}
+function cancelResetProgress() {
+  document.getElementById('resetConfirmBanner').style.display = 'none';
+}
+function confirmResetProgress() {
+  state = { codes: {}, stdins: {}, status: {} };
+  saveState();
+  document.getElementById('resetConfirmBanner').style.display = 'none';
+  loadExercise(currentIndex);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function runFreeCode() {
+  const code = document.getElementById('freeCode').value;
+  const stdin = document.getElementById('freeStdin').value;
+  const out = document.getElementById('freeConsole');
+  out.innerHTML = '<span class="console-info">⏳ Exécution...</span>';
+  const res = await executePython(code, stdin);
+  out.textContent = res.output;
+  out.className = 'console-out' + (res.ok ? '' : ' console-err');
+}
+
+function copyEmbed() {
+  const ta = document.getElementById('embedCode');
+  ta.select();
+  document.execCommand('copy');
+  const fb = document.getElementById('copyFeedback');
+  fb.style.display = 'inline';
+  setTimeout(() => { fb.style.display = 'none'; }, 2500);
+}
+
+window.addEventListener('load', () => {
+  updateStats();
+  loadExercise(0);
+  initPyodideEngine();
+});
+</script>
+</body>
+</html>

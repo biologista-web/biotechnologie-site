@@ -317,71 +317,152 @@ function renderVideo(branch) {
         noVideoBox.classList.remove("hidden");
     }
 }
-
 function openBranch(id, withTransition = true) {
-    const branch = BRANCHES.find((b) => b.id === id) || BRANCHES[0];
-    currentId = branch.id;
+  const branch = BRANCHES.find((b) => b.id === id) || BRANCHES[0];
+  currentId = branch.id;
 
-    if (withTransition) {
-        playPortal(branch.name);
+  if (withTransition) {
+    playPortal(branch.name);
+  }
+
+  applyBackground(branch);
+
+  currentBranchTitle.textContent = branch.name;
+  courseTag.textContent = branch.tag;
+  courseCode.textContent = branch.code;
+  courseHeading.textContent = branch.name;
+  courseText.textContent = branch.summary;
+  videoNote.textContent = branch.videoNote;
+
+  courseList.innerHTML = "";
+  branch.points.forEach((p) => {
+    const li = document.createElement("li");
+    li.textContent = p;
+    courseList.appendChild(li);
+  });
+
+  branchNotes.value = localStorage.getItem(`notes_${branch.id}`) || "";
+  notesFeedback.textContent = "";
+
+  renderGallery(branch);
+  renderVideo(branch);
+  periodicPanel.classList.toggle("hidden", branch.id !== "atomistique");
+
+  const stageEl = document.getElementById("branchStage");
+  let hubBox = document.getElementById("atomistique-hub-box");
+  let subContentBox = document.getElementById("atomistique-sub-content");
+
+  const courseSectionsToToggle = [
+    document.getElementById("periodicPanel"),
+    courseHeading && courseHeading.parentElement,
+    document.querySelector(".gallery-section"),
+    document.querySelector(".video-section"),
+    document.querySelector(".notes-section")
+  ].filter(Boolean);
+
+  if (branch.id === "atomistique") {
+    if (!hubBox && stageEl) {
+      hubBox = document.createElement("div");
+      hubBox.id = "atomistique-hub-box";
+      hubBox.style.cssText = "margin:18px 0 22px;padding:18px;border-radius:16px;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.35);color:#f8fafc;";
+      stageEl.prepend(hubBox);
     }
 
-    applyBackground(branch);
+    if (!subContentBox && stageEl) {
+      subContentBox = document.createElement("div");
+      subContentBox.id = "atomistique-sub-content";
+      subContentBox.style.cssText = "display:none;margin:18px 0;padding:24px;border-radius:16px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.25);color:#f8fafc;";
+      hubBox.insertAdjacentElement("afterend", subContentBox);
+    }
 
-    currentBranchTitle.textContent = branch.name;
-    courseTag.textContent = branch.tag;
-    courseCode.textContent = branch.code;
-    courseHeading.textContent = branch.name;
-    courseText.textContent = branch.summary;
-    videoNote.textContent = branch.videoNote;
+    const renderAtomistiqueHub = (activeSec) => {
+      hubBox.style.display = "block";
+      hubBox.innerHTML = `
+        <div style="margin-bottom:14px;">
+          <div style="font-size:12px;letter-spacing:1px;color:#38bdf8;font-weight:700;">ATOMISTIQUE ET LIAISON CHIMIQUE</div>
+          <h3 style="margin:4px 0 0;font-size:1.15rem;">Choisissez une section :</h3>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+          <button type="button" class="atom-sec-btn" data-sec="cours" style="text-align:left;cursor:pointer;padding:14px;border-radius:12px;border:1px solid ${activeSec === "cours" ? "#38bdf8" : "rgba(148,163,184,0.25)"};background:${activeSec === "cours" ? "rgba(56,189,248,0.16)" : "rgba(30,41,59,0.75)"};color:#f8fafc;">
+            <div style="font-size:11px;color:#38bdf8;font-weight:700;">01</div>
+            <div style="font-weight:700;font-size:1rem;margin:2px 0;">Cours</div>
+            <div style="font-size:12px;color:#cbd5e1;">Cours, résumé et tableau périodique</div>
+          </button>
 
-    courseList.innerHTML = "";
-    branch.points.forEach((p) => {
-        const li = document.createElement("li");
-        li.textContent = p;
-        courseList.appendChild(li);
+          <button type="button" class="atom-sec-btn" data-sec="td" style="text-align:left;cursor:pointer;padding:14px;border-radius:12px;border:1px solid ${activeSec === "td" ? "#38bdf8" : "rgba(148,163,184,0.25)"};background:${activeSec === "td" ? "rgba(56,189,248,0.16)" : "rgba(30,41,59,0.75)"};color:#f8fafc;">
+            <div style="font-size:11px;color:#38bdf8;font-weight:700;">02</div>
+            <div style="font-weight:700;font-size:1rem;margin:2px 0;">Travaux Dirigés</div>
+            <div style="font-size:12px;color:#cbd5e1;">Exercices et séries de TD</div>
+          </button>
+
+          <button type="button" class="atom-sec-btn" data-sec="examens" style="text-align:left;cursor:pointer;padding:14px;border-radius:12px;border:1px solid ${activeSec === "examens" ? "#38bdf8" : "rgba(148,163,184,0.25)"};background:${activeSec === "examens" ? "rgba(56,189,248,0.16)" : "rgba(30,41,59,0.75)"};color:#f8fafc;">
+            <div style="font-size:11px;color:#38bdf8;font-weight:700;">03</div>
+            <div style="font-weight:700;font-size:1rem;margin:2px 0;">Examens</div>
+            <div style="font-size:12px;color:#cbd5e1;">Sujets et corrections d'examens</div>
+          </button>
+
+          <button type="button" class="atom-sec-btn" data-sec="quiz" style="text-align:left;cursor:pointer;padding:14px;border-radius:12px;border:1px solid ${activeSec === "quiz" ? "#38bdf8" : "rgba(148,163,184,0.25)"};background:${activeSec === "quiz" ? "rgba(56,189,248,0.16)" : "rgba(30,41,59,0.75)"};color:#f8fafc;">
+            <div style="font-size:11px;color:#38bdf8;font-weight:700;">04</div>
+            <div style="font-weight:700;font-size:1rem;margin:2px 0;">Quiz</div>
+            <div style="font-size:12px;color:#cbd5e1;">QCM et évaluation interactive</div>
+          </button>
+        </div>
+      `;
+
+      hubBox.querySelectorAll(".atom-sec-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sec = btn.getAttribute("data-sec");
+          if (sec === "cours") {
+            subContentBox.style.display = "none";
+            courseSectionsToToggle.forEach((el) => {
+              el.style.display = "";
+            });
+            periodicPanel.classList.toggle("hidden", false);
+          } else {
+            courseSectionsToToggle.forEach((el) => {
+              el.style.display = "none";
+            });
+            subContentBox.style.display = "block";
+            const infoMap = {
+              td: {
+                title: "Travaux Dirigés — Atomistique et liaison chimique",
+                desc: "Les séries de TD et exercices corrigés d'atomistique et liaison chimique seront ajoutés ici."
+              },
+              examens: {
+                title: "Examens — Atomistique et liaison chimique",
+                desc: "Les sujets d'examens et corrections d'atomistique et liaison chimique seront ajoutés ici."
+              },
+              quiz: {
+                title: "Quiz — Atomistique et liaison chimique",
+                desc: "Les quiz interactifs d'atomistique et liaison chimique seront ajoutés ici."
+              }
+            };
+            const info = infoMap[sec] || { title: "Section", desc: "" };
+            subContentBox.innerHTML = `
+              <h3 style="margin-top:0;">${info.title}</h3>
+              <p style="color:#cbd5e1;line-height:1.6;">${info.desc}</p>
+            `;
+          }
+          renderAtomistiqueHub(sec);
+        });
+      });
+    };
+
+    // يبدأ بإظهار الفروع الأربعة فقط وإخفاء محتوى الكور حتى يضغط المستخدم على Cours
+    courseSectionsToToggle.forEach((el) => {
+      el.style.display = "none";
     });
-
-    branchNotes.value = localStorage.getItem(`notes_${branch.id}`) || "";
-    notesFeedback.textContent = "";
-
-    renderGallery(branch);
-    renderVideo(branch);
-
-    periodicPanel.classList.toggle("hidden", branch.id !== "atomistique");
-
-    document.querySelectorAll(".branch-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === branch.id));
-    document.querySelectorAll(".menu-link").forEach((m) => m.classList.toggle("active", m.dataset.id === branch.id));
-}
-
-function renderPeriodic() {
-    ptGrid.innerHTML = "";
-    ELEMENTS.forEach((el) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pt-cell" + (el.sym === "H" ? " active" : "");
-        btn.dataset.sym = el.sym;
-        btn.innerHTML = `<small>${el.z}</small><strong>${el.sym}</strong><span>${el.name}</span>`;
-        btn.addEventListener("click", () => selectElement(el.sym));
-        ptGrid.appendChild(btn);
+    periodicPanel.classList.add("hidden");
+    if (subContentBox) subContentBox.style.display = "none";
+    renderAtomistiqueHub("");
+  } else {
+    if (hubBox) hubBox.style.display = "none";
+    if (subContentBox) subContentBox.style.display = "none";
+    courseSectionsToToggle.forEach((el) => {
+      el.style.display = "";
     });
-    selectElement("H");
+  }
 }
-
-function selectElement(sym) {
-    const el = ELEMENTS.find((x) => x.sym === sym) || ELEMENTS[0];
-    activeElZ.textContent = `Z = ${el.z}`;
-    ptSym.textContent = el.sym;
-    ptName.textContent = el.name;
-    ptSub.textContent = `${el.sub} • ${el.mass}`;
-    ptConfig.textContent = el.config;
-    ptElectro.textContent = el.electro;
-    ptState.textContent = el.state;
-    ptDesc.textContent = el.desc;
-
-    document.querySelectorAll(".pt-cell").forEach((c) => c.classList.toggle("active", c.dataset.sym === el.sym));
-}
-
 function buildNavigation() {
     branchesTrack.innerHTML = "";
     topMenu.innerHTML = "";

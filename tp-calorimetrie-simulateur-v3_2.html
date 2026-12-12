@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TP Thermodynamique — Manipulation de Calorimétrie (v3) | Biologiste Omar Benahmed</title>
+<style>
+  :root {
+    --bg: #050a14;
+    --bg-card: #0d1629;
+    --bg-panel: #15223c;
+    --bg-input: #080e1c;
+    --border: #26395e;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #10b981;
+    --accent: #38bdf8;
+    --hot: #f97316;
+    --cold: #06b6d4;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --radius: 15px;
+    --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --mono: 'Consolas', 'Fira Code', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #081224 0%, #0b3b52 55%, #064e3b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 15px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  }
+  .header-inner {
+    max-width: 1560px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 {
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.2px;
+  }
+  .designer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.81rem;
+    font-weight: 700;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+  }
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #022c22; }
+  .btn-accent { background: var(--accent); color: #082f49; }
+  .btn-secondary { background: var(--bg-panel); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+  /* 6 Étapes du protocole */
+  .protocol-bar {
+    max-width: 1560px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+  }
+  .steps-track {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 9px;
+  }
+  @media (max-width: 1120px) { .steps-track { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .steps-track { grid-template-columns: repeat(2, 1fr); } }
+
+  .step-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 11px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .step-pill .num { font-size: 0.7rem; font-weight: 800; color: var(--muted); text-transform: uppercase; display: block; }
+  .step-pill .lbl { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+  .step-pill.active {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(16, 185, 129, 0.14));
+  }
+  .step-pill.active .num { color: var(--accent); }
+  .step-pill.done {
+    border-color: var(--primary);
+    background: rgba(16, 185, 129, 0.12);
+  }
+  .step-pill.done .num { color: var(--primary); }
+
+  /* Grille principale à 3 colonnes */
+  .lab-grid {
+    max-width: 1560px;
+    margin: 16px auto 40px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 350px 1fr 375px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1320px) { .lab-grid { grid-template-columns: 325px 1fr; } }
+  @media (max-width: 920px) { .lab-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  }
+  .card-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Liste du matériel 2.1 */
+  .materiel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .mat-item {
+    background: var(--bg-panel);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mat-item.active-mat {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.14);
+    color: #fff;
+  }
+
+  /* Paillasse & Protocole */
+  .step-action-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    transition: 0.18s;
+  }
+  .step-action-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
+  .step-action-card.completed { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
+  .step-action-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .step-action-title { font-size: 0.84rem; font-weight: 800; color: #fff; }
+  .step-action-desc { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+  .step-action-btn {
+    margin-top: 7px;
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.15);
+    color: #e0f2fe;
+    font-weight: 700;
+    font-size: 0.79rem;
+    cursor: pointer;
+  }
+  .step-action-btn:hover:not(:disabled) { background: rgba(56, 189, 248, 0.26); }
+  .step-action-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .step-action-btn.done-btn {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: var(--primary);
+    color: #6ee7b7;
+  }
+
+  .params-box {
+    margin-top: 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 12px;
+  }
+  .param-row { margin-bottom: 9px; }
+  .param-row:last-child { margin-bottom: 0; }
+  .param-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; margin-bottom: 3px; }
+  .param-head span { font-family: var(--mono); color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+  /* Zone Centrale */
+  .hud-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 640px) { .hud-strip { grid-template-columns: repeat(2, 1fr); } }
+  .hud-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .hud-box .k { font-size: 0.71rem; color: var(--muted); display: block; }
+  .hud-box .v { font-size: 0.95rem; font-weight: 800; font-family: var(--mono); color: var(--accent); }
+  .hud-box .v.hot { color: #fb923c; }
+  .hud-box .v.cold { color: #22d3ee; }
+  .hud-box .v.eq { color: #34d399; }
+
+  .stage-flex {
+    display: grid;
+    grid-template-columns: 1fr 224px;
+    gap: 14px;
+    align-items: center;
+  }
+  @media (max-width: 1080px) { .stage-flex { grid-template-columns: 1fr; } }
+
+  .canvas-wrap {
+    background: radial-gradient(circle at 50% 35%, #11203d 0%, #060b16 100%);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 8px;
+  }
+  canvas#labCanvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 9px;
+  }
+
+  /* Thermomètre numérique, Balance & Agitation */
+  .thermometer-panel {
+    background: #070e1c;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+  }
+  .thermo-screen {
+    width: 100%;
+    background: #021318;
+    border: 2px solid #0e7490;
+    border-radius: 10px;
+    padding: 9px 8px;
+    text-align: center;
+    box-shadow: inset 0 0 18px rgba(6, 182, 212, 0.2);
+  }
+  .thermo-label { font-size: 0.68rem; color: #67e8f9; font-weight: 700; letter-spacing: 0.5px; }
+  .thermo-val {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #a5f3fc;
+    margin-top: 2px;
+  }
+  .thermo-val.hot { color: #fdba74; }
+  .thermo-val.eq { color: #6ee7b7; }
+  .thermo-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+  .balance-screen {
+    width: 100%;
+    background: #141205;
+    border: 1.5px solid #b45309;
+    border-radius: 9px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .balance-label { font-size: 0.66rem; color: #fcd34d; font-weight: 700; }
+  .balance-val { font-family: var(--mono); font-size: 1.05rem; font-weight: 800; color: #fde68a; }
+
+  .agit-box {
+    width: 100%;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 9px;
+    text-align: center;
+  }
+  .agit-bar-bg {
+    width: 100%;
+    height: 7px;
+    background: var(--bg-input);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .agit-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--primary));
+    transition: width 0.12s linear;
+  }
+
+  .banner-msg {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.11);
+    border-left: 4px solid var(--accent);
+    font-size: 0.85rem;
+  }
+  .banner-msg strong { color: #7dd3fc; display: block; margin-bottom: 2px; }
+
+  .toast-msg {
+    margin-top: 9px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: none;
+  }
+  .toast-msg.ok { display: block; background: rgba(16, 185, 129, 0.16); border: 1px solid var(--primary); color: #6ee7b7; }
+  .toast-msg.warn { display: block; background: rgba(245, 158, 11, 0.16); border: 1px solid var(--warn); color: #fde68a; }
+
+  /* Colonne Droite : 2.3 Exploitation des résultats */
+  .formula-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .formula-card h4 {
+    font-size: 0.84rem;
+    color: #7dd3fc;
+    margin-bottom: 5px;
+  }
+  .math-line {
+    font-family: var(--mono);
+    font-size: 0.79rem;
+    background: var(--bg-input);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 8px;
+    padding: 7px 9px;
+    color: #a7f3d0;
+    margin-top: 5px;
+    overflow-x: auto;
+  }
+  .calc-result-box {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.14));
+    border: 1.5px solid var(--primary);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 8px;
+  }
+  .calc-big {
+    font-family: var(--mono);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #6ee7b7;
+    margin: 4px 0;
+  }
+  .measured-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.77rem;
+    margin-top: 4px;
+  }
+  .measured-table th, .measured-table td {
+    border: 1px solid var(--border);
+    padding: 4px 7px;
+    text-align: left;
+  }
+  .measured-table th { background: rgba(56, 189, 248, 0.15); color: #fff; }
+  .measured-table td.val { font-family: var(--mono); color: #7dd3fc; font-weight: 700; }
+
+  /* Modal Code d'intégration */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 780px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  pre.code-box {
+    background: #050914;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: #93c5fd;
+    white-space: pre-wrap;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🔥 TP Thermodynamique — Manipulation de Calorimétrie</h1>
+      <div class="designer-badge">🧬 Conçu par Biologiste Omar Benahmed • مصمم بواسطة Biologiste Omar Benahmed</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="runFullAutoDemo()">⚡ Simuler tout le TP de A à Z</button>
+      <button class="btn btn-accent" onclick="openEmbedModal()" title="Afficher le code d'intégration &lt;/&gt;">&lt;/&gt; Code d'intégration</button>
+      <button class="btn btn-danger" onclick="resetSim()">🔄 Recommencer</button>
+    </div>
+  </div>
+</header>
+
+<div class="protocol-bar">
+  <div class="steps-track">
+    <div class="step-pill active" id="pill-1" onclick="focusStep(1)"><span class="num">Étape 1</span><span class="lbl">m₁ = 250 g eau froide</span></div>
+    <div class="step-pill" id="pill-2" onclick="focusStep(2)"><span class="num">Étape 2</span><span class="lbl">Agiter 10s &amp; mesurer T₁</span></div>
+    <div class="step-pill" id="pill-3" onclick="focusStep(3)"><span class="num">Étape 3</span><span class="lbl">Chauffer m₂ = 150 g (60–70°C)</span></div>
+    <div class="step-pill" id="pill-4" onclick="focusStep(4)"><span class="num">Étape 4</span><span class="lbl">Mesurer T₂ avant mélange</span></div>
+    <div class="step-pill" id="pill-5" onclick="focusStep(5)"><span class="num">Étape 5</span><span class="lbl">Verser &amp; fermer couvercle</span></div>
+    <div class="step-pill" id="pill-6" onclick="focusStep(6)"><span class="num">Étape 6</span><span class="lbl">Agiter 10s &amp; noter T_éq</span></div>
+  </div>
+</div>
+
+<main class="lab-grid">
+  <!-- COLONNE GAUCHE : 2.1 MATÉRIEL + 2.2 PROTOCOLE EXPÉRIMENTAL -->
+  <section class="card">
+    <div class="card-title">
+      <span>🧰 2.1 Matériel &amp; 2.2 Protocole</span>
+      <span id="stepCounterBadge" style="font-size:0.75rem; color:var(--accent); font-family:var(--mono);">Étape 1/6</span>
+    </div>
+
+    <div class="materiel-grid" id="materielList">
+      <div class="mat-item" id="mat-cal">🧊 Calorimètre + couvercle + agitateur</div>
+      <div class="mat-item" id="mat-bal">⚖️ Balance de précision</div>
+      <div class="mat-item" id="mat-th">🌡️ Thermomètre numérique</div>
+      <div class="mat-item" id="mat-bech">🧪 Béchers</div>
+      <div class="mat-item" id="mat-heat" style="grid-column: span 2;">🔥 Source de chauffage (chauffe-ballon)</div>
+    </div>
+
+    <div class="step-action-card current" id="card-step-1">
+      <div class="step-action-top">
+        <span class="step-action-title">Étape 1 : Eau froide dans le calorimètre</span>
+        <span id="chk-1">⬜</span>
+      </div>
+      <div class="step-action-desc">À l'aide d'un bécher et de la balance, mesurer m₁ = 250 g d'eau froide puis verser dans le calorimètre.</div>
+      <button class="step-action-btn" id="btn-step-1" onclick="execStep(1)">1. Peser m₁ et verser dans le calorimètre</button>
+    </div>
+
+    <div class="step-action-card" id="card-step-2">
+      <div class="step-action-top">
+        <span class="step-action-title">Étape 2 : Agitation (10s) &amp; mesure de T₁</span>
+        <span id="chk-2">⬜</span>
+      </div>
+      <div class="step-action-desc">Mettre le thermomètre, agiter pendant 10s, puis mesurer et noter T₁ (température ambiante).</div>
+      <button class="step-action-btn" id="btn-step-2" onclick="execStep(2)" disabled>2. Agiter 10s et mesurer T₁</button>
+    </div>
+
+    <div class="step-action-card" id="card-step-3">
+      <div class="step-action-top">
+        <span class="step-action-title">Étape 3 : Chauffer m₂ = 150 g (60–70°C)</span>
+        <span id="chk-3">⬜</span>
+      </div>
+      <div class="step-action-desc">Dans un bécher séparé, chauffer m₂ = 150 g d'eau avec le chauffe-ballon jusqu'à 60–70°C.</div>
+      <button class="step-action-btn" id="btn-step-3" onclick="execStep(3)" disabled>3. Chauffer m₂ = 150 g (60–70°C)</button>
+    </div>
+
+    <div class="step-action-card" id="card-step-4">
+      <div class="step-action-top">
+        <span class="step-action-title">Étape 4 : Mesurer T₂ juste avant mélange</span>
+        <span id="chk-4">⬜</span>
+      </div>
+      <div class="step-action-desc">Mesurer précisément la température T₂ de l'eau chaude juste avant le mélange.</div>
+      <button class="step-action-btn" id="btn-step-4" onclick="execStep(4)" disabled>4. Mesurer T₂ de l'eau chaude</button>
+    </div>
+
+    <div class="step-action-card" id="card-step-5">
+      <div class="step-action-top">
+        <span class="step-action-title">Étape 5 : Verser &amp; fermer le couvercle</span>
+        <span id="chk-5">⬜</span>
+      </div>
+      <div class="step-action-desc">Verser rapidement l'eau chaude dans le calorimètre contenant l'eau froide et fermer le couvercle.</div>
+      <button class="step-action-btn" id="btn-step-5" onclick="execStep(5)" disabled>5. Verser l'eau chaude et fermer</button>
+    </div>
+
+    <div class="step-action-card" id="card-step-6">
+      <div class="step-action-top">
+        <span class="step-action-title">Étape 6 : Agiter 10s &amp; noter T_éq</span>
+        <span id="chk-6">⬜</span>
+      </div>
+      <div class="step-action-desc">Bien agiter pendant 10s, puis mesurer et noter la température d'équilibre T_éq.</div>
+      <button class="step-action-btn" id="btn-step-6" onclick="execStep(6)" disabled>6. Agiter 10s et mesurer T_éq</button>
+    </div>
+
+    <div class="params-box">
+      <div class="param-row">
+        <div class="param-head"><span>Masse eau froide (m₁)</span><span id="lblM1">250 g</span></div>
+        <input type="range" id="rngM1" min="100" max="400" step="10" value="250" oninput="syncParams()">
+      </div>
+      <div class="param-row">
+        <div class="param-head"><span>Température initiale T₁</span><span id="lblT1">20.0 °C</span></div>
+        <input type="range" id="rngT1" min="15" max="28" step="0.5" value="20" oninput="syncParams()">
+      </div>
+      <div class="param-row">
+        <div class="param-head"><span>Masse eau chaude (m₂)</span><span id="lblM2">150 g</span></div>
+        <input type="range" id="rngM2" min="80" max="300" step="10" value="150" oninput="syncParams()">
+      </div>
+      <div class="param-row">
+        <div class="param-head"><span>Température eau chaude cible T₂</span><span id="lblT2">65.0 °C</span></div>
+        <input type="range" id="rngT2" min="50" max="85" step="0.5" value="65" oninput="syncParams()">
+      </div>
+      <div class="param-row">
+        <div class="param-head"><span>Capacité calorifique réelle C (J/°C)</span><span id="lblCTrue">80 J/°C</span></div>
+        <input type="range" id="rngCTrue" min="20" max="250" step="5" value="80" oninput="syncParams()">
+      </div>
+    </div>
+  </section>
+
+  <!-- COLONNE CENTRALE : PAILASSE CALORIMÉTRIQUE + INSTRUMENTS NUMÉRIQUES -->
+  <section class="card">
+    <div class="hud-strip">
+      <div class="hud-box"><span class="k">Eau froide m₁ / T₁</span><span class="v cold" id="hudCold">250g / --°C</span></div>
+      <div class="hud-box"><span class="k">Eau chaude m₂ / T₂</span><span class="v hot" id="hudHot">150g / --°C</span></div>
+      <div class="hud-box"><span class="k">Équilibre T_éq</span><span class="v eq" id="hudTeq">-- °C</span></div>
+      <div class="hud-box"><span class="k">Capacité C</span><span class="v" id="hudC">-- J/°C</span></div>
+    </div>
+
+    <div class="stage-flex">
+      <div class="canvas-wrap">
+        <canvas id="labCanvas" width="660" height="445"></canvas>
+      </div>
+
+      <div class="thermometer-panel">
+        <div class="thermo-screen">
+          <div class="thermo-label">THERMOMÈTRE NUMÉRIQUE</div>
+          <div class="thermo-val" id="thermoDisplay">--.- °C</div>
+          <div class="thermo-sub" id="thermoProbeLoc">Sonde : en attente</div>
+        </div>
+
+        <div class="balance-screen">
+          <div class="balance-label">⚖️ BALANCE DE PRÉCISION</div>
+          <div class="balance-val" id="balanceDisplay">0.0 g</div>
+        </div>
+
+        <div class="agit-box">
+          <div style="font-size:0.75rem; font-weight:800; color:#e2e8f0;">🌀 Agitateur (10 s)</div>
+          <div style="font-size:0.7rem; color:var(--muted);" id="agitStatus">Au repos</div>
+          <div class="agit-bar-bg">
+            <div class="agit-bar-fill" id="agitBar"></div>
+          </div>
+        </div>
+
+        <table class="measured-table">
+          <thead>
+            <tr><th>Grandeur</th><th>Valeur</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>m₁</td><td class="val" id="tblM1">250 g</td></tr>
+            <tr><td>T₁</td><td class="val" id="tblT1">--</td></tr>
+            <tr><td>m₂</td><td class="val" id="tblM2">150 g</td></tr>
+            <tr><td>T₂</td><td class="val" id="tblT2">--</td></tr>
+            <tr><td>T_éq</td><td class="val" id="tblTeq">--</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="toastBox" class="toast-msg"></div>
+
+    <div class="banner-msg">
+      <strong id="guideTitle">Étape 1 : Mesurer m₁ = 250 g d'eau froide et verser dans le calorimètre</strong>
+      <span id="guideDesc">Cliquez sur « 1. Peser m₁ et verser dans le calorimètre » ou sur « ⚡ Simuler tout le TP de A à Z ».</span>
+    </div>
+  </section>
+
+  <!-- COLONNE DROITE : 2.3 EXPLOITATION DES RÉSULTATS -->
+  <section class="card">
+    <div class="card-title">
+      <span>📐 2.3 Exploitation des Résultats</span>
+      <span style="font-size:0.74rem; color:#6ee7b7;">c_e = 4,18 J·g⁻¹·°C⁻¹</span>
+    </div>
+
+    <div class="formula-card">
+      <h4>1. Chaleur reçue Q₁ (eau froide) et Q_cal (calorimètre)</h4>
+      <div class="math-line">Q₁ = m₁ · c_e · (T_éq - T₁)</div>
+      <div class="math-line">Q_cal = C · (T_éq - T₁)</div>
+      <div style="font-size:0.78rem; color:var(--muted); margin-top:5px;" id="resQ1Qcal">En attente des mesures T₁ et T_éq...</div>
+    </div>
+
+    <div class="formula-card">
+      <h4>2. Chaleur cédée Q₂ par l'eau chaude</h4>
+      <div class="math-line">Q₂ = m₂ · c_e · (T_éq - T₂) &lt; 0</div>
+      <div style="font-size:0.78rem; color:var(--muted); margin-top:5px;" id="resQ2">En attente des mesures T₂ et T_éq...</div>
+    </div>
+
+    <div class="formula-card">
+      <h4>3. Expression littérale de C (Q₁ + Q_cal + Q₂ = 0)</h4>
+      <div class="math-line">C = -[m₁·c_e·(T_éq - T₁) + m₂·c_e·(T_éq - T₂)] / (T_éq - T₁)</div>
+      <div class="math-line">C = m₂·c_e·(T₂ - T_éq)/(T_éq - T₁) - m₁·c_e</div>
+    </div>
+
+    <div class="calc-result-box">
+      <div style="font-size:0.78rem; font-weight:800; color:#a7f3d0;">4. CAPACITÉ CALORIFIQUE CALCULÉE (C)</div>
+      <div class="calc-big" id="calcCValue">-- J / °C</div>
+      <div style="font-size:0.77rem; color:#cbd5e1;" id="calcCDetail">Complétez jusqu'à l'Étape 6 pour calculer automatiquement C.</div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal Code d'intégration (&lt;/&gt;) -->
+<div class="modal-backdrop" id="embedModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>&lt;/&gt; Code d'intégration &amp; Export HTML</h3>
+      <button class="btn btn-secondary" onclick="closeModal('embedModal')">✕ Fermer</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">
+      Intégration via <code>&lt;iframe&gt;</code> dans votre site :
+    </p>
+    <pre class="code-box" style="max-height:110px; margin-bottom:12px;">&lt;iframe src="tp-calorimetrie-simulateur-v3.html" width="100%" height="940" style="border:none; border-radius:14px;" allowfullscreen&gt;&lt;/iframe&gt;</pre>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span style="font-size:0.84rem; font-weight:700; color:#7dd3fc;">Code source HTML complet :</span>
+      <button class="btn btn-primary" onclick="copyFullSource()">📋 Copier tout le code HTML</button>
+    </div>
+    <pre class="code-box" id="fullSourceBox"></pre>
+  </div>
+</div>
+
+<script>
+const CE = 4.18;
+
+const state = {
+  step: 1,
+  done: { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false },
+  m1: 250,
+  T1_input: 20.0,
+  m2: 150,
+  T2_input: 65.0,
+  C_true: 80,
+
+  coldInCalorimeter: false,
+  T1_measured: null,
+  hotHeated: false,
+  heatingProgress: 0,
+  currentHotTemp: 20.0,
+  T2_measured: null,
+  mixed: false,
+  pourProgress: 0,
+  lidClosed: false,
+  Teq_measured: null,
+
+  agitating: false,
+  agitProgress: 0,
+  probeMode: "idle",
+  currentTempDisplay: null,
+  balanceMass: 0
+};
+
+const canvas = document.getElementById("labCanvas");
+const ctx = canvas.getContext("2d");
+
+function highlightMaterial(ids) {
+  document.querySelectorAll(".mat-item").forEach(el => el.classList.remove("active-mat"));
+  (ids || []).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("active-mat");
+  });
+}
+
+function syncParams() {
+  state.m1 = parseFloat(document.getElementById("rngM1").value);
+  state.T1_input = parseFloat(document.getElementById("rngT1").value);
+  state.m2 = parseFloat(document.getElementById("rngM2").value);
+  state.T2_input = parseFloat(document.getElementById("rngT2").value);
+  state.C_true = parseFloat(document.getElementById("rngCTrue").value);
+
+  document.getElementById("lblM1").textContent = `${state.m1} g`;
+  document.getElementById("lblT1").textContent = `${state.T1_input.toFixed(1)} °C`;
+  document.getElementById("lblM2").textContent = `${state.m2} g`;
+  document.getElementById("lblT2").textContent = `${state.T2_input.toFixed(1)} °C`;
+  document.getElementById("lblCTrue").textContent = `${state.C_true} J/°C`;
+
+  document.getElementById("tblM1").textContent = `${state.m1} g`;
+  document.getElementById("tblM2").textContent = `${state.m2} g`;
+
+  if (!state.hotHeated) {
+    state.currentHotTemp = state.T1_input;
+  } else if (state.done[3] && !state.mixed) {
+    state.currentHotTemp = state.T2_input;
+  }
+
+  if (state.done[2]) {
+    state.T1_measured = state.T1_input;
+    document.getElementById("tblT1").textContent = `${state.T1_measured.toFixed(1)} °C`;
+    if (!state.mixed && state.probeMode === "cal") {
+      state.currentTempDisplay = state.T1_measured;
+      document.getElementById("thermoDisplay").textContent = `${state.currentTempDisplay.toFixed(1)} °C`;
+    }
+  }
+  if (state.done[4]) {
+    state.T2_measured = state.T2_input;
+    document.getElementById("tblT2").textContent = `${state.T2_measured.toFixed(1)} °C`;
+    if (!state.mixed && state.probeMode === "hot") {
+      state.currentTempDisplay = state.T2_measured;
+      document.getElementById("thermoDisplay").textContent = `${state.currentTempDisplay.toFixed(1)} °C`;
+    }
+  }
+  if (state.done[6]) {
+    computeAndDisplayResults();
+  }
+  updateHUD();
+}
+
+function computeExactTeq() {
+  const k1 = state.m1 * CE + state.C_true;
+  const k2 = state.m2 * CE;
+  return (k1 * state.T1_measured + k2 * state.T2_measured) / (k1 + k2);
+}
+
+function computeAndDisplayResults() {
+  const m1 = state.m1;
+  const m2 = state.m2;
+  const T1 = state.T1_measured;
+  const T2 = state.T2_measured;
+  const Teq = computeExactTeq();
+  state.Teq_measured = Teq;
+
+  const Q1 = m1 * CE * (Teq - T1);
+  const Q2 = m2 * CE * (Teq - T2);
+  const Qcal = -(Q1 + Q2);
+  const deltaT1 = Teq - T1;
+  const C_calc = deltaT1 !== 0 ? Qcal / deltaT1 : 0;
+
+  document.getElementById("tblTeq").textContent = `${Teq.toFixed(2)} °C`;
+  document.getElementById("hudTeq").textContent = `${Teq.toFixed(2)} °C`;
+  document.getElementById("hudC").textContent = `${C_calc.toFixed(1)} J/°C`;
+
+  document.getElementById("resQ1Qcal").innerHTML =
+    `Q₁ = ${m1} × ${CE} × (${Teq.toFixed(2)} - ${T1.toFixed(1)}) = <strong>+${Q1.toFixed(1)} J</strong><br>` +
+    `Q_cal = <strong>+${Qcal.toFixed(1)} J</strong>`;
+
+  document.getElementById("resQ2").innerHTML =
+    `Q₂ = ${m2} × ${CE} × (${Teq.toFixed(2)} - ${T2.toFixed(1)}) = <strong>${Q2.toFixed(1)} J</strong>`;
+
+  document.getElementById("calcCValue").textContent = `${C_calc.toFixed(2)} J / °C`;
+  document.getElementById("calcCDetail").textContent =
+    `ΔT₁ = ${deltaT1.toFixed(2)} °C | T₂ - T_éq = ${(T2 - Teq).toFixed(2)} °C`;
+}
+
+function startAgitation(durationMs, onComplete) {
+  if (state.agitating) return;
+  state.agitating = true;
+  state.agitProgress = 0;
+  document.getElementById("agitStatus").textContent = "Agitation en cours (10s)...";
+
+  const startTime = performance.now();
+  function tick(now) {
+    const elapsed = now - startTime;
+    const p = Math.min(100, (elapsed / durationMs) * 100);
+    state.agitProgress = p;
+    document.getElementById("agitBar").style.width = `${p}%`;
+
+    if (p < 100) {
+      requestAnimationFrame(tick);
+    } else {
+      state.agitating = false;
+      document.getElementById("agitStatus").textContent = "Agitation terminée (10s)";
+      if (typeof onComplete === "function") onComplete();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+function animateHeating(durationMs, onComplete) {
+  const startT = state.T1_input;
+  const endT = state.T2_input;
+  const startTime = performance.now();
+  state.probeMode = "hot";
+  document.getElementById("thermoProbeLoc").textContent = "Sonde : chauffage bécher m₂";
+  document.getElementById("thermoDisplay").className = "thermo-val hot";
+
+  function stepHeat(now) {
+    const p = Math.min(1, (now - startTime) / durationMs);
+    state.heatingProgress = p;
+    state.currentHotTemp = startT + (endT - startT) * p;
+    document.getElementById("thermoDisplay").textContent = `${state.currentHotTemp.toFixed(1)} °C`;
+    if (p < 1) {
+      requestAnimationFrame(stepHeat);
+    } else {
+      state.hotHeated = true;
+      state.done[3] = true;
+      refreshStepButtons();
+      updateHUD();
+      if (typeof onComplete === "function") onComplete();
+    }
+  }
+  requestAnimationFrame(stepHeat);
+}
+
+function animatePouring(durationMs, onComplete) {
+  const startTime = performance.now();
+  function stepPour(now) {
+    const p = Math.min(1, (now - startTime) / durationMs);
+    state.pourProgress = p;
+    if (p >= 0.7) {
+      state.lidClosed = true;
+    }
+    if (p < 1) {
+      requestAnimationFrame(stepPour);
+    } else {
+      state.mixed = true;
+      state.lidClosed = true;
+      state.done[5] = true;
+      refreshStepButtons();
+      updateHUD();
+      if (typeof onComplete === "function") onComplete();
+    }
+  }
+  requestAnimationFrame(stepPour);
+}
+
+function execStep(stepNum) {
+  if (state.agitating) return;
+
+  if (stepNum === 1 && !state.done[1]) {
+    highlightMaterial(["mat-bal", "mat-bech", "mat-cal"]);
+    state.coldInCalorimeter = true;
+    state.balanceMass = state.m1;
+    state.done[1] = true;
+    state.probeMode = "cal";
+    document.getElementById("balanceDisplay").textContent = `${state.m1.toFixed(1)} g`;
+    document.getElementById("thermoProbeLoc").textContent = "Sonde : prête dans calorimètre";
+    advanceTo(2,
+      "Étape 2 : Mettre le thermomètre, agiter 10s et mesurer T₁",
+      "Cliquez sur « 2. Agiter 10s et mesurer T₁ » pour homogénéiser l'eau froide et lire T₁."
+    );
+    showToast("ok", `✅ m₁ = ${state.m1} g d'eau froide pesée et versée dans le calorimètre.`);
+    refreshStepButtons();
+    updateHUD();
+  } else if (stepNum === 2 && state.done[1] && !state.done[2]) {
+    highlightMaterial(["mat-cal", "mat-th"]);
+    state.probeMode = "cal";
+    document.getElementById("thermoProbeLoc").textContent = "Sonde : eau froide (calorimètre)";
+    startAgitation(1000, () => {
+      state.T1_measured = state.T1_input;
+      state.currentTempDisplay = state.T1_measured;
+      state.done[2] = true;
+      document.getElementById("thermoDisplay").className = "thermo-val";
+      document.getElementById("thermoDisplay").textContent = `${state.T1_measured.toFixed(1)} °C`;
+      document.getElementById("tblT1").textContent = `${state.T1_measured.toFixed(1)} °C`;
+      advanceTo(3,
+        "Étape 3 : Chauffer m₂ = 150 g d'eau jusqu'à 60–70°C",
+        "Le chauffe-ballon chauffe le bécher d'eau chaude (m₂) : observez la montée en température sur le thermomètre !"
+      );
+      showToast("ok", `🌡️ Température initiale mesurée : T₁ = ${state.T1_measured.toFixed(1)} °C.`);
+      refreshStepButtons();
+      updateHUD();
+    });
+  } else if (stepNum === 3 && state.done[2] && !state.done[3]) {
+    highlightMaterial(["mat-heat", "mat-bech", "mat-bal", "mat-th"]);
+    state.balanceMass = state.m2;
+    document.getElementById("balanceDisplay").textContent = `${state.m2.toFixed(1)} g`;
+    document.getElementById("btn-step-3").disabled = true;
+    animateHeating(1100, () => {
+      advanceTo(4,
+        "Étape 4 : Mesurer précisément T₂ juste avant le mélange",
+        "Relevez et validez la température T₂ de l'eau chaude juste avant de la verser."
+      );
+      showToast("ok", `🔥 Chauffage terminé : bécher m₂ = ${state.m2} g prêt à ${state.currentHotTemp.toFixed(1)} °C.`);
+    });
+  } else if (stepNum === 4 && state.done[3] && !state.done[4]) {
+    highlightMaterial(["mat-th", "mat-bech"]);
+    state.probeMode = "hot";
+    state.T2_measured = state.T2_input;
+    state.currentTempDisplay = state.T2_measured;
+    state.done[4] = true;
+    document.getElementById("thermoProbeLoc").textContent = "Sonde : bécher eau chaude";
+    document.getElementById("thermoDisplay").className = "thermo-val hot";
+    document.getElementById("thermoDisplay").textContent = `${state.T2_measured.toFixed(1)} °C`;
+    document.getElementById("tblT2").textContent = `${state.T2_measured.toFixed(1)} °C`;
+    advanceTo(5,
+      "Étape 5 : Verser rapidement l'eau chaude et fermer le couvercle",
+      "Versez l'eau chaude dans le calorimètre contenant l'eau froide et fermez immédiatement le couvercle."
+    );
+    showToast("ok", `🌡️ Température de l'eau chaude relevée : T₂ = ${state.T2_measured.toFixed(1)} °C.`);
+    refreshStepButtons();
+    updateHUD();
+  } else if (stepNum === 5 && state.done[4] && !state.done[5]) {
+    highlightMaterial(["mat-cal", "mat-bech"]);
+    state.probeMode = "cal";
+    document.getElementById("thermoProbeLoc").textContent = "Sonde : mélange (couvercle fermé)";
+    document.getElementById("btn-step-5").disabled = true;
+    animatePouring(850, () => {
+      advanceTo(6,
+        "Étape 6 : Bien agiter pendant 10s et mesurer T_éq",
+        "Agitez pendant 10s pour atteindre l'équilibre thermique, puis relevez T_éq et calculez C."
+      );
+      showToast("ok", "🫗 Eau chaude versée dans le calorimètre et couvercle refermé.");
+    });
+  } else if (stepNum === 6 && state.done[5] && !state.done[6]) {
+    highlightMaterial(["mat-cal", "mat-th"]);
+    state.probeMode = "cal";
+    document.getElementById("thermoProbeLoc").textContent = "Sonde : équilibre thermique";
+    startAgitation(1000, () => {
+      computeAndDisplayResults();
+      state.currentTempDisplay = state.Teq_measured;
+      state.done[6] = true;
+      document.getElementById("thermoDisplay").className = "thermo-val eq";
+      document.getElementById("thermoDisplay").textContent = `${state.Teq_measured.toFixed(2)} °C`;
+      advanceTo(6,
+        "Manipulation terminée ! Exploitation des résultats disponible à droite",
+        `T_éq = ${state.Teq_measured.toFixed(2)} °C mesurée. Consultez Q₁, Q_cal, Q₂ et la capacité calorifique C à droite.`
+      );
+      showToast("ok", `✨ Équilibre atteint : T_éq = ${state.Teq_measured.toFixed(2)} °C.`);
+      refreshStepButtons();
+      updateHUD();
+    });
+  }
+}
+
+function advanceTo(nextStep, title, desc) {
+  state.step = nextStep;
+  document.getElementById("guideTitle").textContent = title;
+  document.getElementById("guideDesc").textContent = desc;
+  document.getElementById("stepCounterBadge").textContent = `Étape ${nextStep}/6`;
+  for (let i = 1; i <= 6; i++) {
+    const pill = document.getElementById(`pill-${i}`);
+    pill.classList.remove("active", "done");
+    if (state.done[i]) pill.classList.add("done");
+    else if (i === nextStep) pill.classList.add("active");
+  }
+}
+
+function focusStep(n) {
+  const titles = {
+    1: "Étape 1 : Mesurer m₁ = 250 g d'eau froide et verser dans le calorimètre",
+    2: "Étape 2 : Mettre le thermomètre, agiter 10s et mesurer T₁",
+    3: "Étape 3 : Chauffer m₂ = 150 g d'eau jusqu'à 60–70°C",
+    4: "Étape 4 : Mesurer précisément T₂ juste avant le mélange",
+    5: "Étape 5 : Verser rapidement l'eau chaude et fermer le couvercle",
+    6: "Étape 6 : Bien agiter 10s et mesurer la température d'équilibre T_éq"
+  };
+  document.getElementById("guideTitle").textContent = titles[n];
+}
+
+function refreshStepButtons() {
+  for (let i = 1; i <= 6; i++) {
+    const card = document.getElementById(`card-step-${i}`);
+    const btn = document.getElementById(`btn-step-${i}`);
+    const chk = document.getElementById(`chk-${i}`);
+    const isDone = state.done[i];
+    const canRun = (i === 1) ? !isDone : (state.done[i - 1] && !isDone);
+
+    card.classList.toggle("completed", isDone);
+    card.classList.toggle("current", i === state.step && !isDone);
+    chk.textContent = isDone ? "✅" : "⬜";
+    btn.disabled = !canRun;
+    btn.classList.toggle("done-btn", isDone);
+    if (isDone) btn.textContent = `✓ Étape ${i} effectuée`;
+  }
+}
+
+function updateHUD() {
+  document.getElementById("hudCold").textContent =
+    `${state.m1}g / ${state.T1_measured !== null ? state.T1_measured.toFixed(1) + "°C" : "--°C"}`;
+  document.getElementById("hudHot").textContent =
+    `${state.m2}g / ${state.T2_measured !== null ? state.T2_measured.toFixed(1) + "°C" : "--°C"}`;
+}
+
+function runFullAutoDemo() {
+  resetSim(true);
+  const seq = [1, 2, 3, 4, 5, 6];
+  let idx = 0;
+  function next() {
+    if (idx >= seq.length) return;
+    const s = seq[idx++];
+    execStep(s);
+    const delay = (s === 2 || s === 6) ? 1250 : (s === 3 ? 1350 : (s === 5 ? 1100 : 520));
+    setTimeout(next, delay);
+  }
+  next();
+}
+
+function resetSim(silent = false) {
+  state.step = 1;
+  state.done = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+  state.coldInCalorimeter = false;
+  state.T1_measured = null;
+  state.hotHeated = false;
+  state.heatingProgress = 0;
+  state.currentHotTemp = state.T1_input;
+  state.T2_measured = null;
+  state.mixed = false;
+  state.pourProgress = 0;
+  state.lidClosed = false;
+  state.Teq_measured = null;
+  state.agitating = false;
+  state.agitProgress = 0;
+  state.probeMode = "idle";
+  state.currentTempDisplay = null;
+  state.balanceMass = 0;
+
+  highlightMaterial(["mat-bal", "mat-bech"]);
+  document.getElementById("btn-step-1").textContent = "1. Peser m₁ et verser dans le calorimètre";
+  document.getElementById("btn-step-2").textContent = "2. Agiter 10s et mesurer T₁";
+  document.getElementById("btn-step-3").textContent = "3. Chauffer m₂ = 150 g (60–70°C)";
+  document.getElementById("btn-step-4").textContent = "4. Mesurer T₂ de l'eau chaude";
+  document.getElementById("btn-step-5").textContent = "5. Verser l'eau chaude et fermer";
+  document.getElementById("btn-step-6").textContent = "6. Agiter 10s et mesurer T_éq";
+
+  document.getElementById("balanceDisplay").textContent = "0.0 g";
+  document.getElementById("tblT1").textContent = "--";
+  document.getElementById("tblT2").textContent = "--";
+  document.getElementById("tblTeq").textContent = "--";
+  document.getElementById("hudTeq").textContent = "-- °C";
+  document.getElementById("hudC").textContent = "-- J/°C";
+  document.getElementById("thermoDisplay").className = "thermo-val";
+  document.getElementById("thermoDisplay").textContent = "--.- °C";
+  document.getElementById("thermoProbeLoc").textContent = "Sonde : en attente";
+  document.getElementById("agitStatus").textContent = "Au repos";
+  document.getElementById("agitBar").style.width = "0%";
+  document.getElementById("resQ1Qcal").textContent = "En attente des mesures T₁ et T_éq...";
+  document.getElementById("resQ2").textContent = "En attente des mesures T₂ et T_éq...";
+  document.getElementById("calcCValue").textContent = "-- J / °C";
+  document.getElementById("calcCDetail").textContent = "Complétez jusqu'à l'Étape 6 pour calculer automatiquement C.";
+
+  refreshStepButtons();
+  updateHUD();
+  advanceTo(1,
+    "Étape 1 : Mesurer m₁ = 250 g d'eau froide et verser dans le calorimètre",
+    "Cliquez sur le bouton « 1. Peser m₁ et verser dans le calorimètre » à gauche pour démarrer."
+  );
+  if (!silent) showToast("warn", "🔄 Manipulation réinitialisée.");
+}
+
+function showToast(type, msg) {
+  const el = document.getElementById("toastBox");
+  el.className = `toast-msg ${type}`;
+  el.textContent = msg;
+}
+function openEmbedModal() {
+  document.getElementById("fullSourceBox").textContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  document.getElementById("embedModal").classList.add("open");
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function copyFullSource() {
+  const text = document.getElementById("fullSourceBox").textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast("ok", "📋 Tout le code HTML a été copié dans le presse-papiers !");
+  });
+}
+
+function drawScene(t) {
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const benchY = 365;
+  ctx.fillStyle = "#0b1324";
+  ctx.fillRect(0, benchY, W, H - benchY);
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, benchY);
+  ctx.lineTo(W, benchY);
+  ctx.stroke();
+
+  const balX = 275, balY = benchY - 34, balW = 105, balH = 34;
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(balX, balY, balW, balH, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "bold 11px Consolas";
+  ctx.textAlign = "center";
+  ctx.fillText(`${state.balanceMass.toFixed(0)} g`, balX + balW / 2, balY + 21);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "bold 10px Segoe UI";
+  ctx.fillText("Balance", balX + balW / 2, benchY + 15);
+
+  const calX = 52, calY = 175, calW = 185, calH = 190;
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#64748b";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(calX, calY, calW, calH, 14);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#080e1c";
+  ctx.beginPath();
+  ctx.roundRect(calX + 18, calY + 18, calW - 36, calH - 28, 10);
+  ctx.fill();
+
+  let waterH = 0;
+  let waterColor = "rgba(6, 182, 212, 0.58)";
+  if (state.coldInCalorimeter && !state.mixed) {
+    waterH = 80;
+  } else if (state.mixed || state.pourProgress > 0) {
+    const p = state.mixed ? 1 : state.pourProgress;
+    waterH = 80 + 42 * p;
+    const mixRatio = Math.min(1, Math.max(0, (state.T2_input - 20) / 60));
+    waterColor = `rgba(${Math.round(14 + mixRatio * 225)}, ${Math.round(182 - mixRatio * 70)}, ${Math.round(212 - mixRatio * 145)}, 0.72)`;
+  }
+
+  if (waterH > 0) {
+    const wy = calY + calH - 10 - waterH;
+    ctx.fillStyle = waterColor;
+    ctx.beginPath();
+    ctx.roundRect(calX + 20, wy, calW - 40, waterH, 7);
+    ctx.fill();
+  }
+
+  const agitSwing = state.agitating ? Math.sin(t * 0.03) * 14 : 0;
+  if (state.done[1]) {
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(calX + 62 + agitSwing, calY - 46);
+    ctx.lineTo(calX + 62 + agitSwing, calY + calH - 26);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(calX + 49 + agitSwing, calY + calH - 30);
+    ctx.lineTo(calX + 75 + agitSwing, calY + calH - 30);
+    ctx.stroke();
+  }
+
+  if (state.probeMode === "cal") {
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(calX + 132, calY - 58);
+    ctx.lineTo(calX + 132, calY + calH - 42);
+    ctx.stroke();
+  }
+
+  const lidY = state.lidClosed ? calY - 8 : calY - 40;
+  const lidX = state.lidClosed ? calX - 8 : calX + 25;
+  ctx.fillStyle = "#334155";
+  ctx.strokeStyle = "#94a3b8";
+  ctx.beginPath();
+  ctx.roundRect(lidX, lidY, calW + 16, 12, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 12px Segoe UI";
+  ctx.textAlign = "center";
+  ctx.fillText("Calorimètre", calX + calW / 2, benchY + 17);
+
+  const hotX = 435, hotY = 190, hotW = 145, hotH = 115;
+  const isHeatingActive = state.heatingProgress > 0 && state.heatingProgress < 1;
+  const heaterOn = isHeatingActive || (state.hotHeated && !state.mixed);
+
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = heaterOn ? "#f97316" : "#64748b";
+  ctx.lineWidth = heaterOn ? 3 : 2;
+  ctx.beginPath();
+  ctx.roundRect(hotX - 14, hotY + hotH - 6, hotW + 28, 66, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  const heatIntensity = isHeatingActive ? (0.65 + 0.35 * Math.sin(t * 0.02)) : (heaterOn ? 0.55 : 0.15);
+  ctx.strokeStyle = heaterOn ? `rgba(251, 146, 60, ${heatIntensity})` : "#475569";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(hotX + 12, hotY + hotH + 12);
+  ctx.quadraticCurveTo(hotX + hotW * 0.25, hotY + hotH + 2, hotX + hotW * 0.5, hotY + hotH + 12);
+  ctx.quadraticCurveTo(hotX + hotW * 0.75, hotY + hotH + 22, hotX + hotW - 12, hotY + hotH + 12);
+  ctx.stroke();
+
+  ctx.fillStyle = heaterOn ? "#f97316" : "#475569";
+  ctx.beginPath();
+  ctx.arc(hotX + hotW - 4, hotY + hotH + 42, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = heaterOn ? "#fdba74" : "#cbd5e1";
+  ctx.font = "bold 11px Segoe UI";
+  ctx.textAlign = "center";
+  ctx.fillText(heaterOn ? "🔥 Chauffe-ballon (ACTIF)" : "Chauffe-ballon", hotX + hotW / 2, hotY + hotH + 46);
+
+  ctx.save();
+  let tiltAngle = 0;
+  let shiftX = 0, shiftY = 0;
+  if (state.pourProgress > 0 && !state.mixed) {
+    const p = state.pourProgress;
+    tiltAngle = -0.55 * Math.sin(p * Math.PI);
+    shiftX = -95 * Math.sin(p * Math.PI);
+    shiftY = -35 * Math.sin(p * Math.PI);
+  }
+  ctx.translate(hotX + hotW / 2 + shiftX, hotY + hotH / 2 + shiftY);
+  ctx.rotate(tiltAngle);
+
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(-hotW / 2, -hotH / 2, hotW, hotH, [4, 4, 12, 12]);
+  ctx.stroke();
+
+  if (!state.mixed) {
+    const hWater = state.hotHeated ? 78 : 66;
+    const hWy = hotH / 2 - 4 - hWater;
+    const tempRatio = Math.min(1, Math.max(0, (state.currentHotTemp - 20) / 60));
+    ctx.fillStyle = `rgba(${Math.round(56 + tempRatio * 193)}, ${Math.round(189 - tempRatio * 74)}, ${Math.round(248 - tempRatio * 226)}, 0.68)`;
+    ctx.beginPath();
+    ctx.roundRect(-hotW / 2 + 3, hWy, hotW - 6, hWater, [0, 0, 10, 10]);
+    ctx.fill();
+
+    if (heaterOn) {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+      for (let b = 0; b < 5; b++) {
+        const bx = -45 + b * 22;
+        const by = hotH / 2 - 12 - ((t * 0.04 + b * 14) % 52);
+        ctx.beginPath();
+        ctx.arc(bx, by, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+
+  if (heaterOn && !state.mixed) {
+    ctx.strokeStyle = "rgba(253, 186, 116, 0.72)";
+    ctx.lineWidth = 2;
+    for (let v = 0; v < 3; v++) {
+      const vx = hotX + 34 + v * 38;
+      const wyOff = (t * 0.03 + v * 12) % 24;
+      ctx.beginPath();
+      ctx.moveTo(vx, hotY - 6 - wyOff);
+      ctx.quadraticCurveTo(vx + 5, hotY - 14 - wyOff, vx, hotY - 22 - wyOff);
+      ctx.stroke();
+    }
+  }
+
+  if (state.probeMode === "hot" && !state.mixed && state.pourProgress === 0) {
+    ctx.strokeStyle = "#fb923c";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(hotX + hotW / 2, hotY - 52);
+    ctx.lineTo(hotX + hotW / 2, hotY + hotH - 25);
+    ctx.stroke();
+  }
+
+  if ((state.pourProgress > 0 && !state.mixed) || state.mixed) {
+    ctx.strokeStyle = "rgba(249, 115, 22, 0.85)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(hotX + 8 + shiftX, hotY + 30 + shiftY);
+    ctx.quadraticCurveTo(335, 95, calX + calW / 2 + 12, lidY);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 12px Segoe UI";
+  ctx.textAlign = "center";
+  ctx.fillText(`Bécher (m₂ = ${state.m2}g)`, hotX + hotW / 2, benchY + 17);
+}
+
+function loop(t) {
+  drawScene(t);
+  requestAnimationFrame(loop);
+}
+
+window.onload = function () {
+  highlightMaterial(["mat-bal", "mat-bech"]);
+  syncParams();
+  refreshStepButtons();
+  requestAnimationFrame(loop);
+};
+</script>
+</body>
+</html>
