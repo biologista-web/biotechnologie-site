@@ -1,0 +1,3009 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travaux Dirigés Interactifs — Biologie Cellulaire (TD1, TD2, TD3)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #f0fdfa;
+      --primary-border: #99f6e4;
+      --indigo: #3730a3;
+      --indigo-light: #eef2ff;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #4ade80;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #f87171;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    /* Header & Sticky Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      padding: 14px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .institution-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .score-pill span.num {
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-danger-outline {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12.5px;
+      border-radius: 9px;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      padding-bottom: 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border-light);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #10b981);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 18px;
+    }
+
+    .tab-btn {
+      flex: 1 1 220px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    }
+
+    .tab-badge {
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      font-weight: 700;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .td-panel {
+      display: none;
+    }
+
+    .td-panel.active {
+      display: block;
+    }
+
+    /* Exercise Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid var(--surface-alt);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .card-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--indigo-light);
+      color: var(--indigo);
+    }
+
+    .sub-block {
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .sub-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Form Controls & Validation States */
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .field-correct {
+      border-color: var(--success-border) !important;
+      background-color: var(--success-bg) !important;
+      color: #14532d !important;
+      font-weight: 600;
+    }
+
+    .field-incorrect {
+      border-color: var(--danger-border) !important;
+      background-color: var(--danger-bg) !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #14532d;
+    }
+
+    .feedback-box.err {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    .feedback-box.info {
+      background: var(--indigo-light);
+      border-color: #c7d2fe;
+      color: #1e1b4b;
+    }
+
+    .model-solution {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.18);
+      font-size: 13px;
+    }
+
+    /* Microscope Diagram Grid */
+    .microscope-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .microscope-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .svg-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    @media (max-width: 520px) {
+      .legend-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .num-tag {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Light Path Clickable Chips */
+    .chip-pool, .path-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1.5px dashed var(--border);
+      background: var(--surface);
+      align-items: center;
+    }
+
+    .path-slots {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .step-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .step-chip:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .step-chip:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .selected-chip {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary-dark);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border-light);
+      border-right: 1px solid var(--border-light);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* QCM & Vrai/Faux Items */
+    .qcm-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .qcm-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .qcm-q {
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      font-size: 14.5px;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-light);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .opt-btn.correct-choice {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .opt-btn.correct-choice .opt-letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .opt-btn.wrong-choice {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+
+    .opt-btn.wrong-choice .opt-letter {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* Classification Exercise (Procaryote vs Eucaryote) */
+    .classify-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .classify-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .classify-row select {
+      width: 118px;
+      padding: 5px 7px;
+      font-size: 12.5px;
+    }
+
+    /* Vrai/Faux Rows */
+    .vf-row {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .vf-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vf-statement {
+      flex: 1 1 320px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .vf-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .vf-toggle {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .vf-toggle.selected-v {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .vf-toggle.selected-f {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #78350f;
+    }
+
+    /* Water Sample Cards (TD1 Ex2) */
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .sample-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sample-card {
+      background: #e0f2fe;
+      border: 1.5px solid #bae6fd;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .sample-card.light-bg {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .organelle-group-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--indigo);
+      background: var(--indigo-light);
+      border-left: 4px solid var(--indigo);
+      padding: 7px 12px;
+      border-radius: 8px;
+      margin: 18px 0 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    textarea.code-box {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      margin: 10px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px 36px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      border-top: 1px solid var(--border-light);
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sticky Header -->
+  <header class="topbar">
+    <div class="container">
+      <div class="header-inner">
+        <div>
+          <div class="institution-badge">Faculté des Sciences Appliquées de Nador • Pr. A. BOUTASKNIT</div>
+          <h1>Travaux Dirigés Interactifs — Biologie Cellulaire</h1>
+          <p class="subtitle">Cahier d&#39;exercices auto-corrigé : TD1 (Microscopie), TD2 (Techniques &amp; Membrane), TD3 (Organites)</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="score-pill" title="Score total cumulé sur l'ensemble des exercices validés">
+            <span>Score :</span>
+            <span class="num"><span id="globalScore">0</span> / <span id="globalTotal">0</span></span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="openEmbedBtn">Code d&#39;intégration</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="resetAllBtn">Réinitialiser tout</button>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>Avancement global des exercices</span>
+          <span id="progressText">0 % complété</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist" aria-label="Sélection du TD">
+      <button type="button" class="tab-btn active" data-tab="td1" role="tab" aria-selected="true">
+        <span>TD 1 : Microscopie &amp; Imagerie</span>
+        <span class="tab-badge" id="badge-td1">Ex. 1 à 3</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="td2" role="tab" aria-selected="false">
+        <span>TD 2 : Techniques &amp; Membrane</span>
+        <span class="tab-badge" id="badge-td2">Ex. 1 &amp; 2</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="td3" role="tab" aria-selected="false">
+        <span>TD 3 : Organites Cellulaires</span>
+        <span class="tab-badge" id="badge-td3">22 Questions</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL TD 1                                                            -->
+    <!-- ===================================================================== -->
+    <section id="panel-td1" class="td-panel active" role="tabpanel">
+
+      <!-- TD1 - EXERCICE 1 -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Exercice 1 : Schéma du microscope optique &amp; Trajet de la lumière</h2>
+          <span class="card-tag">Schéma interactif • Rôles • Trajet lumineux</span>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="sub-block">
+          <h3 class="sub-title">1. Définir le type de microscope représenté sur le schéma A et citer son intérêt :</h3>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
+            <div>
+              <label for="td1_ex1_q1_type" style="font-size:12.5px; font-weight:700; display:block; margin-bottom:4px;">Type de microscope :</label>
+              <select id="td1_ex1_q1_type">
+                <option value="">-- Choisir le type --</option>
+                <option value="photonique">Microscope photonique (optique)</option>
+                <option value="met">Microscope électronique à transmission (MET)</option>
+                <option value="meb">Microscope électronique à balayage (MEB)</option>
+              </select>
+            </div>
+            <div>
+              <label for="td1_ex1_q1_interet" style="font-size:12.5px; font-weight:700; display:block; margin-bottom:4px;">Intérêt principal :</label>
+              <select id="td1_ex1_q1_interet">
+                <option value="">-- Choisir l&#39;intérêt --</option>
+                <option value="cellules">Observer des structures cellulaires et tissulaires fixées et/ou vivantes</option>
+                <option value="atomes">Visualiser uniquement la surface métallisée en 3D sous vide</option>
+                <option value="mineraux">Séparer les organites par centrifugation différentielle</option>
+              </select>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTD1Ex1Q1()">Vérifier la réponse</button>
+          </div>
+          <div id="fb_td1_ex1_q1" class="feedback-box"></div>
+        </div>
+
+        <!-- Question 2 & 4 : SVG Diagram + Legends 1-13 + Light Path -->
+        <div class="sub-block">
+          <h3 class="sub-title">2. Complétez la légende (éléments 1 à 13) sur le schéma A :</h3>
+          <div class="microscope-layout">
+            <div class="svg-box">
+              <svg id="microscopeSvg" viewBox="0 0 420 430" width="100%" style="max-width:390px; height:auto;" role="img" aria-label="Schéma A du microscope optique numéroté de 1 à 13">
+                <defs>
+                  <marker id="arrowLight" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+                  </marker>
+                </defs>
+
+                <!-- Base / Pied (11) -->
+                <path d="M 85 385 L 315 385 L 330 408 L 70 408 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+                <rect x="80" y="368" width="240" height="17" rx="3" fill="#e2e8f0" stroke="#1e293b" stroke-width="2" />
+
+                <!-- Potence (5) -->
+                <path d="M 275 368 L 275 135 Q 275 105 240 98 L 195 88 L 195 115 L 242 126 L 242 368 Z" fill="#f1f5f9" stroke="#1e293b" stroke-width="2" />
+
+                <!-- Tube optique (2) -->
+                <polygon points="130,62 215,82 204,114 119,94" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+
+                <!-- Oculaires (1) -->
+                <rect x="110" y="22" width="22" height="45" rx="2" transform="rotate(-20 120 45)" fill="#94a3b8" stroke="#1e293b" stroke-width="2" />
+                <rect x="138" y="29" width="22" height="45" rx="2" transform="rotate(-20 148 52)" fill="#94a3b8" stroke="#1e293b" stroke-width="2" />
+
+                <!-- Revolver (3) -->
+                <ellipse cx="165" cy="118" rx="36" ry="10" fill="#94a3b8" stroke="#1e293b" stroke-width="2" />
+
+                <!-- Objectifs (4) -->
+                <rect x="134" y="126" width="12" height="26" transform="rotate(20 140 126)" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" />
+                <rect x="159" y="128" width="13" height="38" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" />
+                <rect x="184" y="126" width="12" height="30" transform="rotate(-20 190 126)" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" />
+
+                <!-- Lame / Échantillon -->
+                <rect x="136" y="196" width="58" height="4" fill="#38bdf8" stroke="#0369a1" stroke-width="1" />
+
+                <!-- Platine (6) & Surplatine (7) -->
+                <rect x="92" y="201" width="152" height="11" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="2" />
+                <rect x="132" y="194" width="66" height="6" fill="#64748b" stroke="#1e293b" stroke-width="1.2" />
+
+                <!-- Diaphragme (8) & Condensateur (9) -->
+                <rect x="145" y="212" width="40" height="12" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.6" />
+                <rect x="150" y="224" width="30" height="15" fill="#94a3b8" stroke="#1e293b" stroke-width="1.6" />
+
+                <!-- Source lumineuse (10) -->
+                <rect x="143" y="346" width="44" height="22" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+                <ellipse cx="165" cy="346" rx="22" ry="5" fill="#fde047" stroke="#1e293b" stroke-width="1.5" />
+
+                <!-- Vis macrométrique (12) & Vis micrométrique (13) -->
+                <circle cx="260" cy="300" r="24" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+                <circle cx="260" cy="300" r="12" fill="#94a3b8" stroke="#1e293b" stroke-width="1.8" />
+
+                <!-- Animated / Highlighted Light Beam (hidden until validated) -->
+                <g id="lightBeamGroup" style="display:none;">
+                  <polygon points="154,344 176,344 172,226 158,226" fill="rgba(250, 204, 21, 0.42)" />
+                  <polygon points="158,224 172,224 169,167 161,167" fill="rgba(250, 204, 21, 0.52)" />
+                  <line x1="165" y1="342" x2="165" y2="170" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arrowLight)" />
+                  <line x1="165" y1="162" x2="122" y2="30" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arrowLight)" />
+                  <text x="192" y="285" font-size="11" font-weight="bold" fill="#b45309">Trajet lumineux</text>
+                </g>
+
+                <!-- Callout Lines & Numbers 1 to 13 -->
+                <!-- 1 Oculaire -->
+                <line x1="112" y1="35" x2="46" y2="25" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="34" cy="25" r="12" fill="#0f766e" />
+                <text x="34" y="29" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+
+                <!-- 2 Tube optique -->
+                <line x1="205" y1="78" x2="320" y2="52" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="332" cy="52" r="12" fill="#0f766e" />
+                <text x="332" y="56" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+
+                <!-- 3 Revolver -->
+                <line x1="130" y1="118" x2="46" y2="105" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="34" cy="105" r="12" fill="#0f766e" />
+                <text x="34" y="109" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+
+                <!-- 4 Objectif -->
+                <line x1="133" y1="145" x2="46" y2="145" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="34" cy="145" r="12" fill="#0f766e" />
+                <text x="34" y="149" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+
+                <!-- 5 Potence -->
+                <line x1="275" y1="165" x2="335" y2="145" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="347" cy="145" r="12" fill="#0f766e" />
+                <text x="347" y="149" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">5</text>
+
+                <!-- 6 Platine -->
+                <line x1="92" y1="205" x2="46" y2="190" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="34" cy="190" r="12" fill="#0f766e" />
+                <text x="34" y="194" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">6</text>
+
+                <!-- 7 Surplatine -->
+                <line x1="132" y1="197" x2="46" y2="225" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="34" cy="225" r="12" fill="#0f766e" />
+                <text x="34" y="229" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">7</text>
+
+                <!-- 8 Diaphragme -->
+                <line x1="145" y1="218" x2="46" y2="260" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="34" cy="260" r="12" fill="#0f766e" />
+                <text x="34" y="264" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">8</text>
+
+                <!-- 9 Condensateur -->
+                <line x1="150" y1="234" x2="46" y2="295" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="34" cy="295" r="12" fill="#0f766e" />
+                <text x="34" y="299" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">9</text>
+
+                <!-- 10 Source lumineuse -->
+                <line x1="143" y1="355" x2="46" y2="345" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="34" cy="345" r="12" fill="#0f766e" />
+                <text x="34" y="349" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">10</text>
+
+                <!-- 11 Base -->
+                <line x1="80" y1="395" x2="46" y2="395" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="34" cy="395" r="12" fill="#0f766e" />
+                <text x="34" y="399" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">11</text>
+
+                <!-- 12 Vis macrométrique -->
+                <line x1="282" y1="288" x2="345" y2="265" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="357" cy="265" r="12" fill="#0f766e" />
+                <text x="357" y="269" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">12</text>
+
+                <!-- 13 Vis micrométrique -->
+                <line x1="270" y1="305" x2="345" y2="320" stroke="#0f766e" stroke-width="1.6" />
+                <circle cx="357" cy="320" r="12" fill="#0f766e" />
+                <text x="357" y="324" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">13</text>
+              </svg>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Schéma A : Microscope photonique binoculaire</div>
+            </div>
+
+            <div>
+              <div class="legend-grid" id="microscopeLegendGrid"></div>
+              <div class="action-row">
+                <button type="button" class="btn btn-primary btn-sm" onclick="checkMicroscopeLegend()">Vérifier les 13 légendes</button>
+              </div>
+              <div id="fb_microscope_legend" class="feedback-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 3 : Rôles des parties 1, 4, 12 et 13 -->
+        <div class="sub-block">
+          <h3 class="sub-title">3. Associez chaque partie (1, 4, 12 et 13) à son rôle exact :</h3>
+          <div style="display:grid; gap:10px;">
+            <div>
+              <label for="role_1" style="font-size:13px; font-weight:700;">1) L&#39;oculaire :</label>
+              <select id="role_1">
+                <option value="">-- Sélectionner le rôle --</option>
+                <option value="oculaire">Agrandir l&#39;image intermédiaire formée par l&#39;objectif afin de rendre les détails visibles à l&#39;œil</option>
+                <option value="objectif">Former une image réelle primaire agrandie de l&#39;échantillon (grossissements 4x, 10x, 40x, 100x)</option>
+                <option value="macro">Réaliser la mise au point grossière en déplaçant rapidement la platine ou le tube optique</option>
+                <option value="micro">Effectuer une mise au point fine et précise pour obtenir une image nette</option>
+              </select>
+            </div>
+            <div>
+              <label for="role_4" style="font-size:13px; font-weight:700;">4) Les objectifs :</label>
+              <select id="role_4">
+                <option value="">-- Sélectionner le rôle --</option>
+                <option value="oculaire">Agrandir l&#39;image intermédiaire formée par l&#39;objectif afin de rendre les détails visibles à l&#39;œil</option>
+                <option value="objectif">Former une image réelle primaire agrandie de l&#39;échantillon (grossissements 4x, 10x, 40x, 100x)</option>
+                <option value="macro">Réaliser la mise au point grossière en déplaçant rapidement la platine ou le tube optique</option>
+                <option value="micro">Effectuer une mise au point fine et précise pour obtenir une image nette</option>
+              </select>
+            </div>
+            <div>
+              <label for="role_12" style="font-size:13px; font-weight:700;">12) La vis macrométrique :</label>
+              <select id="role_12">
+                <option value="">-- Sélectionner le rôle --</option>
+                <option value="oculaire">Agrandir l&#39;image intermédiaire formée par l&#39;objectif afin de rendre les détails visibles à l&#39;œil</option>
+                <option value="objectif">Former une image réelle primaire agrandie de l&#39;échantillon (grossissements 4x, 10x, 40x, 100x)</option>
+                <option value="macro">Réaliser la mise au point grossière en déplaçant rapidement la platine ou le tube optique</option>
+                <option value="micro">Effectuer une mise au point fine et précise pour obtenir une image nette</option>
+              </select>
+            </div>
+            <div>
+              <label for="role_13" style="font-size:13px; font-weight:700;">13) La vis micrométrique :</label>
+              <select id="role_13">
+                <option value="">-- Sélectionner le rôle --</option>
+                <option value="oculaire">Agrandir l&#39;image intermédiaire formée par l&#39;objectif afin de rendre les détails visibles à l&#39;œil</option>
+                <option value="objectif">Former une image réelle primaire agrandie de l&#39;échantillon (grossissements 4x, 10x, 40x, 100x)</option>
+                <option value="macro">Réaliser la mise au point grossière en déplaçant rapidement la platine ou le tube optique</option>
+                <option value="micro">Effectuer une mise au point fine et précise pour obtenir une image nette</option>
+              </select>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkMicroscopeRoles()">Vérifier les rôles</button>
+          </div>
+          <div id="fb_microscope_roles" class="feedback-box"></div>
+        </div>
+
+        <!-- Question 4 : Trajet de la lumière -->
+        <div class="sub-block">
+          <h3 class="sub-title">4. Reconstituez dans l&#39;ordre le trajet de la lumière (de la source jusqu&#39;à l&#39;œil) :</h3>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">Cliquez sur les éléments ci-dessous dans l&#39;ordre chronologique du faisceau lumineux (une fois validé, le trajet s&#39;illuminera en couleur sur le schéma A) :</p>
+          <div class="chip-pool" id="lightPool"></div>
+          <div style="font-size:12.5px; font-weight:700; margin:10px 0 5px; color:var(--primary-dark);">Votre séquence ordonnée :</div>
+          <div class="path-slots" id="lightSelected"></div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkLightPath()">Vérifier le trajet</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetLightPath()">Effacer la séquence</button>
+          </div>
+          <div id="fb_light_path" class="feedback-box"></div>
+        </div>
+      </article>
+
+      <!-- TD1 - EXERCICE 2 -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Exercice 2 : Observation d&#39;un échantillon d&#39;eau (Documents A, B et C)</h2>
+          <span class="card-tag">Identification • Grossissements • Principe de fonctionnement</span>
+        </div>
+
+        <div class="sample-grid">
+          <div class="sample-card">
+            <svg viewBox="0 0 180 110" width="100%" height="95" aria-label="Document A : faible grossissement">
+              <ellipse cx="42" cy="30" rx="8" ry="3.5" transform="rotate(25 42 30)" fill="#1e293b" />
+              <ellipse cx="120" cy="42" rx="9" ry="3.5" transform="rotate(-20 120 42)" fill="#1e293b" />
+              <ellipse cx="75" cy="70" rx="9" ry="3.5" transform="rotate(-35 75 70)" fill="#1e293b" />
+              <ellipse cx="145" cy="82" rx="8" ry="3.5" transform="rotate(40 145 82)" fill="#1e293b" />
+              <circle cx="95" cy="32" r="3" fill="#334155" />
+              <circle cx="52" cy="82" r="3" fill="#334155" />
+            </svg>
+            <strong>Document A</strong>
+            <div style="font-size:12px; color:#334155;">Vue d&#39;ensemble (petits organismes sombres sur fond clair)</div>
+          </div>
+
+          <div class="sample-card light-bg">
+            <svg viewBox="0 0 180 110" width="100%" height="95" aria-label="Document B : grossissement moyen">
+              <ellipse cx="88" cy="58" rx="22" ry="8" transform="rotate(-35 88 58)" fill="#334155" />
+              <circle cx="95" cy="26" r="6" fill="#475569" />
+              <circle cx="46" cy="86" r="6.5" fill="#475569" />
+            </svg>
+            <strong>Document B</strong>
+            <div style="font-size:12px; color:#334155;">Vue intermédiaire centrée</div>
+          </div>
+
+          <div class="sample-card light-bg">
+            <svg viewBox="0 0 180 110" width="100%" height="95" aria-label="Document C : fort grossissement">
+              <ellipse cx="92" cy="56" rx="48" ry="18" transform="rotate(-32 92 56)" fill="#475569" stroke="#1e293b" stroke-width="2" />
+              <ellipse cx="108" cy="45" rx="11" ry="6" transform="rotate(-32 108 45)" fill="#1e293b" />
+              <ellipse cx="76" cy="66" rx="16" ry="7" transform="rotate(-32 76 66)" fill="#64748b" />
+            </svg>
+            <strong>Document C</strong>
+            <div style="font-size:12px; color:#334155;">Détails internes visibles sur fond clair</div>
+          </div>
+        </div>
+
+        <!-- Q1 -->
+        <div class="sub-block">
+          <h3 class="sub-title">1. Quel est l&#39;instrument utilisé pour la prise de vue ? Justifiez votre réponse :</h3>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
+            <div>
+              <label for="td1_ex2_inst" style="font-size:12.5px; font-weight:700; display:block; margin-bottom:4px;">Instrument utilisé :</label>
+              <select id="td1_ex2_inst">
+                <option value="">-- Choisir l&#39;instrument --</option>
+                <option value="fond_clair">Microscope photonique (optique) à fond clair</option>
+                <option value="fond_noir">Microscope optique à fond noir</option>
+                <option value="meb">Microscope électronique à balayage (MEB)</option>
+              </select>
+            </div>
+            <div>
+              <label for="td1_ex2_justif" style="font-size:12.5px; font-weight:700; display:block; margin-bottom:4px;">Justification :</label>
+              <select id="td1_ex2_justif">
+                <option value="">-- Choisir la justification --</option>
+                <option value="sombre_clair">L&#39;échantillon apparaît sombre sur un arrière-plan lumineux (fond clair)</option>
+                <option value="clair_sombre">L&#39;échantillon apparaît lumineux sur un arrière-plan noir</option>
+                <option value="3d">Image 3D de surface obtenue par électrons secondaires</option>
+              </select>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTD1Ex2Q1()">Vérifier</button>
+          </div>
+          <div id="fb_td1_ex2_q1" class="feedback-box"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="sub-block">
+          <h3 class="sub-title">2. Retrouvez les grossissements qui ont permis de réaliser les documents A, B et C :</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Documents</th>
+                  <th>Grossissement total</th>
+                  <th>Oculaire</th>
+                  <th>Objectif</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Document A</strong></td>
+                  <td>
+                    <select id="g_A_tot">
+                      <option value="">--</option>
+                      <option value="40">X 40</option>
+                      <option value="100">X 100</option>
+                      <option value="400">X 400</option>
+                      <option value="1000">X 1000</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select id="g_A_oc">
+                      <option value="">--</option>
+                      <option value="10">X 10</option>
+                      <option value="4">X 4</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select id="g_A_obj">
+                      <option value="">--</option>
+                      <option value="4">X 4</option>
+                      <option value="10">X 10</option>
+                      <option value="40">X 40</option>
+                      <option value="100">X 100</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Document B</strong></td>
+                  <td>
+                    <select id="g_B_tot">
+                      <option value="">--</option>
+                      <option value="40">X 40</option>
+                      <option value="100">X 100</option>
+                      <option value="400">X 400</option>
+                      <option value="1000">X 1000</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select id="g_B_oc">
+                      <option value="">--</option>
+                      <option value="10">X 10</option>
+                      <option value="4">X 4</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select id="g_B_obj">
+                      <option value="">--</option>
+                      <option value="4">X 4</option>
+                      <option value="10">X 10</option>
+                      <option value="40">X 40</option>
+                      <option value="100">X 100</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Document C</strong></td>
+                  <td>
+                    <select id="g_C_tot">
+                      <option value="">--</option>
+                      <option value="40">X 40</option>
+                      <option value="100">X 100</option>
+                      <option value="400">X 400</option>
+                      <option value="1000">X 1000</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select id="g_C_oc">
+                      <option value="">--</option>
+                      <option value="10">X 10</option>
+                      <option value="4">X 4</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select id="g_C_obj">
+                      <option value="">--</option>
+                      <option value="4">X 4</option>
+                      <option value="10">X 10</option>
+                      <option value="40">X 40</option>
+                      <option value="100">X 100</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTD1Ex2Table()">Vérifier le tableau</button>
+          </div>
+          <div id="fb_td1_ex2_table" class="feedback-box"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="sub-block">
+          <h3 class="sub-title">3. Ordonnez les 4 étapes du principe de fonctionnement d&#39;un microscope photonique :</h3>
+          <div style="display:grid; gap:8px;">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <select id="mo_step_1" style="width:95px; flex-shrink:0;">
+                <option value="">Étape ?</option>
+                <option value="1">Étape 1</option>
+                <option value="2">Étape 2</option>
+                <option value="3">Étape 3</option>
+                <option value="4">Étape 4</option>
+              </select>
+              <span><strong>Formation de l&#39;image :</strong> l&#39;objectif recueille la lumière provenant de l&#39;échantillon et forme une image intermédiaire agrandie.</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <select id="mo_step_2" style="width:95px; flex-shrink:0;">
+                <option value="">Étape ?</option>
+                <option value="1">Étape 1</option>
+                <option value="2">Étape 2</option>
+                <option value="3">Étape 3</option>
+                <option value="4">Étape 4</option>
+              </select>
+              <span><strong>Éclairage de l&#39;échantillon :</strong> une source lumineuse émet des photons dirigés vers l&#39;échantillon par le condenseur.</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <select id="mo_step_3" style="width:95px; flex-shrink:0;">
+                <option value="">Étape ?</option>
+                <option value="1">Étape 1</option>
+                <option value="2">Étape 2</option>
+                <option value="3">Étape 3</option>
+                <option value="4">Étape 4</option>
+              </select>
+              <span><strong>Agrandissement de l&#39;image :</strong> l&#39;oculaire agrandit cette image intermédiaire pour permettre son observation par l&#39;œil.</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <select id="mo_step_4" style="width:95px; flex-shrink:0;">
+                <option value="">Étape ?</option>
+                <option value="1">Étape 1</option>
+                <option value="2">Étape 2</option>
+                <option value="3">Étape 3</option>
+                <option value="4">Étape 4</option>
+              </select>
+              <span><strong>Interaction avec l&#39;échantillon :</strong> la lumière traverse l&#39;échantillon, qui peut l&#39;absorber, la transmettre ou la diffuser.</span>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTD1Ex2Steps()">Vérifier les étapes</button>
+          </div>
+          <div id="fb_td1_ex2_steps" class="feedback-box"></div>
+        </div>
+      </article>
+
+      <!-- TD1 - EXERCICE 3 -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Exercice 3 : QCM, Calculs microscopiques &amp; Comparaison MO / ME</h2>
+          <span class="card-tag">15 Questions • Tableau comparatif</span>
+        </div>
+
+        <div id="td1_ex3_qcm_container"></div>
+
+        <!-- Question 15 : Tableau comparatif ME vs MO -->
+        <div class="sub-block" style="margin-top:16px;">
+          <h3 class="sub-title">15. Quelles sont les différences essentielles entre le microscope électronique et le microscope photonique ?</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Critères</th>
+                  <th>Microscope électronique</th>
+                  <th>Microscope photonique</th>
+                </tr>
+              </thead>
+              <tbody id="td1_comp_table_body"></tbody>
+            </table>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTD1CompTable()">Vérifier le tableau comparatif</button>
+          </div>
+          <div id="fb_td1_comp_table" class="feedback-box"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL TD 2                                                            -->
+    <!-- ===================================================================== -->
+    <section id="panel-td2" class="td-panel" role="tabpanel">
+
+      <!-- TD2 - EXERCICE 1 -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Exercice 1 : Procaryotes, Eucaryotes &amp; Organites cellulaires</h2>
+          <span class="card-tag">Classification • Tableau • Vrai/Faux • QCM</span>
+        </div>
+
+        <!-- 1. Classification -->
+        <div class="sub-block">
+          <h3 class="sub-title">1. Classez les organismes suivants en organisme Procaryote ou Eucaryote :</h3>
+          <div class="classify-grid" id="classifyOrganismsGrid"></div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTD2Classification()">Vérifier le classement</button>
+          </div>
+          <div id="fb_td2_classify" class="feedback-box"></div>
+        </div>
+
+        <!-- 2. Tableau Procaryote vs Eucaryote -->
+        <div class="sub-block">
+          <h3 class="sub-title">2. Complétez le tableau comparant une cellule procaryote et une cellule eucaryote :</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Critères</th>
+                  <th>Procaryote</th>
+                  <th>Eucaryote</th>
+                </tr>
+              </thead>
+              <tbody id="td2_pro_eu_table_body"></tbody>
+            </table>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTD2ProEuTable()">Vérifier le tableau</button>
+          </div>
+          <div id="fb_td2_pro_eu_table" class="feedback-box"></div>
+        </div>
+
+        <!-- 3. Vrai ou Faux -->
+        <div class="sub-block">
+          <h3 class="sub-title">3. Répondez par [V] pour vrai et [F] pour faux ; puis vérifiez la correction des énoncés erronés :</h3>
+          <div id="td2_ex1_vf_container"></div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTD2Ex1VF()">Vérifier Vrai / Faux</button>
+          </div>
+          <div id="fb_td2_ex1_vf" class="feedback-box"></div>
+        </div>
+
+        <!-- 4 à 12 QCM -->
+        <div class="sub-block">
+          <h3 class="sub-title">Questions 4 à 12 : Structure cellulaire et organites</h3>
+          <div id="td2_ex1_qcm_container"></div>
+        </div>
+      </article>
+
+      <!-- TD2 - EXERCICE 2 -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Exercice 2 : Membrane plasmique &amp; Transport membranaire</h2>
+          <span class="card-tag">Vrai/Faux • Phospholipides • Transports</span>
+        </div>
+
+        <!-- 1. Vrai / Faux A-E -->
+        <div class="sub-block">
+          <h3 class="sub-title">1. Répondez par [V] pour vrai et [F] pour faux ; puis consultez la correction des énoncés erronés :</h3>
+          <div id="td2_ex2_vf_container"></div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkTD2Ex2VF()">Vérifier Vrai / Faux</button>
+          </div>
+          <div id="fb_td2_ex2_vf" class="feedback-box"></div>
+        </div>
+
+        <!-- 2 à 10 QCM -->
+        <div class="sub-block">
+          <h3 class="sub-title">Questions 2 à 10 : Composition membranaire, osmose, diffusion et transports</h3>
+          <div id="td2_ex2_qcm_container"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL TD 3                                                            -->
+    <!-- ===================================================================== -->
+    <section id="panel-td3" class="td-panel" role="tabpanel">
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">TD 3 : Les Organites Cellulaires (Questions 1 à 22)</h2>
+          <span class="card-tag">Noyau • Nucléole • ADN/ARN • Mitochondrie • RE • Golgi • Lysosomes</span>
+        </div>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-top:0;">
+          Cliquez sur une proposition pour obtenir instantanément la validation (<strong>Correct !</strong> ou <strong>Incorrect.</strong>) ainsi que l&#39;explication détaillée.
+        </p>
+        <div id="td3_qcm_container"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Embed Modal -->
+  <div id="embedModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="embedTitle">
+    <div class="modal-box">
+      <h3 id="embedTitle" style="margin:0 0 6px; font-size:17px;">Intégrer ce cahier de TD interactif sur votre site</h3>
+      <p style="margin:0; font-size:13px; color:var(--text-muted);">
+        Hébergez ce fichier HTML unique sur votre serveur et insérez-le n&#39;importe où via la balise suivante :
+      </p>
+      <textarea id="embedTextarea" class="code-box" rows="3" readonly>&lt;iframe src="td_interactif_biologie_cellulaire.html" width="100%" height="950" style="border:0; border-radius:14px;" loading="lazy" title="TD Interactifs Biologie Cellulaire"&gt;&lt;/iframe&gt;</textarea>
+      <div id="copyFeedback" style="display:none; font-size:12.5px; font-weight:700; color:var(--success); margin-bottom:8px;">
+        Code copié dans le presse-papiers !
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" id="copyCodeBtn">Copier le code</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeEmbedBtn">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Travaux Dirigés de Biologie Cellulaire — Faculté des Sciences Appliquées de Nador • Application interactive autonome
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. DATA DEFINITIONS
+       ========================================================================= */
+
+    // TD1 Ex1: 13 Microscope Parts
+    const MICROSCOPE_PARTS = [
+      { num: 1, answer: 'Oculaire' },
+      { num: 2, answer: 'Tube optique' },
+      { num: 3, answer: 'Revolver' },
+      { num: 4, answer: 'Objectif' },
+      { num: 5, answer: 'Potence' },
+      { num: 6, answer: 'Platine' },
+      { num: 7, answer: 'Surplatine' },
+      { num: 8, answer: 'Diaphragme' },
+      { num: 9, answer: 'Condensateur' },
+      { num: 10, answer: 'Source lumineuse' },
+      { num: 11, answer: 'Base' },
+      { num: 12, answer: 'Vis macrométrique' },
+      { num: 13, answer: 'Vis micrométrique' }
+    ];
+
+    // TD1 Ex1 Q4: Light Path Order
+    const LIGHT_PATH_ORDER = [
+      'Source lumineuse (10)',
+      'Diaphragme (9)',
+      'Condensateur (8)',
+      'Échantillon',
+      'Objectif (4)',
+      'Oculaire (1)'
+    ];
+    let selectedLightSteps = [];
+
+    // TD1 Ex3 Q1 to Q14
+    const TD1_EX3_QCMS = [
+      {
+        id: 'td1_q1',
+        num: '1',
+        question: 'Quel grossissement est obtenu avec un microscope optique en utilisant un oculaire de 10X et un objectif de 100X ?',
+        options: ['10X', '20X', '100X', '1000X'],
+        correct: 3,
+        explanation: 'Grossissement total = Grossissement oculaire (10X) × Grossissement objectif (100X) = 1000X.'
+      },
+      {
+        id: 'td1_q2',
+        num: '2',
+        question: 'Lesquelles de ces consignes décrivent la bonne utilisation du microscope optique ?',
+        options: [
+          'Transporter le microscope d\'une seule main par le tube optique',
+          'Commencer directement la mise au point avec l\'objectif à immersion 100X',
+          'Transporter à deux mains (potence + pied), poser doucement, commencer au plus faible grossissement et utiliser la vis micrométrique aux forts grossissements',
+          'Faire glisser le microscope sur la paillasse pour le déplacer'
+        ],
+        correct: 2,
+        explanation: 'On tient toujours le microscope par la potence et le pied (base), on débute la mise au point avec le plus faible objectif (4X), puis on affine avec la vis micrométrique.'
+      },
+      {
+        id: 'td1_q3',
+        num: '3',
+        question: 'Quelle vis permet de réaliser une mise au point plus fine ?',
+        options: ['Vis macrométrique', 'Vis micrométrique'],
+        correct: 1,
+        explanation: 'La vis micrométrique déplace très légèrement la platine pour obtenir une netteté précise sans risquer d\'écraser la lame.'
+      },
+      {
+        id: 'td1_q4',
+        num: '4',
+        question: 'La résolution est la capacité d\'une lentille à séparer nettement deux éléments d\'un échantillon.',
+        options: ['Vrai', 'Faux'],
+        correct: 0,
+        explanation: 'Vrai : le pouvoir séparateur (résolution) est la plus petite distance permettant de distinguer deux points voisins comme séparés.'
+      },
+      {
+        id: 'td1_q5',
+        num: '5',
+        question: 'Quel objectif est le plus long ?',
+        options: ['10X', 'à immersion (100X)', '4X', '40X'],
+        correct: 1,
+        explanation: 'L\'objectif à immersion (100X) possède le corps le plus long et la distance de travail la plus courte.'
+      },
+      {
+        id: 'td1_q6',
+        num: '6',
+        question: 'Quel accessoire permet de régler la quantité de lumière (contraste) qui traverse l\'échantillon au niveau de la platine ?',
+        options: ['Vis micrométrique', 'Diaphragme d\'ouverture', 'Diaphragme de champ', 'Lentille de l\'objectif'],
+        correct: 1,
+        explanation: 'Le diaphragme d\'ouverture régule l\'angle et la quantité de lumière traversant l\'échantillon, ce qui ajuste le contraste.'
+      },
+      {
+        id: 'td1_q7',
+        num: '7',
+        question: 'Une augmentation du grossissement provoque :',
+        options: [
+          'une diminution du champ visuel',
+          'une diminution de la distance de travail',
+          'une diminution de la profondeur du champ',
+          'l\'ensemble des effets précédents'
+        ],
+        correct: 3,
+        explanation: 'Plus le grossissement augmente, plus le champ visuel, la distance de travail et la profondeur de champ diminuent simultanément.'
+      },
+      {
+        id: 'td1_q8',
+        num: '8',
+        question: 'La distance de travail est :',
+        options: [
+          'la distance entre deux objectifs',
+          'la distance de déplacement pour la mise au point',
+          'la distance de l\'oculaire à l\'objectif',
+          'la distance de la lentille de l\'objectif à l\'échantillon'
+        ],
+        correct: 3,
+        explanation: 'La distance de travail correspond à l\'espace libre entre la lentille frontale de l\'objectif et la lamelle couvrant l\'échantillon.'
+      },
+      {
+        id: 'td1_q9',
+        num: '9',
+        question: 'Le grossissement maximum d\'un microscope optique est de l\'ordre de 1000X dû aux limites de résolution des photons.',
+        options: ['Vrai', 'Faux'],
+        correct: 0,
+        explanation: 'Vrai : la longueur d\'onde de la lumière visible limite le pouvoir séparateur à environ 0,2 µm, plafonnant le grossissement utile autour de 1000X.'
+      },
+      {
+        id: 'td1_q10',
+        num: '10',
+        question: 'Pour appliquer correctement une goutte d\'huile d\'immersion sur un échantillon, il faut préalablement basculer l\'objectif.',
+        options: ['Vrai', 'Faux'],
+        correct: 1,
+        explanation: 'Faux : il faut s\'assurer que l\'huile est déposée directement sur la lame/échantillon avant d\'amener l\'objectif 100X en position au contact de la goutte.'
+      },
+      {
+        id: 'td1_q11',
+        num: '11',
+        question: 'Pourquoi un échantillon de très faible taille doit être centré sur le champ d\'observation avant de passer à un objectif de grossissement supérieur ?',
+        options: [
+          'pour éviter d\'abîmer l\'objectif',
+          'pour compenser la diminution de la résolution',
+          'pour éviter sa sortie du champ d\'observation',
+          'pour éviter la fatigue de la vue'
+        ],
+        correct: 2,
+        explanation: 'Le champ visuel étant beaucoup plus étroit aux forts grossissements, tout objet excentré sortirait du champ de vision.'
+      },
+      {
+        id: 'td1_q12',
+        num: '12',
+        question: 'Un microscope optique, dit parafocal, permet de passer d\'un objectif de faible puissance vers un objectif de puissance supérieure en réalisant seulement une faible mise au point.',
+        options: ['Vrai', 'Faux'],
+        correct: 0,
+        explanation: 'Vrai : grâce à la parfocalité, l\'image reste presque nette lors du changement d\'objectif et ne demande qu\'une légère retouche à la vis micrométrique.'
+      },
+      {
+        id: 'td1_q13',
+        num: '13',
+        question: 'Pourquoi est-il nécessaire de régler l\'intensité de la source lumineuse après avoir changé d\'objectif ?',
+        options: [
+          'les objectifs puissants nécessitent plus de lumière',
+          'une illumination adaptée est nécessaire selon l\'échantillon',
+          'l\'ouverture diminue avec les objectifs puissants',
+          'l\'ensemble des raisons précédentes'
+        ],
+        correct: 3,
+        explanation: 'Les objectifs forts ont une lentille frontale plus étroite et laissent passer moins de lumière ; il faut donc adapter l\'intensité lumineuse.'
+      },
+      {
+        id: 'td1_q13bis',
+        num: '13 (bis)',
+        question: 'Une bactérie mesure approximativement 1 µm, un grossissement de 1000X donne une image virtuelle de celle-ci de :',
+        options: ['1 µm', '10 µm', '1 mm', '1 cm'],
+        correct: 2,
+        explanation: 'Calcul : Taille de l\'image = 1 µm × 1000 = 1000 µm = 1 mm.'
+      },
+      {
+        id: 'td1_q14',
+        num: '14',
+        question: 'Si le champ d\'observation avec l\'objectif de 10X représente un diamètre de 4 mm, quel sera le diamètre du champ si l\'on utilise l\'objectif d\'immersion (100X) ?',
+        options: ['400 µm', '4 mm', '0,4 cm', 'aucun des trois'],
+        correct: 0,
+        explanation: 'Calcul : D(10X) × G(10X) = D(100X) × G(100X) ⇒ 4 mm × 10 = D(100X) × 100 ⇒ D(100X) = 40 / 100 = 0,4 mm = 400 µm.'
+      }
+    ];
+
+    // TD1 Ex3 Q15: Comparison Table Rows
+    const TD1_COMP_ROWS = [
+      {
+        critere: 'Source d\'énergie',
+        me: 'Électrons',
+        mo: 'Photons',
+        meOpts: ['Électrons', 'Photons', 'Rayons X'],
+        moOpts: ['Photons', 'Électrons', 'Ultrasons']
+      },
+      {
+        critere: 'Couleur',
+        me: 'Noir et blanc',
+        mo: 'Couleur',
+        meOpts: ['Noir et blanc', 'Couleur naturelle'],
+        moOpts: ['Couleur', 'Noir et blanc uniquement']
+      },
+      {
+        critere: 'État des cellules',
+        me: 'Cellules mortes car fixées',
+        mo: 'Cellules vivantes ou mortes',
+        meOpts: ['Cellules mortes car fixées', 'Cellules vivantes ou mortes'],
+        moOpts: ['Cellules vivantes ou mortes', 'Cellules mortes uniquement']
+      },
+      {
+        critere: 'Grossissement',
+        me: '2 000 à 1 000 000',
+        mo: '25 à 1 000',
+        meOpts: ['2 000 à 1 000 000', '25 à 1 000'],
+        moOpts: ['25 à 1 000', '2 000 à 1 000 000']
+      },
+      {
+        critere: 'Pouvoir séparateur',
+        me: '0,2 nm',
+        mo: '0,2 µm',
+        meOpts: ['0,2 nm', '0,2 µm', '0,2 mm'],
+        moOpts: ['0,2 µm', '0,2 nm', '2 cm']
+      },
+      {
+        critere: 'Lentilles',
+        me: 'Magnétiques',
+        mo: 'En verre',
+        meOpts: ['Magnétiques', 'En verre'],
+        moOpts: ['En verre', 'Magnétiques']
+      },
+      {
+        critere: 'Image reçue',
+        me: 'Sur écran fluorescent',
+        mo: 'Par l\'œil',
+        meOpts: ['Sur écran fluorescent', 'Par l\'œil directement'],
+        moOpts: ['Par l\'œil', 'Sur écran fluorescent sous vide']
+      },
+      {
+        critere: 'Préparations coupées',
+        me: 'À l\'ultramicrotome',
+        mo: 'Au microtome',
+        meOpts: ['À l\'ultramicrotome', 'Au microtome'],
+        moOpts: ['Au microtome', 'À l\'ultramicrotome']
+      }
+    ];
+
+    // TD2 Ex1 Q1: Organisms Classification
+    const ORGANISMS_LIST = [
+      { name: 'Champignons', type: 'Eucaryote' },
+      { name: 'Levures', type: 'Eucaryote' },
+      { name: 'Moisissures', type: 'Eucaryote' },
+      { name: 'Algues', type: 'Eucaryote' },
+      { name: 'Cyanobactéries', type: 'Procaryote' },
+      { name: 'Escherichia coli', type: 'Procaryote' },
+      { name: 'Protozoaires', type: 'Eucaryote' },
+      { name: 'Végétaux', type: 'Eucaryote' },
+      { name: 'Animaux', type: 'Eucaryote' },
+      { name: 'Eubactéries', type: 'Procaryote' },
+      { name: 'Archéobactéries', type: 'Procaryote' }
+    ];
+
+    // TD2 Ex1 Q2: Procaryote vs Eucaryote Table
+    const TD2_PRO_EU_ROWS = [
+      {
+        critere: 'Taille',
+        pro: '1 à 10 µm',
+        eu: '10 à 100 µm',
+        proOpts: ['1 à 10 µm', '10 à 100 µm', '1 à 10 mm'],
+        euOpts: ['10 à 100 µm', '1 à 10 µm', '0,1 à 1 nm']
+      },
+      {
+        critere: 'Localisation du matériel génétique',
+        pro: 'Cytoplasme',
+        eu: 'Noyau',
+        proOpts: ['Cytoplasme', 'Noyau', 'Mitochondrie'],
+        euOpts: ['Noyau', 'Cytoplasme libre', 'Vacuole']
+      },
+      {
+        critere: 'Membrane nucléaire',
+        pro: 'Absente',
+        eu: 'Présente',
+        proOpts: ['Absente', 'Présente'],
+        euOpts: ['Présente', 'Absente']
+      },
+      {
+        critere: 'Nombre de chromosomes',
+        pro: 'Généralement un seul',
+        eu: 'Plusieurs',
+        proOpts: ['Généralement un seul', 'Plusieurs'],
+        euOpts: ['Plusieurs', 'Généralement un seul']
+      },
+      {
+        critere: 'Organites fonctionnellement spécialisés',
+        pro: 'Absents',
+        eu: 'Présents',
+        proOpts: ['Absents', 'Présents'],
+        euOpts: ['Présents', 'Absents']
+      }
+    ];
+
+    // TD2 Ex1 Q3: Vrai/Faux
+    const TD2_EX1_VF = [
+      {
+        id: 'td2_1_vf_a',
+        label: 'a) Tous les procaryotes sont des organismes unicellulaires.',
+        answer: 'V',
+        correction: 'Vrai : tous les procaryotes (bactéries, archées) sont unicellulaires.'
+      },
+      {
+        id: 'td2_1_vf_b',
+        label: 'b) Tous les organismes unicellulaires sont des organismes procaryotes.',
+        answer: 'F',
+        correction: 'Faux : il existe des organismes unicellulaires eucaryotes, comme les protozoaires et les levures.'
+      },
+      {
+        id: 'td2_1_vf_c',
+        label: 'c) Tous les organismes eucaryotes sont des organismes multicellulaires.',
+        answer: 'F',
+        correction: 'Faux : certains eucaryotes sont unicellulaires (exemple : les levures, les protozoaires).'
+      },
+      {
+        id: 'td2_1_vf_d',
+        label: 'd) Le génome d\'un eucaryote est plus complexe que le génome d\'un procaryote.',
+        answer: 'V',
+        correction: 'Vrai : le génome eucaryote est généralement plus grand, organisé en plusieurs chromosomes linéaires associés aux histones.'
+      }
+    ];
+
+    // TD2 Ex1 Q4 to Q12
+    const TD2_EX1_QCMS = [
+      {
+        id: 'td2_1_q4',
+        num: '4',
+        question: 'Lequel de ces éléments se partagent tous les procaryotes et tous les eucaryotes ?',
+        options: ['Enveloppe nucléaire', 'Parois cellulaires', 'Organites membranaires', 'Membrane plasmique'],
+        correct: 3,
+        explanation: 'Toutes les cellules vivantes, procaryotes comme eucaryotes, sont délimitées par une membrane plasmique.'
+      },
+      {
+        id: 'td2_1_q5',
+        num: '5',
+        question: 'Une cellule procaryote typique _______________ comparée à une cellule eucaryote.',
+        options: [
+          'est plus petite d\'un facteur 10 à 100',
+          'est de taille similaire',
+          'est plus petite d\'un facteur d\'un million',
+          'est plus grande d\'un facteur 10'
+        ],
+        correct: 0,
+        explanation: 'Une cellule procaryote mesure typiquement 1 à 10 µm contre 10 à 100 µm pour une cellule eucaryote (soit environ 10 à 100 fois plus petite).'
+      },
+      {
+        id: 'td2_1_q6',
+        num: '6',
+        question: 'Lequel des composés suivants se trouve à la fois dans les cellules eucaryotes et procaryotes ?',
+        options: ['Noyau (nucleus)', 'Mitochondrie', 'Vacuole', 'Ribosome'],
+        correct: 3,
+        explanation: 'Les ribosomes sont présents chez tous les êtres vivants pour assurer la synthèse des protéines.'
+      },
+      {
+        id: 'td2_1_q8',
+        num: '8',
+        question: 'Lequel des éléments suivants ne fait pas partie du système endomembranaire ?',
+        options: ['Mitochondrie', 'Appareil de Golgi', 'Réticulum endoplasmique', 'Lysosome'],
+        correct: 0,
+        explanation: 'La mitochondrie possède sa propre double membrane et son ADN ; elle ne fait pas partie du système endomembranaire.'
+      },
+      {
+        id: 'td2_1_q9',
+        num: '9',
+        question: 'Quelle structure cellulaire est impliquée dans la production d\'énergie métabolique ?',
+        options: ['L\'appareil de Golgi', 'Le noyau', 'Les mitochondries', 'Le lysosome'],
+        correct: 2,
+        explanation: 'Les mitochondries produisent l\'ATP par respiration cellulaire.'
+      },
+      {
+        id: 'td2_1_q10',
+        num: '10',
+        question: 'Laquelle de ces phrases associe correctement une partie de la cellule à sa fonction ?',
+        options: [
+          'La vacuole emballe les lipides pour les exporter.',
+          'La mitochondrie transforme la lumière du soleil en sucre.',
+          'Le noyau produit de l\'énergie.',
+          'Le lysosome digère les vieilles parties cellulaires.'
+        ],
+        correct: 3,
+        explanation: 'Les lysosomes renferment des hydrolases acides qui dégradent les déchets et organites endommagés.'
+      },
+      {
+        id: 'td2_1_q11',
+        num: '11',
+        question: 'Quelles structures cellulaires attachées à la surface du réticulum endoplasmique rugueux (RER) permettent de produire des protéines ?',
+        options: ['Les brins d\'ADN', 'Les ribosomes', 'Les chloroplastes', 'Les vacuoles'],
+        correct: 1,
+        explanation: 'Les ribosomes fixés sur la face cytosolique du RER synthétisent les protéines.'
+      },
+      {
+        id: 'td2_1_q12',
+        num: '12',
+        question: 'Quelle structure cellulaire est responsable de la régulation de toutes les activités cellulaires ?',
+        options: ['L\'appareil de Golgi', 'Les mitochondries', 'Les lysosomes', 'Noyau'],
+        correct: 3,
+        explanation: 'Le noyau renferme le patrimoine génétique (ADN) et contrôle l\'expression des gènes ainsi que les activités cellulaires.'
+      }
+    ];
+
+    // TD2 Ex2 Q1: Vrai/Faux
+    const TD2_EX2_VF = [
+      {
+        id: 'td2_2_vf_a',
+        label: 'A. La membrane plasmique des cellules comporte deux feuillets lipidiques de composition moléculaire identique.',
+        answer: 'F',
+        correction: 'Faux : la membrane plasmique comporte deux feuillets lipidiques, mais leur composition est asymétrique.'
+      },
+      {
+        id: 'td2_2_vf_b',
+        label: 'B. La membrane plasmique est une structure glycolipidique.',
+        answer: 'F',
+        correction: 'Faux : elle est principalement composée de phospholipides, de protéines et de cholestérol, avec des glycolipides en minorité.'
+      },
+      {
+        id: 'td2_2_vf_c',
+        label: 'C. Les protéines transmembranaires de la membrane plasmique sont amphiphiles.',
+        answer: 'V',
+        correction: 'Vrai : elles possèdent des domaines hydrophobes insérés dans la bicouche et des domaines hydrophiles exposés en milieu aqueux.'
+      },
+      {
+        id: 'td2_2_vf_d',
+        label: 'D. Les lipides composant l\'édifice membranaire sont immobiles.',
+        answer: 'F',
+        correction: 'Faux : les lipides membranaires sont mobiles et effectuent principalement une diffusion latérale au sein de la bicouche.'
+      },
+      {
+        id: 'td2_2_vf_e',
+        label: 'E. La membrane plasmique forme une frontière de perméabilité sélective entre les cellules et leur environnement.',
+        answer: 'V',
+        correction: 'Vrai : elle contrôle sélectivement les échanges de molécules et d\'ions entre le cytoplasme et le milieu extracellulaire.'
+      }
+    ];
+
+    // TD2 Ex2 Q2 to Q10
+    const TD2_EX2_QCMS = [
+      {
+        id: 'td2_2_q2',
+        num: '2',
+        question: 'La membrane plasmique est formée de :',
+        options: [
+          'Phospholipides seulement',
+          'Glycolipides seulement',
+          'Protéines, sucres et vitamines A et C',
+          'Phospholipides, Glycoprotéines et Glycolipides'
+        ],
+        correct: 3,
+        explanation: 'La membrane plasmique est une bicouche de phospholipides associée à des protéines/glycoprotéines et des glycolipides (ainsi que du cholestérol chez les cellules animales).'
+      },
+      {
+        id: 'td2_2_q3',
+        num: '3',
+        question: 'À propos des phospholipides membranaires :',
+        options: [
+          'Une queue hydrophile (glycérol + acides gras) et une tête hydrophobe (phosphate)',
+          'Une tête hydrophobe (glycérol + acides gras) et une queue hydrophile (phosphate)',
+          'Des molécules amphiphiles constituées d\'une tête hydrophile (groupement phosphate) et de deux queues hydrophobes (acides gras estérifiés au glycérol)',
+          'Une tête hydrophile et un seul acide gras hydrophobe'
+        ],
+        correct: 2,
+        explanation: 'Les phospholipides sont amphiphiles : une tête polaire hydrophile (phosphate) et deux chaînes apolaires hydrophobes d\'acides gras.'
+      },
+      {
+        id: 'td2_2_q4',
+        num: '4',
+        question: 'À propos des protéines extrinsèques (périphériques) :',
+        options: [
+          'Localisées à l\'intérieur de la bicouche phospholipidique et entièrement intracellulaires',
+          'Localisées en dehors de la bicouche phospholipidique, soit entièrement intracellulaires, soit entièrement extracellulaires',
+          'Localisées uniquement sur la face extracellulaire',
+          'Intégrées dans la bicouche phospholipidique'
+        ],
+        correct: 1,
+        explanation: 'Les protéines périphériques (extrinsèques) ne s\'insèrent pas dans le cœur hydrophobe de la bicouche ; elles sont associées soit à la face interne, soit à la face externe.'
+      },
+      {
+        id: 'td2_2_q5',
+        num: '5',
+        question: 'Quel composant de la membrane plasmique peut être trouvé à sa surface ou intégré dans la structure de la membrane ?',
+        options: ['Protéine', 'Cholestérol', 'Glucides', 'Phospholipide'],
+        correct: 0,
+        explanation: 'Les protéines membranaires peuvent être intrinsèques (intégrées/transmembranaires) ou extrinsèques (en surface).'
+      },
+      {
+        id: 'td2_2_q6',
+        num: '6',
+        question: 'Les queues des phospholipides de la membrane plasmique sont composées de ___________ et sont ___________.',
+        options: [
+          'groupes phosphates ; groupes d\'acides gras',
+          'groupes d\'acides gras ; hydrophobes',
+          'phosphates hydrophiles ; groupes d\'acides gras',
+          'hydrophiles ; groupes d\'acides gras hydrophobes'
+        ],
+        correct: 1,
+        explanation: 'Les deux queues des phospholipides sont formées de chaînes d\'acides gras apolaires, donc hydrophobes.'
+      },
+      {
+        id: 'td2_2_q7_1',
+        num: '7.1',
+        question: 'L\'eau se déplace par osmose :',
+        options: [
+          'dans tout le cytoplasme sans direction préférentielle',
+          'd\'une zone à forte concentration d\'autres solutés à une zone plus faible',
+          'd\'une zone à faible concentration de solutés à une zone à forte concentration',
+          'd\'une zone à faible concentration d\'eau à une zone à concentration plus élevée'
+        ],
+        correct: 2,
+        explanation: 'Par osmose, l\'eau diffuse du milieu le moins concentré en solutés (hypotonique) vers le milieu le plus concentré en solutés (hypertonique).'
+      },
+      {
+        id: 'td2_2_q7_2',
+        num: '7.2',
+        question: 'La principale force motrice du mouvement de diffusion est :',
+        options: ['La température', 'La taille des particules', 'Le gradient de concentration', 'La surface de la membrane'],
+        correct: 2,
+        explanation: 'La diffusion passive est entraînée par la différence de concentration entre deux compartiments (gradient de concentration).'
+      },
+      {
+        id: 'td2_2_q7_3',
+        num: '7.3',
+        question: 'Le transport actif doit fonctionner en continu car :',
+        options: [
+          'Les membranes plasmiques s\'usent',
+          'Les cellules doivent être en mouvement constant',
+          'Le transport facilité s\'oppose au transport actif',
+          'La diffusion déplace constamment les solutés dans l\'autre sens'
+        ],
+        correct: 3,
+        explanation: 'Les fuites passives par diffusion tendent constamment à annuler les gradients ioniques, obligeant les pompes actives à fonctionner en permanence.'
+      },
+      {
+        id: 'td2_2_q4bis',
+        num: '4 (bis)',
+        question: 'La membrane plasmique :',
+        options: [
+          'comporte deux feuillets de composition moléculaire symétrique',
+          'a une composition chimique homogène dans tous les types cellulaires',
+          'porte des composés glycosylés sur sa face extracellulaire',
+          'a une épaisseur qui varie entre 70 et 90 µm'
+        ],
+        correct: 2,
+        explanation: 'Les chaînes glucidiques des glycoprotéines et glycolipides (glycocalyx) sont situées exclusivement sur la face extracellulaire.'
+      },
+      {
+        id: 'td2_2_q5bis',
+        num: '5 (bis)',
+        question: 'Les protéines transmembranaires :',
+        options: [
+          'possèdent automatiquement plusieurs segments transmembranaires',
+          'sont amphipathiques (amphiphiles)',
+          'sont associées par des liaisons covalentes aux phospholipides membranaires',
+          'sont très facilement détachables par simple lavage salin'
+        ],
+        correct: 1,
+        explanation: 'Les protéines transmembranaires sont amphipathiques (amphiphiles) ; certaines n\'ont qu\'un seul segment transmembranaire et sont ancrées par des interactions hydrophobes.'
+      },
+      {
+        id: 'td2_2_q6bis',
+        num: '6 (bis)',
+        question: 'Les transports membranaires passifs facilités :',
+        options: [
+          'permettent une diffusion dans le sens inverse du gradient de concentration',
+          'sont saturables',
+          'sont impliqués dans la diffusion des molécules liposolubles exclusivement',
+          'nécessitent de l\'énergie fournie par l\'hydrolyse de l\'ATP'
+        ],
+        correct: 1,
+        explanation: 'Le transport facilité fait appel à un nombre limité de protéines transporteuses/canaux : la vitesse atteint un plateau maximal (saturation).'
+      },
+      {
+        id: 'td2_2_q7bis',
+        num: '7 (bis)',
+        question: 'Les transports actifs à travers la membrane plasmique :',
+        options: [
+          'se produisent contre le gradient de concentration ionique et consomment de l\'énergie sous forme d\'ATP',
+          'sont aussi désignés sous le terme de diffusion facilitée',
+          'se produisent par simple diffusion sans protéines',
+          'ne consomment jamais d\'énergie métabolique'
+        ],
+        correct: 0,
+        explanation: 'Le transport actif déplace les solutés contre leur gradient électrochimique grâce à une source d\'énergie (hydrolyse d\'ATP ou gradient couplé).'
+      },
+      {
+        id: 'td2_2_q8',
+        num: '8',
+        question: 'Les transporteurs membranaires :',
+        options: [
+          'peuvent changer de conformation lors du transport et la molécule transportée ne subit aucune modification chimique',
+          'modifient chimiquement de façon irréversible la molécule transportée',
+          'sont rigides et ne changent jamais de conformation',
+          'fonctionnent uniquement sans liaison avec le substrat'
+        ],
+        correct: 0,
+        explanation: 'Les perméases/transporteurs subissent un changement réversible de conformation pour transférer le soluté intact de l\'autre côté de la membrane.'
+      },
+      {
+        id: 'td2_2_q9',
+        num: '9',
+        question: 'Les lipides de la membrane plasmique :',
+        options: [
+          'sont totalement incapables de passer d\'un feuillet à l\'autre',
+          'sont, comme les protéines membranaires, amphiphiles (et peuvent changer très lentement de feuillet par flip-flop)',
+          'ne sont jamais liés à des chaînes sucrées contrairement aux protéines',
+          'sont uniquement hydrophiles'
+        ],
+        correct: 1,
+        explanation: 'Les lipides membranaires sont amphiphiles (tête polaire + queues apolaires) et peuvent exceptionnellement basculer d\'un feuillet à l\'autre (flip-flop).'
+      },
+      {
+        id: 'td2_2_q10',
+        num: '10',
+        question: 'La fluidité membranaire augmente :',
+        options: [
+          'avec un taux de cholestérol très élevé à haute température',
+          'quand la température baisse fortement',
+          'avec l\'augmentation du nombre de doubles liaisons des acides gras et lorsque la longueur des chaînes hydrocarbonées est courte',
+          'avec des chaînes saturées très longues'
+        ],
+        correct: 2,
+        explanation: 'Les doubles liaisons (insaturations) et les chaînes courtes réduisent les interactions de van der Waals entre acides gras et augmentent la fluidité.'
+      }
+    ];
+
+    // TD3: All 22 QCM Questions
+    const TD3_QCMS = [
+      {
+        id: 'td3_q1',
+        num: '1',
+        group: 'Le Noyau cellulaire (Questions 1 à 3)',
+        question: 'À propos du noyau cellulaire :',
+        options: [
+          'Le noyau est responsable de la synthèse des protéines dans la cellule.',
+          'Le noyau est entouré d\'une double membrane appelée enveloppe nucléaire et joue un rôle crucial dans le stockage et la transmission de l\'information génétique.',
+          'Le noyau contient des ribosomes responsables de la traduction de l\'ADN en ARN.',
+          'Le noyau est dépourvu de toute enveloppe membranaire.'
+        ],
+        correct: 1,
+        explanation: 'Le noyau est délimité par une enveloppe nucléaire à double membrane et renferme le matériel génétique (ADN).'
+      },
+      {
+        id: 'td3_q2',
+        num: '2',
+        question: 'À propos du noyau cellulaire :',
+        options: [
+          'Le noyau est dépourvu de membranes et constitué uniquement d\'une matrice cytoplasmique.',
+          'L\'enveloppe nucléaire est perforée par des pores nucléaires qui régulent le transport de substances.',
+          'Le noyau est uniquement composé d\'ADN sans aucune protéine associée.',
+          'La chromatine, qui constitue le noyau, est entièrement constituée d\'ARN.'
+        ],
+        correct: 1,
+        explanation: 'Les pores nucléaires traversent l\'enveloppe nucléaire et contrôlent les échanges sélectifs entre le noyau et le cytoplasme.'
+      },
+      {
+        id: 'td3_q3',
+        num: '3',
+        question: 'À propos du noyau cellulaire :',
+        options: [
+          'Le noyau est responsable de la dégradation des déchets cellulaires.',
+          'Le noyau produit de l\'énergie sous forme d\'ATP pour la cellule.',
+          'Le noyau est impliqué dans la synthèse des lipides.',
+          'Le noyau régule l\'expression des gènes en contrôlant la transcription de l\'ADN.'
+        ],
+        correct: 3,
+        explanation: 'Le noyau contrôle l\'expression génique en régulant la transcription de l\'ADN en ARN.'
+      },
+      {
+        id: 'td3_q4',
+        num: '4',
+        group: 'Le Nucléole (Questions 4 et 5)',
+        question: 'À propos du nucléole :',
+        options: [
+          'Le nucléole est une structure membranaire qui sépare le noyau du cytoplasme.',
+          'Le nucléole est constitué de deux membranes concentriques.',
+          'Le nucléole est une structure dense et non membranée située à l\'intérieur du noyau cellulaire.',
+          'Le nucléole est formé exclusivement de protéines sans aucune composante ARN.'
+        ],
+        correct: 2,
+        explanation: 'Le nucléole est un sous-compartiment nucléaire dense, non entouré de membrane, riche en ARNr et protéines.'
+      },
+      {
+        id: 'td3_q5',
+        num: '5',
+        question: 'À propos du nucléole :',
+        options: [
+          'La fonction principale du nucléole est la biosynthèse des ribosomes.',
+          'Le nucléole est responsable de la dégradation des protéines inutilisées dans la cellule.',
+          'Le nucléole joue un rôle clé dans la synthèse de l\'ADN lors de la réplication cellulaire.',
+          'Le nucléole régule directement l\'activité des enzymes impliquées dans la respiration cellulaire.'
+        ],
+        correct: 0,
+        explanation: 'Le nucléole est le siège de la transcription des ARN ribosomiques (ARNr) et de l\'assemblage des sous-unités ribosomales.'
+      },
+      {
+        id: 'td3_q6',
+        num: '6',
+        group: 'Acides nucléiques : ADN & ARN (Questions 6 à 9)',
+        question: 'À propos de l\'acide désoxyribonucléique (ADN) :',
+        options: [
+          'L\'ADN est un polymère de nucléotides (acide phosphorique, désoxyribose, base azotée) formé de deux brins en double hélice maintenus par des liaisons hydrogène.',
+          'L\'ADN est uniquement constitué de deux types de sucres différents, le ribose et le désoxyribose.',
+          'Les bases azotées de l\'ADN sont liées entre elles par des liaisons peptidiques.',
+          'L\'ADN est un polymère d\'acides aminés simple brin.'
+        ],
+        correct: 0,
+        explanation: 'L\'ADN est une double hélice de nucléotides à désoxyribose stabilisée par des liaisons hydrogène entre bases complémentaires (A-T et G-C).'
+      },
+      {
+        id: 'td3_q7',
+        num: '7',
+        question: 'À propos de l\'acide désoxyribonucléique (ADN) :',
+        options: [
+          'L\'ADN est responsable de la synthèse des protéines en traduisant directement les informations génétiques.',
+          'L\'ADN sert principalement de support à l\'énergie cellulaire sous forme d\'ATP.',
+          'L\'ADN joue un rôle essentiel dans le stockage et la transmission de l\'information génétique.',
+          'L\'ADN est impliqué dans la dégradation des déchets métaboliques dans la cellule.'
+        ],
+        correct: 2,
+        explanation: 'L\'ADN conserve le patrimoine génétique et assure sa transmission lors de la division cellulaire.'
+      },
+      {
+        id: 'td3_q8',
+        num: '8',
+        question: 'À propos de l\'acide ribonucléique (ARN) :',
+        options: [
+          'L\'ARN est un acide nucléique sous forme d\'un polymère de nucléotides simple brin dont le squelette est formé d\'un sucre, le ribose.',
+          'L\'ARN est toujours constitué de deux brins enroulés en une double hélice, similaire à l\'ADN.',
+          'Les nucléotides de l\'ARN contiennent un sucre appelé désoxyribose.',
+          'L\'ARN ne contient que deux types de bases azotées, l\'adénine et la thymine.'
+        ],
+        correct: 0,
+        explanation: 'L\'ARN est généralement simple brin, son sucre est le ribose et la thymine est remplacée par l\'uracile.'
+      },
+      {
+        id: 'td3_q9',
+        num: '9',
+        question: 'À propos de l\'acide ribonucléique (ARN) :',
+        options: [
+          'L\'ARN est responsable de la catalyse des réactions enzymatiques dans toutes les cellules.',
+          'L\'ARN joue un rôle clé dans le transport de l\'information génétique de l\'ADN aux ribosomes pour la synthèse des protéines.',
+          'L\'ARN est impliqué dans la formation de la structure des membranes cellulaires.',
+          'L\'ARN dégrade l\'ADN lors de la réplication cellulaire.'
+        ],
+        correct: 1,
+        explanation: 'L\'ARNm transfère la copie du message génétique du noyau vers les ribosomes cytoplasmiques pour la traduction.'
+      },
+      {
+        id: 'td3_q10',
+        num: '10',
+        group: 'La Mitochondrie (Questions 10 à 12)',
+        question: 'À propos de la mitochondrie :',
+        options: [
+          'La mitochondrie est un organite responsable de la photosynthèse chez les plantes.',
+          'La mitochondrie est souvent appelée la « centrale énergétique » de la cellule, car elle produit l\'ATP par respiration cellulaire.',
+          'La mitochondrie est entourée d\'une seule membrane et n\'a pas de génome propre.',
+          'La mitochondrie est impliquée dans la synthèse des ribosomes.'
+        ],
+        correct: 1,
+        explanation: 'La mitochondrie assure la phosphorylation oxydative (respiration cellulaire) pour produire l\'ATP.'
+      },
+      {
+        id: 'td3_q11',
+        num: '11',
+        question: 'À propos de la mitochondrie :',
+        options: [
+          'L\'ADN mitochondrial est un ADN circulaire, distinct de l\'ADN nucléaire, codant certaines protéines essentielles à la respiration cellulaire.',
+          'L\'ADN mitochondrial est uniquement transmis par le père, ce qui le rend utile pour les études de lignée paternelle.',
+          'L\'ADN mitochondrial contient des gènes uniquement pour la synthèse des protéines ribosomales.',
+          'La mitochondrie est dépourvue de tout matériel génétique.'
+        ],
+        correct: 0,
+        explanation: 'L\'ADN mitochondrial est circulaire, d\'origine maternelle chez la majorité des espèces, et code des sous-unités de la chaîne respiratoire.'
+      },
+      {
+        id: 'td3_q12',
+        num: '12',
+        question: 'À propos de la mitochondrie :',
+        options: [
+          'La mitochondrie possède une seule membrane externe qui l\'entoure complètement.',
+          'Le nombre de crêtes mitochondriales par unité de volume est variable, selon le type de cellule et son activité métabolique.',
+          'Les crêtes mitochondriales sont formées uniquement de lipides et ne contiennent aucune protéine.',
+          'La mitochondrie a une forme cubique et ne présente pas de structures internes repliées.'
+        ],
+        correct: 1,
+        explanation: 'La membrane interne forme des replis (crêtes) très riches en protéines (chaîne respiratoire, ATP synthase) dont la densité augmente dans les cellules très actives.'
+      },
+      {
+        id: 'td3_q13',
+        num: '13',
+        group: 'Le Réticulum Endoplasmique (Questions 13 à 19)',
+        question: 'À propos du réticulum endoplasmique :',
+        options: [
+          'Le réticulum endoplasmique est constitué d\'un réseau irrégulier de membranes unitaires interconnectées.',
+          'Le réticulum endoplasmique est une structure composée de plusieurs membranes concentriques comme les mitochondries.',
+          'Le réticulum endoplasmique est toujours situé à l\'extérieur du noyau, dans le cytoplasme, sans connexion avec celui-ci.',
+          'Le réticulum endoplasmique est formé uniquement de membranes sphériques et n\'a pas de forme tubulaire.'
+        ],
+        correct: 0,
+        explanation: 'Le RE forme un vaste réseau continu de saccules et tubules délimités par une membrane unitaire, en continuité avec l\'enveloppe nucléaire.'
+      },
+      {
+        id: 'td3_q14',
+        num: '14',
+        question: 'À propos du réticulum endoplasmique :',
+        options: [
+          'Le réticulum endoplasmique rugueux est dépourvu de ribosomes et a une surface lisse.',
+          'Le réticulum endoplasmique rugueux est constitué de membranes multicouches similaires à celles des lysosomes.',
+          'Le réticulum endoplasmique rugueux est exclusivement responsable de la dégradation des protéines.',
+          'Le réticulum endoplasmique rugueux est caractérisé par la présence de ribosomes fixés à sa surface, ce qui lui donne un aspect granuleux.'
+        ],
+        correct: 3,
+        explanation: 'La face cytosolique du RER est tapissée de ribosomes engagés dans la synthèse des protéines.'
+      },
+      {
+        id: 'td3_q15',
+        num: '15',
+        question: 'À propos du réticulum endoplasmique :',
+        options: [
+          'Le réticulum endoplasmique lisse est formé de membranes multicouches qui ressemblent à celles des mitochondries.',
+          'Le réticulum endoplasmique lisse est caractérisé par de grandes structures rigides et ne comporte pas de vésicules.',
+          'Le réticulum endoplasmique lisse a une structure principalement linéaire et ne forme pas de tubules ou de vésicules.',
+          'Le réticulum endoplasmique lisse est constitué d\'un réseau de petites vésicules et de petits tubules, sans ribosomes à sa surface.'
+        ],
+        correct: 3,
+        explanation: 'Le REL est dépourvu de ribosomes et s\'organise en réseau de fins tubules et de vésicules.'
+      },
+      {
+        id: 'td3_q16',
+        num: '16',
+        question: 'À propos du réticulum endoplasmique :',
+        options: [
+          'La membrane du réticulum endoplasmique est symétrique, avec une composition lipidique identique des deux côtés.',
+          'La membrane réticulaire présente une asymétrie très marquée, avec des phospholipides et des protéines distribués de manière inégale.',
+          'La membrane du réticulum endoplasmique est exclusivement composée de protéines et ne contient aucun lipide.',
+          'La membrane du réticulum endoplasmique a une composition chimique uniforme, semblable à celle des membranes mitochondriales.'
+        ],
+        correct: 1,
+        explanation: 'Comme les autres membranes biologiques, la membrane du RE est fortement asymétrique entre sa face luminale et sa face cytosolique.'
+      },
+      {
+        id: 'td3_q17',
+        num: '17',
+        question: 'À propos du réticulum endoplasmique :',
+        options: [
+          'Le réticulum endoplasmique contient environ 70 % de protéines et 30 % de lipides, ce qui reflète sa fonction dans la synthèse des protéines.',
+          'Le réticulum endoplasmique est composé d\'environ 70 % de lipides et 30 % de protéines.',
+          'La composition chimique du réticulum endoplasmique est constituée uniquement de glucides et de lipides, sans protéines.',
+          'Le réticulum endoplasmique a une composition chimique uniforme, semblable à celle des lysosomes.'
+        ],
+        correct: 0,
+        explanation: 'La membrane du RE est riche en protéines (~70 %) contre ~30 % de lipides.'
+      },
+      {
+        id: 'td3_q18',
+        num: '18',
+        question: 'À propos du réticulum endoplasmique :',
+        options: [
+          'La glycosylation des protéines se produit uniquement dans l\'espace cytoplasmique et n\'implique pas le réticulum endoplasmique.',
+          'Du côté cytoplasmique, la glycosylation des protéines commence par l\'addition de 2 résidus N-acétylglucosamine (NAG) et 5 mannoses au dolichol par une liaison pyrophosphate.',
+          'La glycosylation des protéines est exclusivement réalisée par des enzymes de la membrane plasmique.',
+          'Le dolichol n\'est pas impliqué dans le processus de glycosylation des protéines et sert uniquement à la synthèse des lipides.'
+        ],
+        correct: 1,
+        explanation: 'L\'assemblage de l\'arborescence oligosaccharidique sur le dolichol phosphate débute du côté cytosolique par 2 NAG et 5 mannoses.'
+      },
+      {
+        id: 'td3_q19',
+        num: '19',
+        question: 'À propos du réticulum endoplasmique :',
+        options: [
+          'La synthèse des lipides se fait uniquement dans le cytoplasme, sans impliquer le réticulum endoplasmique.',
+          'Dans le processus de synthèse des lipides, les acyltransférases ajoutent successivement 2 acides gras au G3P, donnant ainsi l\'acide phosphatidique.',
+          'La synthèse des lipides utilise principalement l\'ADN comme matrice pour la production de lipides.',
+          'La synthèse des lipides dans le réticulum endoplasmique est entièrement indépendante de la présence de membranes.'
+        ],
+        correct: 1,
+        explanation: 'Au niveau de la membrane du RE, les acyltransférases estérifient deux acides gras sur le glycérol-3-phosphate (G3P) pour produire l\'acide phosphatidique.'
+      },
+      {
+        id: 'td3_q20',
+        num: '20',
+        group: 'Appareil de Golgi & Lysosomes (Questions 20 à 22)',
+        question: 'À propos de l\'appareil de Golgi :',
+        options: [
+          'L\'appareil de Golgi est une structure amorphe dépourvue de polarité, sans faces distinctes.',
+          'L\'appareil de Golgi est uniquement impliqué dans la synthèse des acides nucléiques et n\'a pas de rôle dans la synthèse des lipides.',
+          'L\'appareil de Golgi est constitué uniquement de vésicules et ne contient pas de membranes.',
+          'L\'appareil de Golgi est une structure polaire comportant deux faces : la face cis, qui reçoit les protéines, et la face trans, qui les expédie.'
+        ],
+        correct: 3,
+        explanation: 'L\'appareil de Golgi présente une polarité fonctionnelle nette : entrée par la face cis (côté RE) et sortie par la face trans.'
+      },
+      {
+        id: 'td3_q21',
+        num: '21',
+        question: 'À propos des lysosomes :',
+        options: [
+          'Les lysosomes contiennent des enzymes qui fonctionnent uniquement à pH basique.',
+          'Les lysosomes sont entourés d\'une double membrane et sont responsables de la synthèse des protéines.',
+          'Les lysosomes sont des organites délimités par une membrane trilamellaire et se caractérisent par un contenu à pH acide.',
+          'Les lysosomes sont délimités par une membrane bipolaire et ont un contenu à pH neutre.'
+        ],
+        correct: 2,
+        explanation: 'Les lysosomes sont délimités par une membrane simple (trilamellaire) et renferment des hydrolases actives à pH acide (~5).'
+      },
+      {
+        id: 'td3_q22',
+        num: '22',
+        question: 'À propos des lysosomes :',
+        options: [
+          'Les lysosomes sont responsables de la synthèse des protéines dans la cellule.',
+          'Les lysosomes sont impliqués dans la production d\'énergie sous forme d\'ATP.',
+          'Les lysosomes jouent un rôle dans la réplication de l\'ADN.',
+          'Les lysosomes dégradent les macromolécules, les organites endommagés et les déchets cellulaires.'
+        ],
+        correct: 3,
+        explanation: 'Les lysosomes assurent la digestion intracellulaire et le recyclage des macromolécules et organites usés.'
+      }
+    ];
+
+    /* =========================================================================
+       2. SCORE & STATE TRACKING
+       ========================================================================= */
+    const sectionScores = {}; // key -> { earned: number, max: number }
+
+    function registerScore(key, earned, max) {
+      sectionScores[key] = { earned, max };
+      updateGlobalScoreboard();
+    }
+
+    function updateGlobalScoreboard() {
+      let earnedSum = 0;
+      let completedBlocks = 0;
+      const totalBlocks = 11 + TD1_EX3_QCMS.length + TD2_EX1_QCMS.length + TD2_EX2_QCMS.length + TD3_QCMS.length;
+
+      Object.values(sectionScores).forEach((entry) => {
+        earnedSum += entry.earned;
+        completedBlocks += 1;
+      });
+
+      const maxPossible =
+        2 + 13 + 4 + 1 + 2 + 12 + 4 + // TD1 Ex1 & Ex2
+        TD1_EX3_QCMS.length + 16 +    // TD1 Ex3
+        11 + 10 + 4 + TD2_EX1_QCMS.length + // TD2 Ex1
+        5 + TD2_EX2_QCMS.length +     // TD2 Ex2
+        TD3_QCMS.length;              // TD3
+
+      document.getElementById('globalScore').textContent = String(earnedSum);
+      document.getElementById('globalTotal').textContent = String(maxPossible);
+
+      const pct = Math.min(100, Math.round((completedBlocks / totalBlocks) * 100));
+      document.getElementById('progressText').textContent = `${pct} % complété (${completedBlocks}/${totalBlocks} blocs validés)`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function showFeedback(elId, isOk, title, detailHtml) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      box.className = `feedback-box show ${isOk ? 'ok' : 'err'}`;
+      box.innerHTML = `<strong>${isOk ? '✓ Correct !' : '✕ Incorrect.'}</strong> ${title}${detailHtml ? `<div class="model-solution">${detailHtml}</div>` : ''}`;
+    }
+
+    function markSelect(el, isCorrect) {
+      el.classList.remove('field-correct', 'field-incorrect');
+      el.classList.add(isCorrect ? 'field-correct' : 'field-incorrect');
+    }
+
+    /* =========================================================================
+       3. RENDERING DYNAMIC SECTIONS
+       ========================================================================= */
+
+    // Render 1..13 Microscope Dropdowns
+    function renderMicroscopeLegends() {
+      const grid = document.getElementById('microscopeLegendGrid');
+      const allLabels = MICROSCOPE_PARTS.map((p) => p.answer).sort((a, b) => a.localeCompare(b, 'fr'));
+
+      grid.innerHTML = MICROSCOPE_PARTS.map((part) => {
+        const opts = allLabels.map((lbl) => `<option value="${lbl}">${lbl}</option>`).join('');
+        return `
+          <div class="legend-item">
+            <span class="num-tag">${part.num}</span>
+            <select id="legend_sel_${part.num}" aria-label="Légende numéro ${part.num}">
+              <option value="">-- Élément ${part.num} --</option>
+              ${opts}
+            </select>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render Light Path Chips
+    function renderLightPathUI() {
+      const poolEl = document.getElementById('lightPool');
+      const selEl = document.getElementById('lightSelected');
+      const shuffled = [
+        'Oculaire (1)',
+        'Condensateur (8)',
+        'Source lumineuse (10)',
+        'Objectif (4)',
+        'Diaphragme (9)',
+        'Échantillon'
+      ];
+
+      poolEl.innerHTML = shuffled
+        .map((item) => {
+          const used = selectedLightSteps.includes(item);
+          return `<button type="button" class="step-chip" ${used ? 'disabled' : ''} onclick="pickLightStep('${item.replace(/'/g, "\\'")}')">${item}</button>`;
+        })
+        .join('');
+
+      if (selectedLightSteps.length === 0) {
+        selEl.innerHTML = '<span style="font-size:12.5px; color:var(--text-muted);">Cliquez sur les éléments ci-dessus dans l\'ordre...</span>';
+      } else {
+        selEl.innerHTML = selectedLightSteps
+          .map((item, idx) => `<span class="step-chip selected-chip">${idx + 1}. ${item}</span>`)
+          .join(' <span>→</span> ');
+      }
+    }
+
+    function pickLightStep(step) {
+      if (!selectedLightSteps.includes(step)) {
+        selectedLightSteps.push(step);
+        renderLightPathUI();
+      }
+    }
+
+    function resetLightPath() {
+      selectedLightSteps = [];
+      document.getElementById('lightBeamGroup').style.display = 'none';
+      const fb = document.getElementById('fb_light_path');
+      fb.className = 'feedback-box';
+      fb.innerHTML = '';
+      renderLightPathUI();
+    }
+
+    // Render Generic QCM List
+    function renderQCMList(containerId, items) {
+      const container = document.getElementById(containerId);
+      const letters = ['A', 'B', 'C', 'D'];
+      container.innerHTML = items
+        .map((q) => {
+          const groupHtml = q.group ? `<div class="organelle-group-title">${q.group}</div>` : '';
+          const optionsHtml = q.options
+            .map(
+              (opt, idx) => `
+              <button type="button" class="opt-btn" id="${q.id}_opt_${idx}" onclick="answerQCM('${containerId}', '${q.id}', ${idx})">
+                <span class="opt-letter">${letters[idx] || idx + 1}</span>
+                <span>${opt}</span>
+              </button>
+            `
+            )
+            .join('');
+
+          return `
+            ${groupHtml}
+            <div class="qcm-card" id="card_${q.id}">
+              <div class="qcm-header">
+                <p class="qcm-q">${q.num}. ${q.question}</p>
+                <button type="button" class="btn btn-secondary btn-sm" id="retry_${q.id}" style="display:none;" onclick="resetSingleQCM('${containerId}', '${q.id}')">Réessayer</button>
+              </div>
+              <div class="options-list">${optionsHtml}</div>
+              <div class="feedback-box" id="fb_${q.id}"></div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function findQCMById(qId) {
+      return (
+        TD1_EX3_QCMS.find((x) => x.id === qId) ||
+        TD2_EX1_QCMS.find((x) => x.id === qId) ||
+        TD2_EX2_QCMS.find((x) => x.id === qId) ||
+        TD3_QCMS.find((x) => x.id === qId)
+      );
+    }
+
+    function answerQCM(containerId, qId, chosenIdx) {
+      const q = findQCMById(qId);
+      if (!q) return;
+
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`${qId}_opt_${idx}`);
+        btn.disabled = true;
+        btn.classList.remove('correct-choice', 'wrong-choice');
+        if (idx === q.correct) {
+          btn.classList.add('correct-choice');
+        } else if (idx === chosenIdx && chosenIdx !== q.correct) {
+          btn.classList.add('wrong-choice');
+        }
+      });
+
+      document.getElementById(`retry_${qId}`).style.display = 'inline-flex';
+      const isOk = chosenIdx === q.correct;
+      registerScore(qId, isOk ? 1 : 0, 1);
+      showFeedback(`fb_${qId}`, isOk, isOk ? 'Bonne réponse.' : `La bonne réponse était : "${q.options[q.correct]}".`, `<strong>Explication :</strong> ${q.explanation}`);
+    }
+
+    function resetSingleQCM(containerId, qId) {
+      const q = findQCMById(qId);
+      if (!q) return;
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`${qId}_opt_${idx}`);
+        btn.disabled = false;
+        btn.classList.remove('correct-choice', 'wrong-choice');
+      });
+      document.getElementById(`retry_${qId}`).style.display = 'none';
+      const fb = document.getElementById(`fb_${qId}`);
+      fb.className = 'feedback-box';
+      fb.innerHTML = '';
+      delete sectionScores[qId];
+      updateGlobalScoreboard();
+    }
+
+    // Render TD1 Comparison Table
+    function renderTD1CompTable() {
+      const tbody = document.getElementById('td1_comp_table_body');
+      tbody.innerHTML = TD1_COMP_ROWS.map((row, idx) => {
+        const meOpts = row.meOpts.map((o) => `<option value="${o}">${o}</option>`).join('');
+        const moOpts = row.moOpts.map((o) => `<option value="${o}">${o}</option>`).join('');
+        return `
+          <tr>
+            <td><strong>${row.critere}</strong></td>
+            <td>
+              <select id="comp_me_${idx}">
+                <option value="">-- Choisir --</option>
+                ${meOpts}
+              </select>
+            </td>
+            <td>
+              <select id="comp_mo_${idx}">
+                <option value="">-- Choisir --</option>
+                ${moOpts}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Render TD2 Classification Grid
+    function renderTD2Classification() {
+      const grid = document.getElementById('classifyOrganismsGrid');
+      grid.innerHTML = ORGANISMS_LIST.map((org, idx) => `
+        <div class="classify-row">
+          <span>${org.name}</span>
+          <select id="org_sel_${idx}" aria-label="Classification de ${org.name}">
+            <option value="">-- Type --</option>
+            <option value="Procaryote">Procaryote</option>
+            <option value="Eucaryote">Eucaryote</option>
+          </select>
+        </div>
+      `).join('');
+    }
+
+    // Render TD2 Procaryote vs Eucaryote Table
+    function renderTD2ProEuTable() {
+      const tbody = document.getElementById('td2_pro_eu_table_body');
+      tbody.innerHTML = TD2_PRO_EU_ROWS.map((row, idx) => {
+        const proOpts = row.proOpts.map((o) => `<option value="${o}">${o}</option>`).join('');
+        const euOpts = row.euOpts.map((o) => `<option value="${o}">${o}</option>`).join('');
+        return `
+          <tr>
+            <td><strong>${row.critere}</strong></td>
+            <td>
+              <select id="pro_sel_${idx}">
+                <option value="">-- Choisir --</option>
+                ${proOpts}
+              </select>
+            </td>
+            <td>
+              <select id="eu_sel_${idx}">
+                <option value="">-- Choisir --</option>
+                ${euOpts}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Render Vrai/Faux Blocks
+    const vfSelections = {};
+
+    function renderVFBlock(containerId, items) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items
+        .map(
+          (item) => `
+          <div class="vf-row" id="row_${item.id}">
+            <div class="vf-top">
+              <div class="vf-statement">${item.label}</div>
+              <div class="vf-controls">
+                <button type="button" class="vf-toggle" id="btn_v_${item.id}" onclick="selectVF('${item.id}', 'V')">[V] Vrai</button>
+                <button type="button" class="vf-toggle" id="btn_f_${item.id}" onclick="selectVF('${item.id}', 'F')">[F] Faux</button>
+              </div>
+            </div>
+            <div class="feedback-box" id="fb_${item.id}"></div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function selectVF(id, val) {
+      vfSelections[id] = val;
+      const btnV = document.getElementById(`btn_v_${id}`);
+      const btnF = document.getElementById(`btn_f_${id}`);
+      btnV.classList.remove('selected-v');
+      btnF.classList.remove('selected-f');
+      if (val === 'V') btnV.classList.add('selected-v');
+      if (val === 'F') btnF.classList.add('selected-f');
+    }
+
+    /* =========================================================================
+       4. VALIDATION FUNCTIONS FOR ALL EXERCISES
+       ========================================================================= */
+
+    function checkTD1Ex1Q1() {
+      const s1 = document.getElementById('td1_ex1_q1_type');
+      const s2 = document.getElementById('td1_ex1_q1_interet');
+      const ok1 = s1.value === 'photonique';
+      const ok2 = s2.value === 'cellules';
+      markSelect(s1, ok1);
+      markSelect(s2, ok2);
+      const earned = (ok1 ? 1 : 0) + (ok2 ? 1 : 0);
+      registerScore('td1_ex1_q1', earned, 2);
+      showFeedback(
+        'fb_td1_ex1_q1',
+        earned === 2,
+        `Score : ${earned}/2.`,
+        '<strong>Correction modèle :</strong> Type : <em>Microscope photonique (optique)</em>. Intérêt : <em>Permet d\'observer des structures cellulaires et tissulaires fixées et/ou vivantes</em>.'
+      );
+    }
+
+    function checkMicroscopeLegend() {
+      let earned = 0;
+      MICROSCOPE_PARTS.forEach((part) => {
+        const sel = document.getElementById(`legend_sel_${part.num}`);
+        const isOk = sel.value === part.answer;
+        if (isOk) earned += 1;
+        markSelect(sel, isOk);
+      });
+      registerScore('td1_ex1_q2', earned, 13);
+      const solutionList = MICROSCOPE_PARTS.map((p) => `<strong>${p.num}</strong> : ${p.answer}`).join(' • ');
+      showFeedback(
+        'fb_microscope_legend',
+        earned === 13,
+        `Vous avez identifié ${earned} sur 13 parties.`,
+        `<strong>Correction modèle :</strong> ${solutionList}`
+      );
+    }
+
+    function checkMicroscopeRoles() {
+      const checks = [
+        { id: 'role_1', expected: 'oculaire' },
+        { id: 'role_4', expected: 'objectif' },
+        { id: 'role_12', expected: 'macro' },
+        { id: 'role_13', expected: 'micro' }
+      ];
+      let earned = 0;
+      checks.forEach((c) => {
+        const el = document.getElementById(c.id);
+        const ok = el.value === c.expected;
+        if (ok) earned += 1;
+        markSelect(el, ok);
+      });
+      registerScore('td1_ex1_q3', earned, 4);
+      showFeedback(
+        'fb_microscope_roles',
+        earned === 4,
+        `Score : ${earned}/4.`,
+        '<strong>Correction modèle :</strong><br>• <strong>1) Oculaire :</strong> agrandit l\'image intermédiaire formée par l\'objectif.<br>• <strong>4) Objectifs :</strong> forment une image réelle primaire agrandie (4x, 10x, 40x, 100x).<br>• <strong>12) Vis macrométrique :</strong> mise au point grossière rapide.<br>• <strong>13) Vis micrométrique :</strong> mise au point fine et précise.'
+      );
+    }
+
+    function checkLightPath() {
+      const isComplete = selectedLightSteps.length === LIGHT_PATH_ORDER.length;
+      const isOk =
+        isComplete &&
+        selectedLightSteps.every((val, index) => val === LIGHT_PATH_ORDER[index]);
+
+      registerScore('td1_ex1_q4', isOk ? 1 : 0, 1);
+      if (isOk) {
+        document.getElementById('lightBeamGroup').style.display = 'block';
+      }
+      showFeedback(
+        'fb_light_path',
+        isOk,
+        isOk
+          ? 'Le faisceau lumineux est maintenant représenté en couleur sur le schéma A !'
+          : 'L\'ordre du trajet lumineux est incomplet ou incorrect.',
+        '<strong>Trajet modèle :</strong> Source lumineuse (10) → Diaphragme (9) → Condensateur (8) → Échantillon → Objectif (4) → Oculaire (1).'
+      );
+    }
+
+    function checkTD1Ex2Q1() {
+      const s1 = document.getElementById('td1_ex2_inst');
+      const s2 = document.getElementById('td1_ex2_justif');
+      const ok1 = s1.value === 'fond_clair';
+      const ok2 = s2.value === 'sombre_clair';
+      markSelect(s1, ok1);
+      markSelect(s2, ok2);
+      const earned = (ok1 ? 1 : 0) + (ok2 ? 1 : 0);
+      registerScore('td1_ex2_q1', earned, 2);
+      showFeedback(
+        'fb_td1_ex2_q1',
+        earned === 2,
+        `Score : ${earned}/2.`,
+        '<strong>Correction modèle :</strong> Microscope photonique (optique) à fond clair. <em>Justification :</em> L\'échantillon apparaît sombre sur un fond clair.'
+      );
+    }
+
+    function checkTD1Ex2Table() {
+      const expected = [
+        { id: 'g_A_tot', val: '40' },
+        { id: 'g_A_oc', val: '10' },
+        { id: 'g_A_obj', val: '4' },
+        { id: 'g_B_tot', val: '100' },
+        { id: 'g_B_oc', val: '10' },
+        { id: 'g_B_obj', val: '10' },
+        { id: 'g_C_tot', val: '400' },
+        { id: 'g_C_oc', val: '10' },
+        { id: 'g_C_obj', val: '40' }
+      ];
+      let earned = 0;
+      expected.forEach((item) => {
+        const el = document.getElementById(item.id);
+        const ok = el.value === item.val;
+        if (ok) earned += 1;
+        markSelect(el, ok);
+      });
+      registerScore('td1_ex2_q2', earned, 9);
+      showFeedback(
+        'fb_td1_ex2_table',
+        earned === 9,
+        `Score : ${earned}/9 cases correctes.`,
+        '<strong>Correction modèle :</strong> Document A : X 40 (Oculaire X 10 × Objectif X 4) • Document B : X 100 (Oculaire X 10 × Objectif X 10) • Document C : X 400 (Oculaire X 10 × Objectif X 40).'
+      );
+    }
+
+    function checkTD1Ex2Steps() {
+      const expected = [
+        { id: 'mo_step_1', val: '3' },
+        { id: 'mo_step_2', val: '1' },
+        { id: 'mo_step_3', val: '4' },
+        { id: 'mo_step_4', val: '2' }
+      ];
+      let earned = 0;
+      expected.forEach((item) => {
+        const el = document.getElementById(item.id);
+        const ok = el.value === item.val;
+        if (ok) earned += 1;
+        markSelect(el, ok);
+      });
+      registerScore('td1_ex2_q3', earned, 4);
+      showFeedback(
+        'fb_td1_ex2_steps',
+        earned === 4,
+        `Score : ${earned}/4.`,
+        '<strong>Ordre modèle :</strong> 1. Éclairage de l\'échantillon → 2. Interaction avec l\'échantillon → 3. Formation de l\'image (par l\'objectif) → 4. Agrandissement de l\'image (par l\'oculaire).'
+      );
+    }
+
+    function checkTD1CompTable() {
+      let earned = 0;
+      TD1_COMP_ROWS.forEach((row, idx) => {
+        const elMe = document.getElementById(`comp_me_${idx}`);
+        const elMo = document.getElementById(`comp_mo_${idx}`);
+        const okMe = elMe.value === row.me;
+        const okMo = elMo.value === row.mo;
+        if (okMe) earned += 1;
+        if (okMo) earned += 1;
+        markSelect(elMe, okMe);
+        markSelect(elMo, okMo);
+      });
+      registerScore('td1_ex3_q15', earned, 16);
+      showFeedback(
+        'fb_td1_comp_table',
+        earned === 16,
+        `Score : ${earned}/16 cases correctes.`,
+        'Toutes les cases vertes correspondent exactement au tableau comparatif officiel du TD1.'
+      );
+    }
+
+    function checkTD2Classification() {
+      let earned = 0;
+      ORGANISMS_LIST.forEach((org, idx) => {
+        const el = document.getElementById(`org_sel_${idx}`);
+        const ok = el.value === org.type;
+        if (ok) earned += 1;
+        markSelect(el, ok);
+      });
+      registerScore('td2_ex1_q1', earned, 11);
+      showFeedback(
+        'fb_td2_classify',
+        earned === 11,
+        `Score : ${earned}/11 organismes correctement classés.`,
+        '<strong>Correction modèle :</strong><br>• <strong>Procaryotes :</strong> Eubactéries, archéobactéries, Escherichia coli, Cyanobactéries.<br>• <strong>Eucaryotes :</strong> Champignons, levures, moisissures, algues, protozoaires, végétaux, animaux.'
+      );
+    }
+
+    function checkTD2ProEuTable() {
+      let earned = 0;
+      TD2_PRO_EU_ROWS.forEach((row, idx) => {
+        const elPro = document.getElementById(`pro_sel_${idx}`);
+        const elEu = document.getElementById(`eu_sel_${idx}`);
+        const okPro = elPro.value === row.pro;
+        const okEu = elEu.value === row.eu;
+        if (okPro) earned += 1;
+        if (okEu) earned += 1;
+        markSelect(elPro, okPro);
+        markSelect(elEu, okEu);
+      });
+      registerScore('td2_ex1_q2', earned, 10);
+      showFeedback(
+        'fb_td2_pro_eu_table',
+        earned === 10,
+        `Score : ${earned}/10 cases correctes.`,
+        'Tableau comparatif Procaryote vs Eucaryote vérifié.'
+      );
+    }
+
+    function checkTD2Ex1VF() {
+      let earned = 0;
+      TD2_EX1_VF.forEach((item) => {
+        const userAns = vfSelections[item.id];
+        const ok = userAns === item.answer;
+        if (ok) earned += 1;
+        showFeedback(`fb_${item.id}`, ok, ok ? '' : `Réponse attendue : [${item.answer}].`, item.correction);
+      });
+      registerScore('td2_ex1_q3', earned, 4);
+      showFeedback('fb_td2_ex1_vf', earned === 4, `Score global Vrai/Faux : ${earned}/4.`, '');
+    }
+
+    function checkTD2Ex2VF() {
+      let earned = 0;
+      TD2_EX2_VF.forEach((item) => {
+        const userAns = vfSelections[item.id];
+        const ok = userAns === item.answer;
+        if (ok) earned += 1;
+        showFeedback(`fb_${item.id}`, ok, ok ? '' : `Réponse attendue : [${item.answer}].`, item.correction);
+      });
+      registerScore('td2_ex2_q1', earned, 5);
+      showFeedback('fb_td2_ex2_vf', earned === 5, `Score global Vrai/Faux : ${earned}/5.`, '');
+    }
+
+    /* =========================================================================
+       5. NAVIGATION TABS, MODAL & GLOBAL RESET
+       ========================================================================= */
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.td-panel').forEach((p) => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById(`panel-${target}`).classList.add('active');
+      });
+    });
+
+    // Embed Modal
+    const embedModal = document.getElementById('embedModal');
+    document.getElementById('openEmbedBtn').addEventListener('click', () => {
+      document.getElementById('copyFeedback').style.display = 'none';
+      embedModal.classList.add('open');
+    });
+    document.getElementById('closeEmbedBtn').addEventListener('click', () => embedModal.classList.remove('open'));
+    embedModal.addEventListener('click', (e) => {
+      if (e.target === embedModal) embedModal.classList.remove('open');
+    });
+    document.getElementById('copyCodeBtn').addEventListener('click', () => {
+      const ta = document.getElementById('embedTextarea');
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      try {
+        document.execCommand('copy');
+        document.getElementById('copyFeedback').style.display = 'block';
+      } catch (err) {
+        document.getElementById('copyFeedback').textContent = 'Sélectionnez le code ci-dessus et copiez-le (Ctrl+C).';
+        document.getElementById('copyFeedback').style.display = 'block';
+      }
+    });
+
+    // Global Reset
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      Object.keys(sectionScores).forEach((k) => delete sectionScores[k]);
+      Object.keys(vfSelections).forEach((k) => delete vfSelections[k]);
+
+      document.querySelectorAll('select').forEach((sel) => {
+        sel.value = '';
+        sel.classList.remove('field-correct', 'field-incorrect');
+      });
+
+      document.querySelectorAll('.feedback-box').forEach((fb) => {
+        fb.className = 'feedback-box';
+        fb.innerHTML = '';
+      });
+
+      resetLightPath();
+      renderQCMList('td1_ex3_qcm_container', TD1_EX3_QCMS);
+      renderVFBlock('td2_ex1_vf_container', TD2_EX1_VF);
+      renderQCMList('td2_ex1_qcm_container', TD2_EX1_QCMS);
+      renderVFBlock('td2_ex2_vf_container', TD2_EX2_VF);
+      renderQCMList('td2_ex2_qcm_container', TD2_EX2_QCMS);
+      renderQCMList('td3_qcm_container', TD3_QCMS);
+      updateGlobalScoreboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Initialize App on Load
+    renderMicroscopeLegends();
+    renderLightPathUI();
+    renderQCMList('td1_ex3_qcm_container', TD1_EX3_QCMS);
+    renderTD1CompTable();
+    renderTD2Classification();
+    renderTD2ProEuTable();
+    renderVFBlock('td2_ex1_vf_container', TD2_EX1_VF);
+    renderQCMList('td2_ex1_qcm_container', TD2_EX1_QCMS);
+    renderVFBlock('td2_ex2_vf_container', TD2_EX2_VF);
+    renderQCMList('td2_ex2_qcm_container', TD2_EX2_QCMS);
+    renderQCMList('td3_qcm_container', TD3_QCMS);
+    updateGlobalScoreboard();
+  </script>
+</body>
+</html>

@@ -1134,6 +1134,178 @@
     }
   }
 
+  function openBiostatistiqueFourCardsHub() {
+    const expEl = document.getElementById("explorateur");
+    if (expEl) expEl.classList.remove("hidden");
+
+    const titleEl = document.getElementById("exp-title");
+    const branchLabel = typeof BRANCH_TITLE !== "undefined" ? BRANCH_TITLE : "Biostatistique";
+    if (titleEl) titleEl.innerText = branchLabel;
+
+    let hub = document.getElementById("bs-four-cards-hub");
+    if (!hub) {
+      hub = document.createElement("div");
+      hub.id = "bs-four-cards-hub";
+      hub.style.cssText = "max-width:1140px;margin:24px auto 32px;text-align:center;color:#f8fafc;";
+      if (titleEl && titleEl.parentElement) {
+        titleEl.parentElement.insertAdjacentElement("afterend", hub);
+      } else if (expEl) {
+        expEl.prepend(hub);
+      } else {
+        document.body.appendChild(hub);
+      }
+    }
+
+    let sectionView = document.getElementById("bs-four-cards-section-view");
+    if (!sectionView) {
+      sectionView = document.createElement("div");
+      sectionView.id = "bs-four-cards-section-view";
+      sectionView.style.cssText = "display:none;max-width:1140px;margin:20px auto 32px;padding:24px;border-radius:16px;background:rgba(15,23,42,0.9);border:1px solid rgba(96,165,250,0.3);color:#f8fafc;text-align:left;";
+      hub.insertAdjacentElement("afterend", sectionView);
+    }
+
+    const collectCourseNodes = () => {
+      const descEl = document.getElementById("exp-desc");
+      const vidEl = document.getElementById("video-area");
+      const axesEl = document.getElementById("axes-list");
+      const detailTitleEl = document.getElementById("detail-title");
+      const summaryEl = document.getElementById("axe-summary-section");
+      const extraNodes = Array.from(
+        document.querySelectorAll('[id*="biostat"], [class*="biostat"], [id*="bs-"], [class*="bs-"], .explorer-content, .explorer-grid, .course-layout')
+      );
+
+      return [
+        descEl,
+        vidEl,
+        axesEl,
+        detailTitleEl,
+        summaryEl,
+        vidEl && vidEl.parentElement,
+        axesEl && axesEl.parentElement,
+        detailTitleEl && detailTitleEl.parentElement,
+        ...extraNodes
+      ].filter((el, i, arr) => {
+        if (!el || el === expEl || el === hub || el === sectionView) return false;
+        if (arr.indexOf(el) !== i) return false;
+        if (el.id === "bs-biostat-branch-card" || el.closest("#bs-biostat-branch-card")) return false;
+        if (hub.contains(el) || sectionView.contains(el)) return false;
+        if (titleEl && (el === titleEl || el.contains(titleEl))) return false;
+        return true;
+      });
+    };
+
+    const setCourseContentVisible = (show) => {
+      const nodes = collectCourseNodes();
+      nodes.forEach((el) => {
+        el.style.display = show ? "" : "none";
+      });
+      if (summaryEl) {
+        summaryEl.style.display = show ? "block" : "none";
+      }
+    };
+
+    const refreshCourseData = () => {
+      if (typeof window.openBiostatistiqueCourse === "function") {
+        window.openBiostatistiqueCourse();
+      }
+      if (typeof window.syncBiostatistique === "function") {
+        window.syncBiostatistique();
+      }
+    };
+
+    hub.style.display = "block";
+    sectionView.style.display = "none";
+    setCourseContentVisible(false);
+
+    hub.innerHTML = `
+      <div style="font-size:1.5rem;font-weight:700;margin-bottom:8px;">${branchLabel}</div>
+      <div style="color:#cbd5e1;margin-bottom:24px;">Choisissez la section souhaitée :</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+        <div class="bs-hub-card" data-sec="cours" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+          <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 01</div>
+          <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Cours</div>
+          <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Cours complets, axes et résumés de biostatistique.</div>
+          <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir le cours →</div>
+        </div>
+
+        <div class="bs-hub-card" data-sec="td" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+          <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 02</div>
+          <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Travaux Dirigés</div>
+          <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Séries de travaux dirigés et exercices d'application.</div>
+          <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir les TD →</div>
+        </div>
+
+        <div class="bs-hub-card" data-sec="examens" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+          <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 03</div>
+          <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Examens</div>
+          <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Examens et corrigés pour préparer l'évaluation.</div>
+          <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir les examens →</div>
+        </div>
+
+        <div class="bs-hub-card" data-sec="quiz" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+          <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 04</div>
+          <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Quiz</div>
+          <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Quiz interactifs pour tester vos connaissances.</div>
+          <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir le quiz →</div>
+        </div>
+      </div>
+    `;
+
+    const renderSection = (sec) => {
+      hub.style.display = "none";
+
+      if (sec === "cours") {
+        sectionView.style.display = "none";
+        setCourseContentVisible(true);
+        refreshCourseData();
+        setTimeout(() => {
+          setCourseContentVisible(true);
+        }, 50);
+        return;
+      }
+
+      setCourseContentVisible(false);
+      sectionView.style.display = "block";
+
+      const infoMap = {
+        td: {
+          title: "Travaux Dirigés — Biostatistique",
+          desc: "Séries de travaux dirigés et exercices d'application de biostatistique."
+        },
+        examens: {
+          title: "Examens — Biostatistique",
+          desc: "Sujets d'examens et corrigés de biostatistique."
+        },
+        quiz: {
+          title: "Quiz — Biostatistique",
+          desc: "Quiz interactifs pour tester vos connaissances en biostatistique."
+        }
+      };
+
+      const item = infoMap[sec] || { title: "Biostatistique", desc: "" };
+      sectionView.innerHTML = `
+        <button type="button" id="bs-back-to-hub" style="cursor:pointer;margin-bottom:18px;padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.9);color:#f8fafc;">← Retour aux sections (Cours / TD / Examens / Quiz)</button>
+        <h3 style="margin:0 0 10px;">${item.title}</h3>
+        <p style="margin:0;color:#cbd5e1;line-height:1.6;">${item.desc}</p>
+      `;
+
+      document.getElementById("bs-back-to-hub")?.addEventListener("click", () => {
+        openBiostatistiqueFourCardsHub();
+      });
+    };
+
+    hub.querySelectorAll(".bs-hub-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        renderSection(card.getAttribute("data-sec"));
+      });
+    });
+
+    setTimeout(() => {
+      if (hub && hub.style.display !== "none") {
+        setCourseContentVisible(false);
+      }
+    }, 50);
+  }
   function setActiveBiostatAxe(axeId) {
     const axe = AXES_DATA.find(a => a.id === axeId) || AXES_DATA[0];
     document.querySelectorAll(".bs-axe-tab").forEach(btn => {

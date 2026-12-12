@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Microbiologie Générale (SVI - S3) — 100 Questions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    .quiz-card {
+      scroll-margin-top: 18px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased min-h-screen">
+
+  <!-- En-tête du Quiz -->
+  <header class="bg-gradient-to-br from-slate-900 via-teal-800 to-blue-800 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 border border-white/25">SVI — Semestre 3</span>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 border border-white/25">Microbiologie Générale (Ch. 1 à 7)</span>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 border border-white/25">Quiz Interactif • 100 Questions</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+        Quiz de Microbiologie Générale — 100 Questions
+      </h1>
+      <p class="mt-1.5 text-sm sm:text-base text-slate-100/90 max-w-3xl">
+        Évaluez vos connaissances sur les 7 chapitres du programme (QCM, Vrai/Faux et réponses courtes analysées par mots-clés) avec correction immédiate et explications détaillées.
+      </p>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 -mt-4 pb-14 space-y-5">
+
+    <!-- Tableau de bord & filtres -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Score Quiz</div>
+          <div id="statScore" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0 / 100</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Répondues</div>
+          <div id="statAnswered" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0 / 100</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Précision</div>
+          <div id="statAccuracy" class="text-xl sm:text-2xl font-extrabold text-teal-700 mt-0.5">0%</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Affichées</div>
+          <div id="statVisible" class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-0.5">100</div>
+        </div>
+      </div>
+
+      <!-- Barre de progression -->
+      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-5">
+        <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-teal-600 to-emerald-500 transition-all duration-300"></div>
+      </div>
+
+      <!-- Filtres et boutons d'action -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div id="filterButtons" class="flex flex-wrap gap-1.5">
+          <button type="button" data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-700 text-white border border-teal-700 transition">Toutes (100)</button>
+          <button type="button" data-filter="Ch1" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-teal-50 hover:border-teal-600 transition">Ch.1 Monde microbien</button>
+          <button type="button" data-filter="Ch2" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-teal-50 hover:border-teal-600 transition">Ch.2 Procaryote &amp; Paroi</button>
+          <button type="button" data-filter="Ch3" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-teal-50 hover:border-teal-600 transition">Ch.3 Nutrition &amp; O₂</button>
+          <button type="button" data-filter="Ch4" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-teal-50 hover:border-teal-600 transition">Ch.4 Croissance</button>
+          <button type="button" data-filter="Ch5" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-teal-50 hover:border-teal-600 transition">Ch.5 Métabolisme</button>
+          <button type="button" data-filter="Ch6" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-teal-50 hover:border-teal-600 transition">Ch.6 Génétique</button>
+          <button type="button" data-filter="Ch7" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-teal-50 hover:border-teal-600 transition">Ch.7 Virologie</button>
+          <button type="button" data-filter="unanswered" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-teal-50 hover:border-teal-600 transition">Non répondues</button>
+          <button type="button" data-filter="wrong" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-teal-50 hover:border-teal-600 transition">À revoir</button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="openEmbedModal" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 transition">
+            Intégrer au site
+          </button>
+          <button type="button" id="resetAllBtn" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+            Réinitialiser tout
+          </button>
+        </div>
+      </div>
+
+      <!-- Zone de notification inline -->
+      <div id="noticeBox" class="hidden mt-4 rounded-xl border px-4 py-3 text-sm font-medium"></div>
+    </section>
+
+    <!-- Grille de navigation rapide 1 à 100 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="text-xs sm:text-sm font-bold text-slate-700">Navigation rapide (Questions 1 à 100)</span>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block"></span>Non répondu</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Correct</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>Incorrect / Partiel</span>
+        </div>
+      </div>
+      <div id="jumpGrid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-20 gap-1.5 max-h-40 overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- Conteneur des 100 questions du Quiz -->
+    <section id="quizContainer" class="space-y-4"></section>
+
+  </main>
+
+  <!-- Modale d'intégration iframe -->
+  <div id="embedModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="embedModalTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="embedModalTitle" class="text-lg font-extrabold text-slate-900">Intégrer ce Quiz sur votre site</h2>
+        <button type="button" id="closeEmbedModal" class="text-slate-500 hover:text-slate-800 font-bold text-lg px-2 py-1 rounded-lg">✕</button>
+      </div>
+      <p class="text-sm text-slate-600">
+        Téléversez ce fichier sur votre site (par exemple <code class="bg-slate-100 px-1.5 py-0.5 rounded">quiz_microbiologie_svi_s3_100q.html</code>), puis copiez le code <code class="bg-slate-100 px-1.5 py-0.5 rounded">&lt;iframe&gt;</code> ci-dessous :
+      </p>
+      <pre id="embedSnippet" class="bg-slate-900 text-slate-100 text-xs rounded-xl p-3.5 overflow-x-auto"></pre>
+      <div id="copyStatus" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="copyEmbedBtn" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-teal-700 text-white hover:bg-teal-800 transition">
+          Copier le code
+        </button>
+        <button type="button" id="doneEmbedBtn" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Banque complète de 100 questions de Quiz (SVI - Semestre 3 : Microbiologie Générale)
+     * Réparties sur les chapitres 1 à 7 :
+     * - Ch1 (1–15) : Monde microbien & Historique
+     * - Ch2 (16–30) : Structure de la cellule procaryote & Paroi
+     * - Ch3 (31–45) : Nutrition bactérienne, types trophiques & O2
+     * - Ch4 (46–60) : Croissance bactérienne, cinétique & dénombrement
+     * - Ch5 (61–75) : Métabolisme, respiration, fermentation & phototrophie
+     * - Ch6 (76–88) : Génétique bactérienne, régulation & transferts horizontaux
+     * - Ch7 (89–100) : Virologie, classification de Baltimore & bactériophages
+     */
+    const QUIZ_QUESTIONS = [
+      // CHAPITRE 1 (1 - 15)
+      {
+        id: 1, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Quel est l'ordre de grandeur habituel du diamètre des microorganismes selon la définition classique de la microbiologie ?",
+        options: [
+          "Généralement inférieur à 1 mm",
+          "Toujours supérieur à 2 mm",
+          "Compris entre 1 cm et 10 cm",
+          "Toujours inférieur à 0,05 nm"
+        ],
+        ans: 0,
+        exp: "La définition classique désigne les organismes vivants invisibles à l'œil nu, de diamètre généralement inférieur à 1 mm."
+      },
+      {
+        id: 2, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Comment Roger Stanier (1916–1982) a-t-il défini la microbiologie face à l'existence d'organismes microscopiques visibles à l'œil nu ?",
+        options: [
+          "Par ses techniques spécifiques : isolement d'une souche pure, culture sur milieux nutritifs et stérilisation",
+          "Par l'étude exclusive des organismes multicellulaires animaux",
+          "Par l'interdiction des milieux synthétiques",
+          "Par la classification en deux règnes"
+        ],
+        ans: 0,
+        exp: "Stanier a défini la microbiologie par ses techniques de travail : isolement d'une souche pure, culture sur milieux synthétiques ou complexes et stérilisation."
+      },
+      {
+        id: 3, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Qui a construit des microscopes simples (grossissement ~50 à 300x) et observé pour la première fois des « animalcules » (bactéries et protozoaires) ?",
+        options: [
+          "Antonie van Leeuwenhoek",
+          "Louis Pasteur",
+          "Robert Koch",
+          "Sergei Winogradsky"
+        ],
+        ans: 0,
+        exp: "Antonie van Leeuwenhoek (1632–1723) a fabriqué des microscopes simples et observé pour la première fois les bactéries et protozoaires."
+      },
+      {
+        id: 4, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Dans l'expérience des flacons à col de cygne de Louis Pasteur, pourquoi le bouillon nutritif restait-il stérile tant que le col n'était pas cassé ?",
+        options: [
+          "L'air entrait librement, mais les poussières et germes s'arrêtaient par gravité dans la courbure du col",
+          "L'air ne pouvait pas entrer dans le flacon",
+          "Le col contenait un agent antiseptique volatil",
+          "La courbure détruisait les molécules d'eau"
+        ],
+        ans: 0,
+        exp: "L'air circulait librement, mais les poussières et germes en suspension étaient piégés par gravité dans la courbure en « S » du col de cygne."
+      },
+      {
+        id: 5, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Quel chercheur (1877) a confirmé le rôle de la poussière comme vecteur de germes et découvert les endospores bactériennes thermorésistantes ?",
+        options: [
+          "John Tyndall",
+          "Francesco Redi",
+          "John Needham",
+          "Carl Woese"
+        ],
+        ans: 0,
+        exp: "John Tyndall (1877) a confirmé le rôle de la poussière et découvert les endospores bactériennes résistant à l'ébullition."
+      },
+      {
+        id: 6, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "tf", typeLabel: "Vrai / Faux",
+        q: "Les 4 postulats de Koch exigent d'isoler le microorganisme suspect en culture pure, d'inoculer un hôte sain pour reproduire la même maladie, puis de ré-isoler le même microorganisme.",
+        options: ["Vrai", "Faux"],
+        ans: 0,
+        exp: "Vrai : Robert Koch (1843–1910) a établi ces 4 postulats pour relier un microorganisme spécifique à une maladie (ex. Bacillus anthracis, Mycobacterium tuberculosis)."
+      },
+      {
+        id: 7, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Quels chercheurs sont associés à la chimiolithotrophie, à la fixation d'azote et aux cultures d'enrichissement / milieux sélectifs ?",
+        options: [
+          "Sergei Winogradsky et Martinus Beijerinck",
+          "Emil von Behring et Shibasaburō Kitasato",
+          "Lazzaro Spallanzani et Francesco Redi",
+          "Antonie van Leeuwenhoek et Robert Koch"
+        ],
+        ans: 0,
+        exp: "Winogradsky a découvert la chimiolithotrophie et la fixation anaérobie de l'azote ; Beijerinck a isolé Azotobacter et Rhizobium et développé les cultures d'enrichissement et milieux sélectifs."
+      },
+      {
+        id: 8, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Sur quelle molécule Carl Woese (1990) a-t-il fondé la classification phylogénétique en trois domaines (Bacteria, Archaea, Eucarya) ?",
+        options: [
+          "La séquence de l'ARNr 16S / 18S",
+          "La présence d'une capsule muqueuse",
+          "La taille des colonies sur gélose",
+          "La capacité à former des spores"
+        ],
+        ans: 0,
+        exp: "Carl Woese a établi la classification en 3 domaines à partir de la séquence de l'ARNr 16S / 18S."
+      },
+      {
+        id: 9, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Quelle structure lipidique membranaire est exclusive au domaine Archaea ?",
+        options: [
+          "Chaînes ramifiées d'isoprène reliées au glycérol par des liaisons éther",
+          "Chaînes carbonées linéaires reliées par des liaisons ester uniquement",
+          "Absence complète de glycérol",
+          "Peptidoglycane membranaire"
+        ],
+        ans: 0,
+        exp: "Les Archaea possèdent des chaînes d'isoprène reliées au glycérol par des liaisons éther, tandis que Bacteria et Eucarya ont des liaisons ester."
+      },
+      {
+        id: 10, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Quel est l'acide aminé initiateur de la traduction chez les Bacteria par rapport aux Archaea et Eucarya ?",
+        options: [
+          "Formyl-méthionine (fMet) chez Bacteria ; Méthionine (Met) chez Archaea et Eucarya",
+          "Méthionine (Met) chez Bacteria ; Formyl-méthionine (fMet) chez Archaea",
+          "Glycine chez les trois domaines",
+          "Alanine chez Bacteria et Eucarya"
+        ],
+        ans: 0,
+        exp: "La traduction débute par la formyl-méthionine (fMet) chez les Bacteria, et par la méthionine (Met) chez les Archaea et Eucarya."
+      },
+      {
+        id: 11, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "tf", typeLabel: "Vrai / Faux",
+        q: "Les virus sont des parasites intracellulaires obligatoires acellulaires (20 à 300 nm) sans métabolisme propre et n'appartiennent à aucun des 3 domaines cellulaires.",
+        options: ["Vrai", "Faux"],
+        ans: 0,
+        exp: "Vrai : les virus sont acellulaires, dépourvus de métabolisme propre et de ribosomes, et exclus des 3 domaines cellulaires."
+      },
+      {
+        id: 12, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Quel est l'effet du chloramphénicol et de la streptomycine sur les Bacteria, les Archaea et les Eucarya ?",
+        options: [
+          "Ils inhibent la croissance des Bacteria, sans inhibition chez les Archaea ni les Eucarya",
+          "Ils inhibent uniquement les Eucarya",
+          "Ils stimulent la croissance des Bacteria",
+          "Ils agissent sur tous les organismes avec le même effet"
+        ],
+        ans: 0,
+        exp: "Le chloramphénicol et la streptomycine inhibent les Bacteria, mais n'inhibent pas la croissance des Archaea ni des Eucarya."
+      },
+      {
+        id: 13, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "short", typeLabel: "Réponse Quiz",
+        q: "Quiz — Souche inconnue : Une souche X résiste au lysozyme et à la pénicilline, possède des liaisons éther d'isoprène et initie la traduction par la Méthionine. À quel domaine appartient-elle et pourquoi résiste-t-elle au lysozyme et à la pénicilline ?",
+        keywords: ["archaea", "peptidoglycane", "lysozyme", "penicilline", "ether", "isoprene"],
+        minHits: 3,
+        exp: "Elle appartient au domaine Archaea (liaisons éther d'isoprène, initiateur Met). Elle résiste au lysozyme (coupe les liaisons β(1,4) NAG–NAM) et à la pénicilline (inhibe la transpeptidase) car sa paroi est dépourvue de peptidoglycane."
+      },
+      {
+        id: 14, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "short", typeLabel: "Réponse Quiz",
+        q: "Quiz — Historique : Quelle est la différence entre l'abiogenèse et la biogenèse, et quelle expérience de Pasteur a réfuté la génération spontanée ?",
+        keywords: ["abiogenese", "biogenese", "pasteur", "col de cygne", "inerte", "vivant"],
+        minHits: 3,
+        exp: "L'abiogenèse suppose la naissance spontanée du vivant à partir de matière inerte ; la biogenèse affirme que le vivant provient d'un vivant préexistant. Pasteur l'a prouvé avec les flacons à col de cygne."
+      },
+      {
+        id: 15, ch: "Ch1", chName: "Ch.1 — Monde microbien & Historique", type: "mcq", typeLabel: "QCM",
+        q: "Quels chercheurs ont produit l'antitoxine du tétanos par injection de toxine inactivée chez le lapin ?",
+        options: [
+          "von Behring et Kitasato",
+          "Louis Pasteur",
+          "Robert Koch",
+          "Martinus Beijerinck"
+        ],
+        ans: 0,
+        exp: "Emil von Behring et Shibasaburō Kitasato ont développé la production d'antitoxines (notamment contre le tétanos)."
+      },
+
+      // CHAPITRE 2 (16 - 30)
+      {
+        id: 16, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Pour une bactérie sphérique de rayon r, quelle est l'expression du rapport surface / volume (S/V) ?",
+        options: [
+          "S/V = 3/r",
+          "S/V = 4πr²",
+          "S/V = r/3",
+          "S/V = (4/3)πr³"
+        ],
+        ans: 0,
+        exp: "Comme S = 4πr² et V = (4/3)πr³, le rapport vaut S/V = 3/r."
+      },
+      {
+        id: 17, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quelle conséquence physiologique directe a un rapport S/V élevé chez les bactéries ?",
+        options: [
+          "Des échanges rapides de nutriments et de déchets et des taux de multiplication élevés",
+          "La présence d'une enveloppe nucléaire",
+          "Une division cellulaire très lente",
+          "L'absence de transport membranaire"
+        ],
+        ans: 0,
+        exp: "Plus le rayon r est petit, plus S/V est élevé, offrant une grande surface d'échange par unité de volume et des échanges rapides."
+      },
+      {
+        id: 18, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quel est le squelette osidique du peptidoglycane (muréine) ?",
+        options: [
+          "Alternance de N-acétylglucosamine (NAG) et d'acide N-acétylmuramique (NAM) reliés par liaisons β(1,4)",
+          "Alternance de glucose et de fructose en liaisons α(1,6)",
+          "Chaîne de ribose et de phosphate",
+          "Polymère de cellulose"
+        ],
+        ans: 0,
+        exp: "Le peptidoglycane présente une alternance de NAG et NAM reliés par des liaisons glycosidiques β(1,4)."
+      },
+      {
+        id: 19, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quel acide aminé occupe la 3e position de la chaîne tétrapeptidique fixée au NAM chez les bactéries Gram-négatives ?",
+        options: [
+          "L'acide diaminopimélique (DAP)",
+          "La L-Lysine",
+          "La Méthionine",
+          "La Glycine"
+        ],
+        ans: 0,
+        exp: "La chaîne tétrapeptidique comporte L-Alanine – Acide D-Glutamique – (L-Lysine chez Gram+ ou DAP chez Gram-) – D-Alanine."
+      },
+      {
+        id: 20, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quelle est la différence d'épaisseur et de composition entre la paroi Gram-positive et la paroi Gram-négative ?",
+        options: [
+          "Gram+ : peptidoglycane épais (20–80 nm) + acides téichoïques/lipotéichoïques ; Gram- : peptidoglycane fin (2–7 nm) + membrane externe à LPS et porines",
+          "Gram+ : membrane externe à LPS ; Gram- : pas de membrane externe",
+          "Épaisseur identique de 50 nm dans les deux cas",
+          "Pas de peptidoglycane chez Gram+"
+        ],
+        ans: 0,
+        exp: "Les bactéries Gram+ ont un peptidoglycane épais (20–80 nm) avec acides téichoïques/lipotéichoïques, alors que les Gram- ont un peptidoglycane fin (2–7 nm) dans le périplasme et une membrane externe avec LPS et porines."
+      },
+      {
+        id: 21, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quelles sont les 3 parties du lipopolysaccharide (LPS) ?",
+        options: [
+          "Lipide A, polysaccharide central (core / KDO) et chaîne latérale O (antigène O)",
+          "NAG, NAM et pont de pentaglycine",
+          "Calcium, DPA et cortex",
+          "Capside, enveloppe et nucléocapside"
+        ],
+        ans: 0,
+        exp: "Le LPS comprend le Lipide A, le polysaccharide central (core) et l'antigène O."
+      },
+      {
+        id: 22, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quelle région du LPS agit comme une endotoxine responsable de la fièvre et du choc septique ?",
+        options: [
+          "Le Lipide A",
+          "L'antigène O seul",
+          "Le pont interpeptidique",
+          "L'anneau C"
+        ],
+        ans: 0,
+        exp: "Le Lipide A, ancré dans la membrane externe, agit comme une endotoxine (fièvre, choc septique)."
+      },
+      {
+        id: 23, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "tf", typeLabel: "Vrai / Faux",
+        q: "Lors de la décoloration à l'alcool (95°), l'alcool déshydrate l'épaisse paroi des Gram+ (piégeant le complexe Cristal Violet–iode) et dissout la membrane externe des Gram-.",
+        options: ["Vrai", "Faux"],
+        ans: 0,
+        exp: "Vrai : les Gram+ restent violettes, tandis que les Gram- perdent le complexe Cristal Violet–iode puis fixent la safranine/fuchsine (rose/rouge)."
+      },
+      {
+        id: 24, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quelle force entraîne le moteur rotatif du flagelle bactérien ?",
+        options: [
+          "La force proton-motrice (flux d'ions H+)",
+          "L'hydrolyse directe de l'ADN",
+          "La lumière visible",
+          "La synthèse du glycogène"
+        ],
+        ans: 0,
+        exp: "Le flagelle bactérien est un moteur rotatif mû par la force proton-motrice (flux de protons H+)."
+      },
+      {
+        id: 25, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quels sont les 4 anneaux du corps basal flagellaire chez les bactéries Gram-négatives ?",
+        options: [
+          "L, P, MS et C",
+          "MS et C uniquement",
+          "A, B, C et D",
+          "L, M, N et O"
+        ],
+        ans: 0,
+        exp: "Les bactéries Gram-négatives possèdent 4 anneaux : L, P, MS et C (les Gram-positives n'ont que MS et C)."
+      },
+      {
+        id: 26, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quel type de transport modifie chimiquement le substrat pendant sa traversée membranaire (ex. phosphorylation du glucose en glucose-6-phosphate via le PEP) ?",
+        options: [
+          "La translocation de groupe (système PTS)",
+          "L'uniport simple",
+          "La diffusion passive des gaz",
+          "L'endocytose"
+        ],
+        ans: 0,
+        exp: "La translocation de groupe (PTS) couple le transport à une modification chimique (le glucose est phosphorylé en glucose-6-phosphate en consommant du PEP)."
+      },
+      {
+        id: 27, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quelle molécule associée au calcium (Ca²⁺) abonde dans le cœur déshydraté de l'endospore et stabilise l'ADN et les protéines ?",
+        options: [
+          "L'acide dipicolinique (DPA / DPAG)",
+          "L'acide lactique",
+          "Le cholestérol",
+          "La lysine"
+        ],
+        ans: 0,
+        exp: "Le cœur sporal est très déshydraté et riche en calcium associé à l'acide dipicolinique (DPAG/DPA)."
+      },
+      {
+        id: 28, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quelle est la fonction principale des pili sexuels par rapport aux fimbriae ?",
+        options: [
+          "Les pili sexuels (codés par le facteur F) sont indispensables à la conjugaison ; les fimbriae assurent l'adhérence aux surfaces",
+          "Les fimbriae assurent la conjugaison ; les pili sexuels l'adhérence",
+          "Les pili sexuels forment l'endospore",
+          "Ils ont la même fonction exacte"
+        ],
+        ans: 0,
+        exp: "Les fimbriae (pili communs) assurent l'adhérence aux surfaces ; les pili sexuels (1 à 10 par cellule, facteur F) permettent la conjugaison."
+      },
+      {
+        id: 29, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "short", typeLabel: "Réponse Quiz",
+        q: "Quiz — Calcul S/V : Calculez le rapport S/V d'une bactérie sphérique de rayon r₁ = 1 µm et d'une cellule eucaryote sphérique de rayon r₂ = 10 µm, puis concluez.",
+        keywords: ["3", "0,3", "0.3", "10 fois", "superieur", "echanges", "nutriments"],
+        minHits: 3,
+        exp: "r₁ = 1 µm → S/V = 3/1 = 3 µm⁻¹ ; r₂ = 10 µm → S/V = 3/10 = 0,3 µm⁻¹. Le rapport S/V de la bactérie est 10 fois supérieur, favorisant des échanges rapides et un taux de division élevé."
+      },
+      {
+        id: 30, ch: "Ch2", chName: "Ch.2 — Cellule procaryote & Paroi", type: "mcq", typeLabel: "QCM",
+        q: "Quels éléments sont obligatoires chez toutes les bactéries (hors exceptions indiquées dans le cours) ?",
+        options: [
+          "Membrane plasmique, paroi/peptidoglycane (sauf mycoplasmes), cytoplasme, ribosomes et nucléoïde",
+          "Capsule, flagelle, pilus sexuel et endospore",
+          "Mitochondrie, appareil de Golgi et enveloppe nucléaire",
+          "Plasmide F et capside"
+        ],
+        ans: 0,
+        exp: "Membrane plasmique, paroi/peptidoglycane (sauf mycoplasmes), cytoplasme, ribosomes et nucléoïde sont obligatoires."
+      },
+
+      // CHAPITRE 3 (31 - 45)
+      {
+        id: 31, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Quel type trophique correspond à une source de carbone = CO₂, source d'énergie = lumière et source d'électrons = donneur inorganique (H₂O, H₂S, S⁰) ?",
+        options: [
+          "Photolithoautotrophe",
+          "Chimioorganohétérotrophe",
+          "Photoorganohétérotrophe",
+          "Chimiolithohétérotrophe"
+        ],
+        ans: 0,
+        exp: "Lumière (photo-) + donneur inorganique (litho-) + CO₂ (autotrophe) = photolithoautotrophe."
+      },
+      {
+        id: 32, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "À quel type trophique appartiennent la plupart des bactéries non photosynthétiques, pathogènes et champignons ?",
+        options: [
+          "Chimioorganohétérotrophes",
+          "Photolithoautotrophes",
+          "Chimiolithoautotrophes",
+          "Phototrophes à rhodopsine"
+        ],
+        ans: 0,
+        exp: "Ils utilisent le carbone organique et l'oxydation de composés organiques : ce sont des chimioorganohétérotrophes."
+      },
+      {
+        id: 33, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Comment l'ammoniac (NH₃) est-il incorporé avant d'être distribué par transamination ?",
+        options: [
+          "Combiné à l'acide α-cétoglutarique pour former l'acide glutamique (glutamate déshydrogénase + NADPH)",
+          "Fixé directement sur le peptidoglycane",
+          "Oxydé en glucose",
+          "Transformé en acide dipicolinique"
+        ],
+        ans: 0,
+        exp: "NH₃ se combine à l'acide α-cétoglutarique pour former l'acide glutamique, puis l'azote est distribué par transamination."
+      },
+      {
+        id: 34, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Sous quelle forme le phosphore est-il toujours absorbé pour la synthèse d'ATP, d'ADN/ARN et de phospholipides ?",
+        options: [
+          "Phosphate inorganique libre (PO₄³⁻)",
+          "Nitrate (NO₃⁻)",
+          "Sulfure (H₂S)",
+          "Méthane (CH₄)"
+        ],
+        ans: 0,
+        exp: "Le phosphore est toujours absorbé sous forme de phosphate inorganique libre (PO₄³⁻)."
+      },
+      {
+        id: 35, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Qu'est-ce qu'une bactérie auxotrophe ?",
+        options: [
+          "Une bactérie incapable de synthétiser un facteur de croissance organique et devant le trouver préformé dans le milieu",
+          "Une bactérie utilisant le CO₂ comme source de carbone",
+          "Une bactérie ne nécessitant aucun sel minéral",
+          "Une bactérie vivant uniquement à 0 °C"
+        ],
+        ans: 0,
+        exp: "L'auxotrophe est déficiente pour un facteur de croissance organique (acide aminé, purine/pyrimidine, vitamine) ; l'autotrophe utilise le CO₂."
+      },
+      {
+        id: 36, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "tf", typeLabel: "Vrai / Faux",
+        q: "Les cations minéraux (K⁺, Ca²⁺, Mg²⁺, Fe²⁺/Fe³⁺) sont des facteurs de croissance organiques.",
+        options: ["Vrai", "Faux"],
+        ans: 1,
+        exp: "Faux : les minéraux ne sont pas des facteurs de croissance (un facteur de croissance est une molécule organique)."
+      },
+      {
+        id: 37, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Quelle est la température optimale de multiplication (TOM) des bactéries mésophiles ?",
+        options: [
+          "20 à 40 °C (saprophytes ~30 °C, pathogènes ~37 °C)",
+          "Inférieure à 15 °C",
+          "45 à 65 °C",
+          "Supérieure à 80 °C"
+        ],
+        ans: 0,
+        exp: "Les mésophiles ont une TOM de 20 à 40 °C (~37 °C pour les pathogènes)."
+      },
+      {
+        id: 38, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Quelle équation correspond à la détoxification par la Superoxyde Dismutase (SOD) ?",
+        options: [
+          "2 O₂•⁻ + 2 H⁺ → H₂O₂ + O₂",
+          "2 H₂O₂ → 2 H₂O + O₂",
+          "O₂ + e⁻ → O₂•⁻",
+          "NO₃⁻ → N₂"
+        ],
+        ans: 0,
+        exp: "La SOD catalyse 2 O₂•⁻ + 2 H⁺ → H₂O₂ + O₂ ; la catalase catalyse ensuite 2 H₂O₂ → 2 H₂O + O₂."
+      },
+      {
+        id: 39, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Quel type respiratoire tolère l'O₂ mais fonctionne uniquement par fermentation ?",
+        options: [
+          "Anaérobie aérotolérant",
+          "Aérobie strict",
+          "Anaérobie strict",
+          "Microaérophile strict"
+        ],
+        ans: 0,
+        exp: "L'anaérobie aérotolérant tolère l'O₂ mais réalise uniquement des fermentations."
+      },
+      {
+        id: 40, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Que devient un milieu synthétique défini lorsqu'on y ajoute de l'extrait de levure ou de la peptone ?",
+        options: [
+          "Un milieu complexe (empirique)",
+          "Un milieu sans azote",
+          "Un milieu stérile sans chauffage",
+          "Un milieu sélectif pour virus"
+        ],
+        ans: 0,
+        exp: "La présence d'extrait de levure ou de peptone transforme le milieu en un milieu complexe (empirique)."
+      },
+      {
+        id: 41, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Quel rôle de coenzyme est associé à la biotine, à la niacine et à la pyridoxine (B6) ?",
+        options: [
+          "Biotine : fixation du CO₂ ; Niacine : NAD/NADP ; Pyridoxine (B6) : transamination",
+          "Biotine : transport d'électrons ; Niacine : fixation du CO₂",
+          "Toutes servent à synthétiser le peptidoglycane",
+          "Aucune n'est un facteur de croissance"
+        ],
+        ans: 0,
+        exp: "Biotine = fixation du CO₂ ; Niacine = NAD/NADP ; Pyridoxine B6 = transamination ; Riboflavine B2 = FAD ; Vitamine K = transport d'électrons."
+      },
+      {
+        id: 42, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "short", typeLabel: "Réponse Quiz",
+        q: "Quiz — Souches : Une souche A pousse sur milieu minimal, une souche B exige des acides aminés et une souche C exige des vitamines/bases. Identifiez le phénotype de A et B.",
+        keywords: ["prototrophe", "auxotrophe", "acides amines", "minimal"],
+        minHits: 2,
+        exp: "Souche A : prototrophe (croissance sur milieu minimal sans facteur de croissance) ; Souche B : auxotrophe pour des acides aminés."
+      },
+      {
+        id: 43, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Quelle est l'équation de la réaction catalysée par la catalase ?",
+        options: [
+          "2 H₂O₂ → 2 H₂O + O₂",
+          "2 O₂•⁻ + 2 H⁺ → H₂O₂ + O₂",
+          "NH₃ + α-cétoglutarate → glutamate",
+          "SO₄²⁻ → H₂S"
+        ],
+        ans: 0,
+        exp: "La catalase décompose le peroxyde d'hydrogène : 2 H₂O₂ → 2 H₂O + O₂."
+      },
+      {
+        id: 44, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Quelles bactéries sont citées pour la fixation d'azote atmosphérique (N₂) ?",
+        options: [
+          "Azotobacter et Rhizobium",
+          "Poliovirus et Rotavirus",
+          "Mycoplasma et Streptococcus",
+          "Halobacterium et Shigella"
+        ],
+        ans: 0,
+        exp: "Azotobacter (fixatrice d'azote aérobie) et Rhizobium (symbiotique des légumineuses) fixent N₂."
+      },
+      {
+        id: 45, ch: "Ch3", chName: "Ch.3 — Nutrition & O₂", type: "mcq", typeLabel: "QCM",
+        q: "Quelle est la TOM caractéristique des hyperthermophiles ?",
+        options: [
+          "Supérieure à 80 °C (surtout des Archaea)",
+          "Inférieure à 15 °C",
+          "20 à 30 °C",
+          "Exactement 37 °C"
+        ],
+        ans: 0,
+        exp: "Les hyperthermophiles ont une température optimale de multiplication supérieure à 80 °C."
+      },
+
+      // CHAPITRE 4 (46 - 60)
+      {
+        id: 46, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "Par quel mécanisme se multiplient les procaryotes unicellulaires ?",
+        options: [
+          "Par scissiparité (fission binaire)",
+          "Par méiose",
+          "Par bourgeonnement viral",
+          "Par conjugaison obligatoire"
+        ],
+        ans: 0,
+        exp: "Chez les procaryotes unicellulaires, la croissance correspond à l'augmentation du nombre d'individus par scissiparité."
+      },
+      {
+        id: 47, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "Quelle protéine du divisome forme l'anneau contractile central et est l'homologue de la tubuline eucaryote ?",
+        options: [
+          "FtsZ",
+          "FtsI / PBP",
+          "SulA",
+          "MinC"
+        ],
+        ans: 0,
+        exp: "FtsZ forme l'anneau contractile central ; FtsI/PBP synthétise le peptidoglycane du septum ; FtsK assure la ségrégation des chromosomes."
+      },
+      {
+        id: 48, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "Quel rôle joue la protéine SulA lors d'une lésion de l'ADN ?",
+        options: [
+          "Elle bloque FtsZ pour empêcher la division avant réparation de l'ADN",
+          "Elle synthétise l'ARN polymérase",
+          "Elle forme les pili sexuels",
+          "Elle accélère la phase stationnaire"
+        ],
+        ans: 0,
+        exp: "SulA bloque FtsZ en cas de lésion de l'ADN afin d'empêcher la division cellulaire avant réparation."
+      },
+      {
+        id: 49, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "En phase exponentielle sur la courbe ln N = f(t) en milieu fermé, que vaut le taux de croissance μ ?",
+        options: [
+          "μ = μmax (vitesse maximale constante)",
+          "μ = 0",
+          "μ < 0",
+          "μ = 1/2"
+        ],
+        ans: 0,
+        exp: "En phase exponentielle, le taux de croissance est maximal et constant (μ = μmax)."
+      },
+      {
+        id: 50, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "Quelle est l'expression du nombre de générations n à partir de N₀ et Nₜ ?",
+        options: [
+          "n = (log Nₜ − log N₀) / log 2 ≈ (log Nₜ − log N₀) / 0,301",
+          "n = Nₜ / N₀",
+          "n = (log N₀ − log Nₜ) / 0,301",
+          "n = 2 · (Nₜ − N₀)"
+        ],
+        ans: 0,
+        exp: "À partir de Nₜ = N₀ · 2ⁿ, on obtient n = (log Nₜ − log N₀) / 0,301."
+      },
+      {
+        id: 51, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "Comment s'expriment le taux de croissance (μ) et le temps de génération (g) ?",
+        options: [
+          "μ = n / t et g = t / n = 1 / μ",
+          "μ = t / n et g = n / t",
+          "μ = 1 / g²",
+          "g = μ / t"
+        ],
+        ans: 0,
+        exp: "μ = n / t et g = t / n = 1 / μ."
+      },
+      {
+        id: 52, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "Lors du dénombrement en UFC sur gélose, quelles boîtes retient-on statistiquement ?",
+        options: [
+          "Uniquement les boîtes contenant entre 30 et 300 colonies",
+          "Toutes les boîtes même avec 1 colonie",
+          "Uniquement les boîtes de plus de 500 colonies",
+          "Les boîtes stériles uniquement"
+        ],
+        ans: 0,
+        exp: "La règle statistique retient uniquement les boîtes contenant entre 30 et 300 colonies."
+      },
+      {
+        id: 53, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "Pourquoi le comptage au microscope sur cellule de Petroff-Hausser ou de Malassez donne-t-il souvent un chiffre supérieur à l'UFC ?",
+        options: [
+          "Parce qu'il compte toutes les cellules (vivantes et mortes), alors que l'UFC ne compte que les cellules viables",
+          "Parce qu'il compte aussi les virus",
+          "Parce que la gélose détruit la moitié des bactéries",
+          "Parce que le microscope est gradué en mL"
+        ],
+        ans: 0,
+        exp: "Les méthodes directes (Petroff-Hausser, Malassez) comptent vivantes et mortes, contrairement aux méthodes indirectes viables (UFC, NPP)."
+      },
+      {
+        id: 54, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "À quelle longueur d'onde mesure-t-on la turbidimétrie (spectrophotométrie) d'une culture bactérienne ?",
+        options: [
+          "600 nm ou 660 nm",
+          "100 nm",
+          "1500 nm",
+          "300 nm"
+        ],
+        ans: 0,
+        exp: "La mesure turbidimétrique (absorbance proportionnelle à la masse aux faibles densités) se fait à 600 nm ou 660 nm."
+      },
+      {
+        id: 55, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "Quelle différence distingue le chémostat du turbidostat en culture continue ?",
+        options: [
+          "Le chémostat fixe le débit par la concentration d'un nutriment limitant ; le turbidostat ajuste le débit via une cellule photoélectrique pour maintenir la turbidité constante",
+          "Le chémostat est un milieu fermé",
+          "Le turbidostat ne mesure pas l'absorbance",
+          "Ils fonctionnent sans alimentation"
+        ],
+        ans: 0,
+        exp: "Chémostat : débit fixé par un nutriment limitant ; Turbidostat : débit ajusté automatiquement pour garder la turbidité constante."
+      },
+      {
+        id: 56, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "short", typeLabel: "Réponse Quiz",
+        q: "Quiz — Cinétique : Une culture passe de 10⁵ à 10⁸ cellules/mL en 4 heures. Donnez n, μ (en h⁻¹) et g (en h).",
+        keywords: ["9,97", "9.96", "10", "2,49", "2.49", "0,40", "0.401"],
+        minHits: 2,
+        exp: "n = (8 − 5) / 0,301 ≈ 9,966 générations ; μ = 9,966 / 4 ≈ 2,49 h⁻¹ ; g = 1 / 2,49 ≈ 0,401 h (~24,1 min)."
+      },
+      {
+        id: 57, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "short", typeLabel: "Réponse Quiz",
+        q: "Quiz — Dénombrement : Pour 0,1 mL ensemencé à la dilution 10⁻³ avec une moyenne de 108,33 colonies, calculez la concentration en UFC/mL.",
+        keywords: ["1,08", "1.08", "10^6", "10⁶", "ufc"],
+        minHits: 2,
+        exp: "C = (108,33 × 10³) / 0,1 = 1,08 × 10⁶ UFC/mL."
+      },
+      {
+        id: 58, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "Que se passe-t-il pendant la phase de déclin (μ < 0) ?",
+        options: [
+          "Mortalité supérieure aux divisions (autolyse enzymatique, épuisement des nutriments, déchets)",
+          "Croissance exponentielle maximale",
+          "Absence de mortalité",
+          "Synthèse continue de nouveaux milieux"
+        ],
+        ans: 0,
+        exp: "En phase de déclin (μ < 0), la mortalité dépasse la division cellulaire, notamment par autolyse enzymatique."
+      },
+      {
+        id: 59, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "tf", typeLabel: "Vrai / Faux",
+        q: "Sur un graphique log N = f(t) en phase exponentielle, la pente vaut μ · log 2 = 0,301 · μ.",
+        options: ["Vrai", "Faux"],
+        ans: 0,
+        exp: "Vrai : la pente sur log N = f(t) vaut 0,301 · μ."
+      },
+      {
+        id: 60, ch: "Ch4", chName: "Ch.4 — Croissance & Cinétique", type: "mcq", typeLabel: "QCM",
+        q: "Quelle méthode indirecte en milieu liquide utilise la méthode de Mac Grady ?",
+        options: [
+          "Le Nombre Le Plus Probable (NPP / MPN)",
+          "La pesée du poids sec à 100 °C",
+          "La coloration de Gram",
+          "La fluorescence à l'orange d'acridine"
+        ],
+        ans: 0,
+        exp: "Le Nombre Le Plus Probable (NPP / MPN, méthode de Mac Grady) est une méthode indirecte de dénombrement en milieu liquide."
+      },
+
+      // CHAPITRE 5 (61 - 75)
+      {
+        id: 61, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Quel est l'intermédiaire clé de la voie d'Entner-Doudoroff ?",
+        options: [
+          "KDPG / CDPG (2-céto-3-désoxy-6-phosphogluconate)",
+          "Fructose 1,6-bisphosphate uniquement",
+          "Citrate",
+          "Oxaloacétate"
+        ],
+        ans: 0,
+        exp: "La voie d'Entner-Doudoroff (chez des Gram- comme Pseudomonas) passe par l'intermédiaire KDPG/CDPG."
+      },
+      {
+        id: 62, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Quel est le bilan net par glucose de la voie d'Entner-Doudoroff ?",
+        options: [
+          "2 pyruvates + 1 ATP + 1 NADH + 1 NADPH",
+          "2 pyruvates + 2 ATP + 2 NADH",
+          "38 ATP",
+          "0 ATP + 0 NADH"
+        ],
+        ans: 0,
+        exp: "La voie d'Entner-Doudoroff produit 2 pyruvates + 1 ATP + 1 NADH + 1 NADPH par glucose."
+      },
+      {
+        id: 63, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Quelle différence fondamentale sépare la respiration anaérobie de la fermentation ?",
+        options: [
+          "La respiration anaérobie possède une chaîne d'électrons, une FPM et un accepteur exogène (NO₃⁻, SO₄²⁻, CO₂, Fe³⁺) ; la fermentation n'a ni chaîne ni FPM et utilise un accepteur endogène",
+          "La fermentation possède une FPM mais pas de pyruvate",
+          "La respiration anaérobie utilise l'O₂",
+          "La fermentation utilise un accepteur exogène"
+        ],
+        ans: 0,
+        exp: "La respiration anaérobie a une chaîne d'électrons, une FPM et un accepteur exogène ; la fermentation n'a ni chaîne ni FPM et utilise un accepteur endogène (pyruvate ou dérivé)."
+      },
+      {
+        id: 64, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Comment se forme l'ATP dans les fermentations ?",
+        options: [
+          "Uniquement par phosphorylation au niveau du substrat (ex. 2 ATP / glucose)",
+          "Par phosphorylation oxydative sur chaîne respiratoire",
+          "Par photophosphorylation chlorophyllienne",
+          "Par décarboxylation du pyruvate"
+        ],
+        ans: 0,
+        exp: "En fermentation, il n'y a ni chaîne respiratoire ni FPM : l'ATP est produit uniquement par phosphorylation au niveau du substrat."
+      },
+      {
+        id: 65, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Quelle voie correspond à NO₃⁻ → NO₂⁻ → N₂O → N₂ ?",
+        options: [
+          "La dénitrification (Pseudomonas, Bacillus, Paracoccus)",
+          "La méthanogenèse",
+          "La fermentation lactique",
+          "La nitratation"
+        ],
+        ans: 0,
+        exp: "La dénitrification est une respiration anaérobie réduisant le nitrate en N₂ via NO₂⁻ et N₂O."
+      },
+      {
+        id: 66, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Chez Escherichia coli, quelle est la différence entre la branche bo et la branche bd ?",
+        options: [
+          "Branche bo (forte aération / phase log) : pompe plus de protons, meilleur rendement ; Branche bd (faible aération / phase stationnaire) : forte affinité pour O₂ mais pompe moins de protons",
+          "Branche bd : pompe plus de protons que bo",
+          "Branche bo : fonctionne sans O₂",
+          "Aucune différence"
+        ],
+        ans: 0,
+        exp: "E. coli utilise la branche bo (meilleur rendement protonique) et la branche bd (très forte affinité pour l'O₂ mais moindre pompage de protons)."
+      },
+      {
+        id: 67, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Qu'est-ce qui caractérise la photosynthèse oxygénique (Cyanobactéries) ?",
+        options: [
+          "Chlorophylle a, PS II (P680) + PS I (P700), donneur = H₂O, libère de l'O₂",
+          "Bactériochlorophylle, 1 photosystème, donneur = H₂S, pas d'O₂ libéré",
+          "Bactériorhodopsine sans chlorophylle",
+          "Oxydation du fer à l'obscurité"
+        ],
+        ans: 0,
+        exp: "La photosynthèse oxygénique (cyanobactéries) utilise H₂O et libère de l'O₂."
+      },
+      {
+        id: 68, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Comment fonctionne la phototrophie à la rhodopsine chez Halobacterium salinarum ?",
+        options: [
+          "Pas de chlorophylle : la bactériorhodopsine agit comme une pompe à protons activée par la lumière",
+          "Deux photosystèmes et libération d'O₂",
+          "Réduction du sulfate en H₂S",
+          "Fermentation propionique"
+        ],
+        ans: 0,
+        exp: "Chez Halobacterium salinarum, la bactériorhodopsine pompe des protons sous l'action de la lumière."
+      },
+      {
+        id: 69, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Quelles sont les deux étapes des bactéries nitrifiantes ?",
+        options: [
+          "Nitrosantes (NH₃ → NO₂⁻, Nitrosomonas) et Nitratantes (NO₂⁻ → NO₃⁻, Nitrobacter)",
+          "Glycolyse et fermentation alcoolique",
+          "Sulfato-réduction et méthanogenèse",
+          "Photosynthèse et sporulation"
+        ],
+        ans: 0,
+        exp: "Nitrosation : NH₃ → NO₂⁻ (Nitrosomonas) ; Nitratation : NO₂⁻ → NO₃⁻ (Nitrobacter)."
+      },
+      {
+        id: 70, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "tf", typeLabel: "Vrai / Faux",
+        q: "La voie des pentoses phosphates fournit des précurseurs (Ribose 5-P, Érythrose 4-P) et du NADPH.",
+        options: ["Vrai", "Faux"],
+        ans: 0,
+        exp: "Vrai : elle produit du NADPH et des précurseurs (ribose-5-P, érythrose-4-P)."
+      },
+      {
+        id: 71, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "short", typeLabel: "Réponse Quiz",
+        q: "Quiz — Bilan ATP : Comparez le bilan théorique maximal d'ATP par mole de glucose en respiration aérobie (38 ATP) et en fermentation (2 ATP).",
+        keywords: ["38", "2", "respiration", "fermentation", "krebs", "substrat", "oxydative"],
+        minHits: 3,
+        exp: "Respiration aérobie : 38 ATP théoriques/glucose (glycolyse + décarboxylation du pyruvate + 2 tours de Krebs + phosphorylation oxydative). Fermentation : 2 ATP/glucose (phosphorylation au niveau du substrat uniquement)."
+      },
+      {
+        id: 72, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Quel genre est cité pour la sulfato-réduction (SO₄²⁻ → H₂S) ?",
+        options: [
+          "Desulfovibrio",
+          "Lactobacillus",
+          "Rhizobium",
+          "Streptococcus"
+        ],
+        ans: 0,
+        exp: "Desulfovibrio réalise la sulfato-réduction (SO₄²⁻ → H₂S)."
+      },
+      {
+        id: 73, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Quel est l'accepteur final d'électrons en respiration aérobie ?",
+        options: [
+          "Le dioxygène (O₂)",
+          "Le pyruvate",
+          "Le lactate",
+          "L'éthanol"
+        ],
+        ans: 0,
+        exp: "En respiration aérobie, l'accepteur final est le dioxygène (O₂)."
+      },
+      {
+        id: 74, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Quelles bactéries sont associées à la fermentation lactique ?",
+        options: [
+          "Lactobacillus et Streptococcus",
+          "Archaea méthanogènes",
+          "Cyanobactéries",
+          "Thiobacillus ferrooxidans"
+        ],
+        ans: 0,
+        exp: "Lactobacillus et Streptococcus effectuent la fermentation lactique."
+      },
+      {
+        id: 75, ch: "Ch5", chName: "Ch.5 — Métabolisme", type: "mcq", typeLabel: "QCM",
+        q: "Quel mécanisme utilisent les bactéries sulfureuses pourpres pour produire du NAD(P)H ?",
+        options: [
+          "Le flux inverse d'électrons",
+          "La réplication semi-conservative",
+          "La lyse par endolysine",
+          "La décarboxylation du NAM"
+        ],
+        ans: 0,
+        exp: "Les bactéries pourpres utilisent le flux inverse d'électrons pour le NAD(P)H."
+      },
+
+      // CHAPITRE 6 (76 - 88)
+      {
+        id: 76, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "Quel rôle jouent l'ADN gyrase et la reverse-gyrase ?",
+        options: [
+          "ADN gyrase : surenroulement négatif ; Reverse-gyrase (chez hyperthermophiles) : supertours positifs protégeant l'ADN de la dénaturation thermique",
+          "Reverse-gyrase : surenroulement négatif ; ADN gyrase : uniquement chez les virus",
+          "Toutes deux coupent l'ARNm",
+          "Aucune n'agit sur l'ADN"
+        ],
+        ans: 0,
+        exp: "L'ADN gyrase (topoisomérase II) induit un surenroulement négatif ; la reverse-gyrase chez les hyperthermophiles crée des supertours positifs protecteurs."
+      },
+      {
+        id: 77, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "Quel est le rôle de l'ADN polymérase I lors de la réplication procaryote ?",
+        options: [
+          "Éliminer les amorces ARN via son activité exonucléase 5'→3' et remplacer par de l'ADN",
+          "Ouvrir oriC avec de l'ATP",
+          "Synthétiser le répresseur lac",
+          "Former la paroi"
+        ],
+        ans: 0,
+        exp: "L'ADN polymérase I élimine les amorces ARN (exonucléase 5'→3') et remplace par de l'ADN ; l'ADN ligase scelle les fragments d'Okazaki."
+      },
+      {
+        id: 78, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "Lors de la transcription, quel est le rôle du facteur sigma (σ) ?",
+        options: [
+          "Reconnaître la boîte -35 (5'-TTGACA-3') et ouvrir la double hélice à la boîte -10 / Pribnow (5'-TATAAT-3')",
+          "Traduire le codon STOP",
+          "Dégrader l'ADN chromosomique",
+          "Transférer le plasmide F"
+        ],
+        ans: 0,
+        exp: "Le facteur σ reconnaît la boîte -35 et ouvre l'ADN au niveau de la boîte -10 (Pribnow)."
+      },
+      {
+        id: 79, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "Quelle séquence est reconnue par le ribosome en amont du codon d'initiation AUG ?",
+        options: [
+          "La séquence Shine-Dalgarno (5'-AGGAGG-3')",
+          "La boîte -35 (5'-TTGACA-3')",
+          "La boîte de Pribnow (5'-TATAAT-3')",
+          "Le codon UGA"
+        ],
+        ans: 0,
+        exp: "Le ribosome reconnaît la séquence Shine-Dalgarno (5'-AGGAGG-3') en amont du codon d'initiation AUG (fMet)."
+      },
+      {
+        id: 80, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "Quel est l'état de l'opéron lactose (lac - inductible) sans inducteur et avec allolactose ?",
+        options: [
+          "Sans effecteur : répresseur (lacI) actif fixé à l'opérateur (OFF) ; Avec allolactose (inducteur) : répresseur inactivé (ON)",
+          "Sans effecteur : ON ; Avec allolactose : OFF",
+          "Toujours OFF",
+          "Répressible par le tryptophane"
+        ],
+        ans: 0,
+        exp: "L'opéron lac est inductible : l'allolactose inactive le répresseur lacI et active l'expression (ON)."
+      },
+      {
+        id: 81, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "Quel est le fonctionnement de l'opéron tryptophane (trp - répressible) en présence de tryptophane ?",
+        options: [
+          "Le tryptophane (corépresseur) active le répresseur → OFF",
+          "Le tryptophane inactive le répresseur → ON",
+          "Sans tryptophane, l'apo-répresseur est actif → OFF",
+          "Il est inductible par le lactose"
+        ],
+        ans: 0,
+        exp: "L'opéron trp est répressible : sans tryptophane, l'apo-répresseur est inactif (ON) ; avec tryptophane, le répresseur est actif (OFF)."
+      },
+      {
+        id: 82, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "Quel type de lésion produisent les UV (260 nm) sur l'ADN ?",
+        options: [
+          "Des dimères de thymine (T–T)",
+          "Des liaisons éther",
+          "Des capsides virales",
+          "Des endospores"
+        ],
+        ans: 0,
+        exp: "Les UV (260 nm) provoquent la formation de dimères de thymine (T–T)."
+      },
+      {
+        id: 83, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "Quel est le principe du test d'Ames ?",
+        options: [
+          "Utiliser des souches auxotrophes His⁻ de Salmonella typhimurium et mesurer la réversion vers His⁺ sur milieu sans histidine",
+          "Mesurer la résistance à la pénicilline chez les Archaea",
+          "Compter les flagelles polaires",
+          "Mesurer la pénétration virale"
+        ],
+        ans: 0,
+        exp: "Le test d'Ames mesure le taux de réversion de souches His⁻ vers His⁺ chez Salmonella typhimurium sur milieu sans histidine."
+      },
+      {
+        id: 84, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "Quel transfert génétique horizontal est sensible à la DNase (bloqué par hydrolyse de l'ADN nu) ?",
+        options: [
+          "La transformation",
+          "La conjugaison",
+          "La transduction",
+          "Aucun des trois"
+        ],
+        ans: 0,
+        exp: "La transformation implique l'absorption d'ADN nu dans le milieu, elle est donc sensible à la DNase (contrairement à la conjugaison et à la transduction)."
+      },
+      {
+        id: 85, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "À quoi correspond la transduction spécialisée (ex. phage λ : gal / bio) ?",
+        options: [
+          "À une erreur d'excision d'un prophage intégré emportant des gènes bactériens voisins",
+          "À une erreur d'empaquetage lytique quelconque",
+          "À un contact par pilus sexuel",
+          "À la capture d'ADN libre"
+        ],
+        ans: 0,
+        exp: "La transduction spécialisée résulte d'une excision anormale d'un prophage (ex. phage λ : gal / bio)."
+      },
+      {
+        id: 86, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "short", typeLabel: "Réponse Quiz",
+        q: "Quiz — Croisement F' : Lors d'un croisement F' lac⁺ Leu⁺ Strˢ × F⁻ lac⁻ Leu⁻ Strʳ, quel est le résultat pour la bactérie réceptrice ?",
+        keywords: ["f'", "lac", "merozygote", "plasmide", "leu-", "strr"],
+        minHits: 2,
+        exp: "Transfert du plasmide F'lac⁺ : la receveuse devient mérozygote (F'lac⁺ / lac⁻) et reste Leu⁻ Strʳ."
+      },
+      {
+        id: 87, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "mcq", typeLabel: "QCM",
+        q: "Quelle différence distingue une transition d'une transversion ?",
+        options: [
+          "Transition : Purine ↔ Purine ou Pyrimidine ↔ Pyrimidine ; Transversion : Purine ↔ Pyrimidine",
+          "Transition : Purine ↔ Pyrimidine ; Transversion : Purine ↔ Purine",
+          "La transition supprime tout le chromosome",
+          "Aucune différence"
+        ],
+        ans: 0,
+        exp: "Transition : échange entre deux purines ou deux pyrimidines ; Transversion : échange entre une purine et une pyrimidine."
+      },
+      {
+        id: 88, ch: "Ch6", chName: "Ch.6 — Génétique & Transferts", type: "tf", typeLabel: "Vrai / Faux",
+        q: "Dans le tube en U avec filtre, la conjugaison est bloquée (contact impossible), tandis que la transduction n'est pas bloquée (le phage traverse le filtre).",
+        options: ["Vrai", "Faux"],
+        ans: 0,
+        exp: "Vrai : le filtre empêche le contact physique nécessaire à la conjugaison, mais laisse passer le bactériophage."
+      },
+
+      // CHAPITRE 7 (89 - 100)
+      {
+        id: 89, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "mcq", typeLabel: "QCM",
+        q: "Pourquoi le +ssARN purifié (Groupe IV) est-il infectieux seul, contrairement au -ssARN purifié (Groupe V) ?",
+        options: [
+          "Le +ssARN est directement lu comme ARNm, alors que le -ssARN nécessite une ARN polymérase ARN-dépendante virale embarquée",
+          "Le -ssARN est de l'ADN double brin",
+          "Le +ssARN possède une capside",
+          "Le -ssARN est traduit directement en ADN"
+        ],
+        ans: 0,
+        exp: "Piège classique : +ssARN (Groupe IV) = infectieux seul ; -ssARN (Groupe V) = non infectieux seul."
+      },
+      {
+        id: 90, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "mcq", typeLabel: "QCM",
+        q: "Pourquoi les virus enveloppés sont-ils fragiles et sensibles à l'éther, à l'alcool et à la chaleur ?",
+        options: [
+          "Parce que leur enveloppe (péplos) est une bicouche lipidique issue des membranes de l'hôte",
+          "Parce qu'ils n'ont pas de génome",
+          "Parce qu'ils possèdent un peptidoglycane épais",
+          "Parce qu'ils sont des bactéries"
+        ],
+        ans: 0,
+        exp: "Les solvants lipidiques (éther, alcool) altèrent l'enveloppe lipidique des virus enveloppés, les rendant plus fragiles que les virus nus."
+      },
+      {
+        id: 91, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "mcq", typeLabel: "QCM",
+        q: "À quels groupes de Baltimore appartiennent les Rétrovirus (VIH) et l'Hépatite B (Hepadnaviridae) ?",
+        options: [
+          "Groupe VI (+ssARN-RT) pour les Rétrovirus ; Groupe VII (dsADN-RT) pour l'Hépatite B",
+          "Groupe I pour les deux",
+          "Groupe III pour le VIH ; Groupe V pour l'Hépatite B",
+          "Groupe II pour les deux"
+        ],
+        ans: 0,
+        exp: "Groupe VI : +ssARN-RT (Rétrovirus / VIH) ; Groupe VII : dsADN-RT (Hépatite B)."
+      },
+      {
+        id: 92, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "mcq", typeLabel: "QCM",
+        q: "Quel groupe de Baltimore correspond aux virus à génome dsARN (ex. Reoviridae / Rotavirus) ?",
+        options: [
+          "Groupe III",
+          "Groupe II",
+          "Groupe V",
+          "Groupe VI"
+        ],
+        ans: 0,
+        exp: "Groupe III : dsARN (transcription du brin (-) par une ARN polymérase ARN-dépendante virale)."
+      },
+      {
+        id: 93, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "mcq", typeLabel: "QCM",
+        q: "Quelles sont les 6 étapes du cycle d'infection viral dans l'ordre ?",
+        options: [
+          "1. Attachement (Adsorption) → 2. Pénétration → 3. Décapsidation → 4. Réplication & Expression → 5. Assemblage → 6. Libération",
+          "1. Libération → 2. Assemblage → 3. Réplication → 4. Décapsidation → 5. Pénétration → 6. Attachement",
+          "1. Décapsidation → 2. Pénétration → 3. Attachement → 4. Libération → 5. Assemblage → 6. Réplication",
+          "1. Pénétration → 2. Libération → 3. Attachement → 4. Réplication → 5. Décapsidation → 6. Assemblage"
+        ],
+        ans: 0,
+        exp: "Les 6 étapes sont : attachement, pénétration, décapsidation, réplication & expression, assemblage et libération."
+      },
+      {
+        id: 94, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "mcq", typeLabel: "QCM",
+        q: "Lors de la lyse par un bactériophage virulent, quel est le rôle de l'holine et de l'endolysine ?",
+        options: [
+          "Holine : forme des pores dans la membrane plasmique ; Endolysine : hydrolyse le peptidoglycane de la paroi",
+          "Endolysine : réplique l'ADN viral ; Holine : forme la capside",
+          "Holine : intègre le prophage",
+          "Elles agissent uniquement sur l'ARN"
+        ],
+        ans: 0,
+        exp: "L'holine forme des pores membranaires et l'endolysine dégrade le peptidoglycane, entraînant la lyse bactérienne."
+      },
+      {
+        id: 95, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "mcq", typeLabel: "QCM",
+        q: "Comment se maintient le cycle lysogène d'un phage tempéré (ex. λ) et quel est l'effet des UV via RecA ?",
+        options: [
+          "Intégration en prophage ; le répresseur cI bloque les gènes lytiques ; sous UV, RecA clive le répresseur cI → bascule lytique",
+          "Le répresseur cI déclenche la lyse en permanence",
+          "Les UV empêchent l'intégration du prophage",
+          "Il n'y a pas de répresseur cI"
+        ],
+        ans: 0,
+        exp: "Le répresseur cI maintient la répression des gènes lytiques ; l'induction par les UV active RecA qui clive cI et déclenche la bascule lytique."
+      },
+      {
+        id: 96, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "mcq", typeLabel: "QCM",
+        q: "Sur quels récepteurs des lymphocytes T4 se fixe la glycoprotéine gp120 du VIH ?",
+        options: [
+          "CD4 + CCR5/CXCR4",
+          "Lipide A + Antigène O",
+          "FtsZ + FtsI",
+          "Bactériorhodopsine"
+        ],
+        ans: 0,
+        exp: "L'attachement du VIH implique gp120 sur CD4 + CCR5/CXCR4 des lymphocytes T4."
+      },
+      {
+        id: 97, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "mcq", typeLabel: "QCM",
+        q: "Par quel mécanisme se libèrent généralement les virus enveloppés ?",
+        options: [
+          "Par bourgeonnement (à travers les membranes de l'hôte)",
+          "Uniquement par conjugaison",
+          "Par sporulation",
+          "Par hydrolyse du peptidoglycane"
+        ],
+        ans: 0,
+        exp: "Les virus enveloppés se libèrent par bourgeonnement, tandis que les virus nus et phages virulents sortent généralement par lyse cellulaire."
+      },
+      {
+        id: 98, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "mcq", typeLabel: "QCM",
+        q: "Quels virus géants sont cités comme exceptions de taille (20–300 nm habituellement) ?",
+        options: [
+          "Mimivirus (400 nm) et Pandoravirus (1 µm)",
+          "Poliovirus et Rotavirus",
+          "Grippe et Rage",
+          "Phage T4 et Phage λ"
+        ],
+        ans: 0,
+        exp: "Mimivirus (400 nm) et Pandoravirus (1 µm) sont des exceptions de taille par rapport à la plage habituelle de 20 à 300 nm."
+      },
+      {
+        id: 99, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "short", typeLabel: "Réponse Quiz",
+        q: "Quiz — Virus V1 et V2 : V1 est inactivé par l'éther et son ssARN purifié n'est pas infectieux seul ; V2 résiste à l'éther et son ssARN purifié est infectieux seul. Identifiez leur structure et leur groupe de Baltimore.",
+        keywords: ["enveloppe", "nu", "groupe v", "groupe iv", "ssarn", "ether"],
+        minHits: 3,
+        exp: "V1 : virus enveloppé (sensible à l'éther, bourgeonnement) à -ssARN (Groupe V). V2 : virus nu (résistant à l'éther, lyse) à +ssARN (Groupe IV)."
+      },
+      {
+        id: 100, ch: "Ch7", chName: "Ch.7 — Virologie & Bactériophages", type: "tf", typeLabel: "Vrai / Faux",
+        q: "Un virion possède soit de l'ADN, soit de l'ARN (jamais les deux en même temps).",
+        options: ["Vrai", "Faux"],
+        ans: 0,
+        exp: "Vrai : le génome viral est constitué soit d'ADN, soit d'ARN."
+      }
+    ];
+
+    /**
+     * État du Quiz
+     */
+    const quizState = {
+      filter: "all",
+      answers: {}, // id -> { status: "correct" | "partial" | "wrong", chosen?: number, text?: string, hits?: number }
+      confirmReset: false
+    };
+
+    /**
+     * Affiche un message inline dans le tableau de bord
+     */
+    function setNotice(msg, level = "info") {
+      const box = document.getElementById("noticeBox");
+      box.className = "mt-4 rounded-xl border px-4 py-3 text-sm font-medium";
+      if (level === "warn") {
+        box.classList.add("bg-amber-50", "border-amber-300", "text-amber-900");
+      } else if (level === "success") {
+        box.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-900");
+      } else {
+        box.classList.add("bg-blue-50", "border-blue-200", "text-blue-900");
+      }
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function clearNotice() {
+      const box = document.getElementById("noticeBox");
+      box.classList.add("hidden");
+      box.textContent = "";
+    }
+
+    /**
+     * Normalise un texte pour l'évaluation souple des mots-clés
+     */
+    function normalizeText(input) {
+      return String(input || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9+²³⁴⁵⁶⁷⁸⁹⁻⁺/.,\s-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    /**
+     * Met à jour le score, le compteur de réponses, la précision et la barre de progression
+     */
+    function updateDashboard() {
+      const total = QUIZ_QUESTIONS.length;
+      let correct = 0;
+      let answered = 0;
+
+      for (const q of QUIZ_QUESTIONS) {
+        const res = quizState.answers[q.id];
+        if (res) {
+          answered++;
+          if (res.status === "correct") correct++;
+        }
+      }
+
+      const acc = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+      const pct = Math.round((answered / total) * 100);
+
+      document.getElementById("statScore").textContent = `${correct} / ${total}`;
+      document.getElementById("statAnswered").textContent = `${answered} / ${total}`;
+      document.getElementById("statAccuracy").textContent = `${acc}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    /**
+     * Filtre les questions selon le chapitre ou l'état de réponse
+     */
+    function matchesFilter(q) {
+      const res = quizState.answers[q.id];
+      if (quizState.filter === "all") return true;
+      if (quizState.filter === "unanswered") return !res;
+      if (quizState.filter === "wrong") return Boolean(res && res.status !== "correct");
+      return q.ch === quizState.filter;
+    }
+
+    /**
+     * Synchronise les boutons de filtre actifs
+     */
+    function updateFilterButtons() {
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const isActive = btn.dataset.filter === quizState.filter;
+        btn.className = isActive
+          ? "filter-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-700 text-white border border-teal-700 transition"
+          : "filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-teal-50 hover:border-teal-600 transition";
+      });
+    }
+
+    /**
+     * Rend la grille de navigation rapide (1 à 100)
+     */
+    function renderJumpGrid() {
+      const grid = document.getElementById("jumpGrid");
+      grid.innerHTML = "";
+
+      for (const q of QUIZ_QUESTIONS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = q.id;
+        btn.className = "py-1 rounded-md text-xs font-bold border transition text-center";
+
+        const res = quizState.answers[q.id];
+        if (!res) {
+          btn.classList.add("bg-slate-50", "text-slate-700", "border-slate-200", "hover:border-blue-500");
+        } else if (res.status === "correct") {
+          btn.classList.add("bg-emerald-100", "text-emerald-800", "border-emerald-300");
+        } else {
+          btn.classList.add("bg-rose-100", "text-rose-800", "border-rose-300");
+        }
+
+        btn.addEventListener("click", () => {
+          if (!matchesFilter(q)) {
+            quizState.filter = "all";
+            updateFilterButtons();
+            renderQuiz();
+          }
+          const el = document.getElementById(`quiz-q-${q.id}`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        grid.appendChild(btn);
+      }
+    }
+
+    /**
+     * Traite une réponse QCM ou Vrai/Faux
+     */
+    function selectOption(q, idx) {
+      clearNotice();
+      quizState.confirmReset = false;
+      quizState.answers[q.id] = {
+        status: idx === q.ans ? "correct" : "wrong",
+        chosen: idx
+      };
+      renderQuiz();
+      renderJumpGrid();
+      updateDashboard();
+    }
+
+    /**
+     * Évalue une réponse courte par mots-clés
+     */
+    function submitShort(q) {
+      const ta = document.getElementById(`short-input-${q.id}`);
+      const raw = ta ? ta.value : "";
+      const norm = normalizeText(raw);
+
+      if (norm.length < 3) {
+        setNotice(`Question ${q.id} : veuillez saisir une réponse avant de valider.`, "warn");
+        return;
+      }
+
+      clearNotice();
+      quizState.confirmReset = false;
+
+      let hits = 0;
+      for (const kw of q.keywords) {
+        if (norm.includes(normalizeText(kw))) hits++;
+      }
+
+      let status = "wrong";
+      if (hits >= q.minHits) {
+        status = "correct";
+      } else if (hits > 0) {
+        status = "partial";
+      }
+
+      quizState.answers[q.id] = {
+        status,
+        text: raw,
+        hits
+      };
+
+      renderQuiz();
+      renderJumpGrid();
+      updateDashboard();
+    }
+
+    /**
+     * Réinitialise une question individuelle
+     */
+    function retrySingle(id) {
+      clearNotice();
+      quizState.confirmReset = false;
+      delete quizState.answers[id];
+      renderQuiz();
+      renderJumpGrid();
+      updateDashboard();
+    }
+
+    /**
+     * Rend la liste des questions affichées
+     */
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      const items = QUIZ_QUESTIONS.filter(matchesFilter);
+      document.getElementById("statVisible").textContent = String(items.length);
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center text-slate-500 font-semibold">
+            Aucune question ne correspond à ce filtre.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      for (const q of items) {
+        const res = quizState.answers[q.id];
+        const card = document.createElement("article");
+        card.id = `quiz-q-${q.id}`;
+        card.className = "quiz-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6";
+
+        const head = document.createElement("div");
+        head.className = "flex flex-wrap items-center justify-between gap-2 mb-3";
+        head.innerHTML = `
+          <span class="text-sm font-extrabold text-teal-800">Question ${q.id} / 100</span>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">${q.chName}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${q.typeLabel}</span>
+          </div>
+        `;
+        card.appendChild(head);
+
+        const prompt = document.createElement("p");
+        prompt.className = "text-base sm:text-lg font-bold text-slate-900 mb-4";
+        prompt.textContent = q.q;
+        card.appendChild(prompt);
+
+        if (q.type === "mcq" || q.type === "tf") {
+          const optsList = document.createElement("div");
+          optsList.className = "space-y-2";
+
+          q.options.forEach((optText, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.disabled = Boolean(res);
+
+            let cls = "w-full text-left px-4 py-3 rounded-xl border text-sm sm:text-base transition flex items-start gap-3 ";
+            if (!res) {
+              cls += "bg-slate-50 border-slate-200 hover:bg-teal-50 hover:border-teal-600 cursor-pointer";
+            } else if (idx === q.ans) {
+              cls += "bg-emerald-50 border-emerald-300 text-emerald-900 font-bold";
+            } else if (idx === res.chosen) {
+              cls += "bg-rose-50 border-rose-300 text-rose-900 font-bold";
+            } else {
+              cls += "bg-slate-50/70 border-slate-200 text-slate-500";
+            }
+            btn.className = cls;
+
+            const keySpan = document.createElement("span");
+            keySpan.className = "font-extrabold text-teal-800 shrink-0";
+            keySpan.textContent = q.type === "tf" ? (idx === 0 ? "V" : "F") : letters[idx];
+
+            const labelSpan = document.createElement("span");
+            labelSpan.textContent = optText;
+
+            btn.appendChild(keySpan);
+            btn.appendChild(labelSpan);
+            btn.addEventListener("click", () => selectOption(q, idx));
+            optsList.appendChild(btn);
+          });
+
+          card.appendChild(optsList);
+        } else {
+          const shortBox = document.createElement("div");
+          shortBox.className = "space-y-3";
+
+          const ta = document.createElement("textarea");
+          ta.id = `short-input-${q.id}`;
+          ta.rows = 3;
+          ta.placeholder = "Rédigez votre réponse ici (notions clés, calculs, explications)...";
+          ta.className = "w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600";
+          ta.value = res && res.text ? res.text : "";
+
+          const valBtn = document.createElement("button");
+          valBtn.type = "button";
+          valBtn.textContent = "Valider ma réponse";
+          valBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-teal-700 text-white hover:bg-teal-800 transition";
+          valBtn.addEventListener("click", () => submitShort(q));
+
+          shortBox.appendChild(ta);
+          shortBox.appendChild(valBtn);
+          card.appendChild(shortBox);
+        }
+
+        if (res) {
+          const fb = document.createElement("div");
+          fb.className = "mt-4 rounded-xl border p-4 text-sm ";
+          let titleText = "";
+
+          if (res.status === "correct") {
+            fb.className += "bg-emerald-50 border-emerald-200 text-emerald-950";
+            titleText = "Correct !";
+          } else if (res.status === "partial") {
+            fb.className += "bg-amber-50 border-amber-200 text-amber-950";
+            titleText = `Réponse partielle (${res.hits}/${q.minHits} critères clés repérés)`;
+          } else {
+            fb.className += "bg-rose-50 border-rose-200 text-rose-950";
+            titleText = "Incorrect.";
+          }
+
+          fb.innerHTML = `<div class="font-extrabold mb-1">${titleText}</div><div>${q.exp}</div>`;
+
+          const retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.textContent = "Réessayer cette question";
+          retryBtn.className = "mt-3 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition";
+          retryBtn.addEventListener("click", () => retrySingle(q.id));
+
+          fb.appendChild(retryBtn);
+          card.appendChild(fb);
+        }
+
+        container.appendChild(card);
+      }
+    }
+
+    // Événements de filtrage
+    document.getElementById("filterButtons").addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      clearNotice();
+      quizState.confirmReset = false;
+      quizState.filter = btn.dataset.filter;
+      updateFilterButtons();
+      renderQuiz();
+    });
+
+    // Réinitialisation globale en deux étapes via message inline
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      if (Object.keys(quizState.answers).length === 0) {
+        setNotice("Aucune réponse enregistrée à réinitialiser.", "info");
+        return;
+      }
+      if (!quizState.confirmReset) {
+        quizState.confirmReset = true;
+        setNotice("Cliquez à nouveau sur « Réinitialiser tout » pour effacer toutes vos réponses et remettre le score à zéro.", "warn");
+        return;
+      }
+      quizState.confirmReset = false;
+      quizState.answers = {};
+      renderQuiz();
+      renderJumpGrid();
+      updateDashboard();
+      setNotice("Le quiz et le score ont été réinitialisés.", "success");
+    });
+
+    // Modale de code iframe
+    const embedModal = document.getElementById("embedModal");
+    const embedSnippet = document.getElementById("embedSnippet");
+    const copyStatus = document.getElementById("copyStatus");
+
+    embedSnippet.textContent =
+      '<iframe src="quiz_microbiologie_svi_s3_100q.html" width="100%" height="960" style="border:none;border-radius:16px;" loading="lazy"></iframe>';
+
+    function showEmbedModal() {
+      copyStatus.classList.add("hidden");
+      copyStatus.textContent = "";
+      embedModal.classList.remove("hidden");
+    }
+
+    function hideEmbedModal() {
+      embedModal.classList.add("hidden");
+    }
+
+    document.getElementById("openEmbedModal").addEventListener("click", showEmbedModal);
+    document.getElementById("closeEmbedModal").addEventListener("click", hideEmbedModal);
+    document.getElementById("doneEmbedBtn").addEventListener("click", hideEmbedModal);
+
+    embedModal.addEventListener("click", (e) => {
+      if (e.target === embedModal) hideEmbedModal();
+    });
+
+    document.getElementById("copyEmbedBtn").addEventListener("click", () => {
+      const code = embedSnippet.textContent;
+      let ok = false;
+      try {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = code;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "absolute";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(tempArea);
+      } catch (e) {
+        ok = false;
+      }
+
+      copyStatus.classList.remove("hidden");
+      if (ok) {
+        copyStatus.className = "text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2";
+        copyStatus.textContent = "Code iframe copié avec succès.";
+      } else {
+        copyStatus.className = "text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2";
+        copyStatus.textContent = "Copiez manuellement le code iframe affiché ci-dessus.";
+      }
+    });
+
+    // Démarrage initial
+    renderQuiz();
+    renderJumpGrid();
+    updateDashboard();
+  </script>
+</body>
+</html>

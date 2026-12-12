@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TD Atomistique et Liaisons Chimiques (BCG-S1) — Simulation Interactive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            chem: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              600: '#4338ca',
+              700: '#3730a3',
+              800: '#312e81',
+              900: '#1e1b4b',
+            },
+            tealchem: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .anim-reveal {
+      animation: fadeSlideIn 0.2s ease-out forwards;
+    }
+
+    .chem-formula {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+    }
+
+    sub, sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+
+    sup {
+      top: -0.45em;
+    }
+
+    sub {
+      bottom: -0.22em;
+    }
+
+    textarea.student-answer {
+      min-height: 165px;
+      line-height: 1.65;
+      resize: vertical;
+      direction: ltr;
+      text-align: left;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-chem-100 selection:text-chem-900">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Sticky Academic Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-chem-50 text-chem-800 border border-chem-200">
+                Département de Chimie • Faculté Pluridisciplinaire / Nador
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tealchem-50 text-tealchem-800 border border-tealchem-200">
+                BCG-S1 • Pr. A. EL AATIAOUI
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              TD Atomistique et Liaisons Chimiques — Simulation &amp; Correction Détaillée
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Rédigez chaque réponse <strong>en détail</strong> (formules, étapes de calcul, unités, justifications) pour obtenir l&#39;évaluation diagnostique et la correction complète.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 self-start lg:self-center">
+            <button
+              id="openEmbedBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              <span>Code d&#39;intégration</span>
+            </button>
+
+            <button
+              id="resetAllBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Réinitialiser tout</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scoreboard & Progress Bar -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-3">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Moyenne / 20</div>
+              <div class="text-lg sm:text-xl font-extrabold text-chem-700">
+                <span id="scoreOn20">0.0</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-400">/ 20</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Points cumulés</div>
+              <div class="text-lg sm:text-xl font-extrabold text-tealchem-700">
+                <span id="earnedPts">0</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-400">/ <span id="maxPts">0</span> pts</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Questions corrigées</div>
+              <div class="text-lg sm:text-xl font-extrabold text-slate-800">
+                <span id="gradedQuestions">0</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-400">/ <span id="totalQuestions">0</span></span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">À améliorer</div>
+              <div class="text-lg sm:text-xl font-extrabold text-amber-600">
+                <span id="toImproveCount">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span>Progression globale de la simulation</span>
+            <span id="progressText" class="font-bold text-slate-700">0 %</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+            <div
+              id="progressFill"
+              class="h-full bg-gradient-to-r from-chem-600 to-tealchem-600 rounded-full transition-all duration-300"
+              style="width: 0%;"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Filters & Quick Jump Navigation -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-2">
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtres des séries et états">
+          <button
+            type="button"
+            data-filter="ALL"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-chem-700 text-white shadow-xs transition cursor-pointer"
+          >
+            Toutes les séries (<span id="fCountAll">0</span>)
+          </button>
+          <button
+            type="button"
+            data-filter="S1"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Série 1 (<span id="fCountS1">0</span>)
+          </button>
+          <button
+            type="button"
+            data-filter="S2"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Série 2 (<span id="fCountS2">0</span>)
+          </button>
+          <button
+            type="button"
+            data-filter="S3"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Série 3 (<span id="fCountS3">0</span>)
+          </button>
+          <button
+            type="button"
+            data-filter="S4"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Série 4 (<span id="fCountS4">0</span>)
+          </button>
+          <span class="hidden sm:inline-block h-5 w-px bg-slate-200 mx-1"></span>
+          <button
+            type="button"
+            data-filter="UNGRADED"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer"
+          >
+            Non corrigées (<span id="fCountUngraded">0</span>)
+          </button>
+          <button
+            type="button"
+            data-filter="IMPROVE"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 transition cursor-pointer"
+          >
+            À améliorer (<span id="fCountImprove">0</span>)
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <div class="text-[11px] font-medium text-slate-500 mb-2">
+            Navigation rapide par question / exercice :
+          </div>
+          <div id="quickJumpContainer" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Questions List -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 flex-1">
+      <div id="statusFilterBar" class="mb-4 flex items-center justify-between text-xs sm:text-sm text-slate-600 bg-slate-100/80 border border-slate-200/70 rounded-xl px-4 py-2.5">
+        <span>Affichage de <strong id="visibleCount" class="text-slate-900">0</strong> question(s) / exercice(s).</span>
+        <button id="clearFilterBtn" type="button" class="hidden text-chem-700 hover:underline font-semibold cursor-pointer">
+          Afficher toutes les séries
+        </button>
+      </div>
+
+      <div id="questionsContainer" class="space-y-6"></div>
+
+      <div id="emptyStateBox" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center">
+        <h2 class="text-base font-bold text-slate-800 mb-1">Aucune question ne correspond à ce filtre</h2>
+        <p class="text-sm text-slate-500 mb-4">Revenez à l&#39;affichage de toutes les séries pour continuer votre simulation.</p>
+        <button
+          id="emptyResetBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-chem-700 hover:bg-chem-800 text-white transition cursor-pointer"
+        >
+          Afficher toutes les séries
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <div>TD Atomistique et Liaisons Chimiques (BCG-S1) — Séries N° 1, 2, 3 &amp; 4</div>
+        <div>Simulation interactive avec évaluation détaillée et correction pas à pas</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Embed Modal -->
+  <div
+    id="embedModal"
+    class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="embedTitle"
+  >
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl">
+      <div class="flex items-start justify-between gap-4 pb-3 border-b border-slate-100">
+        <div>
+          <h2 id="embedTitle" class="text-lg font-bold text-slate-900">Intégrer la simulation sur votre site web</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Placez ce fichier HTML autonome sur votre serveur ou hébergement web, puis copiez le code <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-800">&lt;iframe&gt;</code> ci-dessous.
+          </p>
+        </div>
+        <button
+          id="closeEmbedTop"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          aria-label="Fermer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <label for="iframeSnippetTextarea" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Code HTML (&lt;iframe&gt;)
+        </label>
+        <textarea
+          id="iframeSnippetTextarea"
+          readonly
+          rows="4"
+          class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:outline-none focus:border-chem-600"
+        >&lt;iframe src="td_atomistique_liaisons_chimiques_bcg_s1.html" width="100%" height="1000" style="border:0; border-radius:16px;" loading="lazy" title="TD Atomistique et Liaisons Chimiques BCG-S1"&gt;&lt;/iframe&gt;</textarea>
+
+        <div id="embedCopyNotice" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+          Code d&#39;intégration copié dans le presse-papiers !
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button
+          id="copyIframeBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-chem-700 hover:bg-chem-800 text-white transition cursor-pointer"
+        >
+          Copier le code
+        </button>
+        <button
+          id="closeEmbedBottom"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Quick chemistry and physics symbol helper buttons for detailed student answers.
+     */
+    const QUICK_SYMBOLS = [
+      '→', '⇄', '×10^', '²', '³', '⁺', '⁻',
+      'λ', 'ν', 'h', 'eV', 'Å', 'nm', 'pm',
+      'Ψ', 'ℓ', 'm', 'Δx', 'Δp', 'σ', 'π'
+    ];
+
+    /**
+     * Complete question/exercise bank extracted from all 4 TD series images
+     * (Série N° 1, Série N° 2, Série N° 3, Série N° 4 — BCG-S1).
+     */
+    const QUESTIONS_BANK = [
+      // ==================== SÉRIE N° 1 ====================
+      {
+        id: 's1_q1',
+        serie: 'S1',
+        serieLabel: 'Série N° 1',
+        code: 'S1 • Ex.1 • Q1',
+        title: 'Exercice 1 (Q1) — Échantillon contenant le plus grand nombre d\'atomes',
+        points: 4,
+        minChars: 95,
+        minWords: 16,
+        data: 'M(Zn) = 65,38 g/mol ; M(N) = 14,01 g/mol ; M(H) = 1 g/mol ; M(C) = 12,01 g/mol ; N_A = 6,02·10²³ mol⁻¹.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Parmi les échantillons suivants, quel est celui qui contient le plus grand nombre d'atomes :
+            <strong>1 g de Zinc (Zn)</strong> ; <strong>1 g d'ammoniac (<span class="chem-formula">NH<sub>3</sub></span>)</strong> ;
+            <strong>1 g de benzène (<span class="chem-formula">C<sub>6</sub>H<sub>6</sub></span>)</strong> ?
+            Détailler le calcul de la masse molaire, du nombre de moles et du nombre total d'atomes pour chaque échantillon.
+          </p>
+        `,
+        placeholder: 'Détaillez : n = m/M pour 1 g de Zn, 1 g de NH₃ (M = 17,01 g/mol, 4 atomes/molécule) et 1 g de C₆H₆ (M = 78,06 g/mol, 12 atomes/molécule), puis N_atomes = n × (nb atomes par entité) × N_A et concluez...',
+        criteria: [
+          { label: 'Formule de la quantité de matière n = m / M et masses molaires (Zn, NH₃, C₆H₆)', patterns: [/m\s*\/\s*m|n\s*=/i, /17[,.]01|78[,.]06|65[,.]38/i] },
+          { label: 'Prise en compte du nombre d\'atomes par molécule (4 pour NH₃, 12 pour C₆H₆) et N_A', patterns: [/6[,.]02|molécule|4\s*atome|12\s*atome|×\s*4|×\s*12|\*\s*4|\*\s*12/i] },
+          { label: 'Résultats numériques et conclusion : 1 g de NH₃ contient le plus d\'atomes', patterns: [/nh3|nh₃|ammoniac/i, /1[,.]4|9[,.]2|plus grand/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>Relation générale :</strong> n = m / M ; pour une entité contenant <em>k</em> atomes, N<sub>atomes</sub> = n · k · N<sub>A</sub> avec N<sub>A</sub> = 6,02·10²³ mol⁻¹.</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>1 g de Zn</strong> (M = 65,38 g/mol ; k = 1) : n = 1 / 65,38 ≈ 1,53·10⁻² mol ⇒ N<sub>atomes</sub> ≈ 1,53·10⁻² × 6,02·10²³ ≈ <strong>9,21·10²¹ atomes</strong>.</li>
+              <li><strong>1 g de <span class="chem-formula">NH<sub>3</sub></span></strong> (M = 14,01 + 3×1 = 17,01 g/mol ; k = 4 atomes : 1 N + 3 H) : n ≈ 5,88·10⁻² mol ⇒ N<sub>atomes</sub> ≈ 5,88·10⁻² × 4 × 6,02·10²³ ≈ <strong>1,42·10²³ atomes</strong>.</li>
+              <li><strong>1 g de <span class="chem-formula">C<sub>6</sub>H<sub>6</sub></span></strong> (M = 6×12,01 + 6×1 = 78,06 g/mol ; k = 12 atomes : 6 C + 6 H) : n ≈ 1,28·10⁻² mol ⇒ N<sub>atomes</sub> ≈ 1,28·10⁻² × 12 × 6,02·10²³ ≈ <strong>9,25·10²² atomes</strong>.</li>
+            </ul>
+            <p><strong>Conclusion :</strong> <strong>1 g d'ammoniac (<span class="chem-formula">NH<sub>3</sub></span>)</strong> contient le plus grand nombre d'atomes.</p>
+          </div>
+        `
+      },
+      {
+        id: 's1_q2',
+        serie: 'S1',
+        serieLabel: 'Série N° 1',
+        code: 'S1 • Ex.1 • Q2',
+        title: 'Exercice 1 (Q2) — Constituants des espèces chimiques et identification des isotopes',
+        points: 4,
+        minChars: 95,
+        minWords: 16,
+        data: 'Pour A_Z X^q : nombre de protons = Z ; nombre de neutrons = A − Z ; nombre d\'électrons = Z − q.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Préciser le nombre et la nature des constituants (protons, neutrons, électrons) de chacune des espèces suivantes et indiquer ceux qui sont des isotopes :
+            <span class="chem-formula"><sup>6</sup><sub>3</sub>Li</span> ; <span class="chem-formula"><sup>85</sup><sub>37</sub>Rb</span> ; <span class="chem-formula"><sup>81</sup><sub>35</sub>Br</span> ; <span class="chem-formula"><sup>4</sup><sub>2</sub>He</span> ; <span class="chem-formula"><sup>80</sup><sub>36</sub>Kr</span> ; <span class="chem-formula"><sup>82</sup><sub>36</sub>Kr</span> ; <span class="chem-formula"><sup>84</sup><sub>36</sub>Kr</span> ; <span class="chem-formula"><sup>50</sup><sub>23</sub>V<sup>3+</sup></span> ; <span class="chem-formula"><sup>209</sup><sub>84</sub>Po<sup>2-</sup></span>.
+          </p>
+        `,
+        placeholder: 'Détaillez pour chaque symbole le nombre de protons (Z), de neutrons (A - Z) et d\'électrons (en tenant compte de 3+ pour V³⁺ et 2- pour Po²⁻), puis identifiez les isotopes (Kr avec Z = 36)...',
+        criteria: [
+          { label: 'Méthode de calcul des protons (Z), neutrons (A−Z) et électrons (avec charge)', patterns: [/proton|neutron|[eé]lectron/i, /a\s*-\s*z|z\s*-|charge/i] },
+          { label: 'Prise en compte des ions V³⁺ (20 e⁻) et Po²⁻ (86 e⁻)', patterns: [/v\s*3\+|v³⁺|20\s*e|po\s*2-|po²⁻|86\s*e/i] },
+          { label: 'Identification des isotopes du Krypton (⁸⁰Kr, ⁸²Kr, ⁸⁴Kr ; Z = 36)', patterns: [/isotope/i, /kr|krypton|36/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>Règle :</strong> protons = Z ; neutrons = A − Z ; électrons = Z − (charge algébrique).</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><span class="chem-formula"><sup>6</sup><sub>3</sub>Li</span> : 3 p⁺, 3 n⁰, 3 e⁻ ; <span class="chem-formula"><sup>85</sup><sub>37</sub>Rb</span> : 37 p⁺, 48 n⁰, 37 e⁻ ; <span class="chem-formula"><sup>81</sup><sub>35</sub>Br</span> : 35 p⁺, 46 n⁰, 35 e⁻ ; <span class="chem-formula"><sup>4</sup><sub>2</sub>He</span> : 2 p⁺, 2 n⁰, 2 e⁻.</li>
+              <li><span class="chem-formula"><sup>80</sup><sub>36</sub>Kr</span> : 36 p⁺, 44 n⁰, 36 e⁻ ; <span class="chem-formula"><sup>82</sup><sub>36</sub>Kr</span> : 36 p⁺, 46 n⁰, 36 e⁻ ; <span class="chem-formula"><sup>84</sup><sub>36</sub>Kr</span> : 36 p⁺, 48 n⁰, 36 e⁻.</li>
+              <li><span class="chem-formula"><sup>50</sup><sub>23</sub>V<sup>3+</sup></span> : 23 p⁺, 27 n⁰, <strong>20 e⁻</strong> ; <span class="chem-formula"><sup>209</sup><sub>84</sub>Po<sup>2-</sup></span> : 84 p⁺, 125 n⁰, <strong>86 e⁻</strong>.</li>
+            </ul>
+            <p><strong>Isotopes :</strong> <span class="chem-formula"><sup>80</sup><sub>36</sub>Kr</span>, <span class="chem-formula"><sup>82</sup><sub>36</sub>Kr</span> et <span class="chem-formula"><sup>84</sup><sub>36</sub>Kr</span> (même numéro atomique Z = 36, nombres de masse A différents).</p>
+          </div>
+        `
+      },
+      {
+        id: 's1_q3',
+        serie: 'S1',
+        serieLabel: 'Série N° 1',
+        code: 'S1 • Ex.1 • Q3',
+        title: 'Exercice 1 (Q3) — Masse atomique théorique de ⁶³₂₉Cu et comparaison à la valeur expérimentale',
+        points: 4,
+        minChars: 85,
+        minWords: 14,
+        data: 'Masse expérimentale de ⁶³Cu = 62,9296 u.m.a. Masses de référence : m_p ≈ 1,00728 u.m.a (m_1H ≈ 1,00783 u.m.a), m_n ≈ 1,00866 u.m.a.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Calculer la masse atomique théorique de l'élément <span class="chem-formula"><sup>63</sup><sub>29</sub>Cu</span> en u.m.a et la comparer à la valeur expérimentale qui est de <strong>62,9296 u.m.a</strong>. Conclure.
+          </p>
+        `,
+        placeholder: 'Écrivez la somme des masses des constituants (29 protons + 34 neutrons, ou masses atomiques), effectuez le calcul numérique en u.m.a, comparez à 62,9296 u.m.a et concluez sur le défaut de masse...',
+        criteria: [
+          { label: 'Formule de la masse théorique (Z = 29, N = A − Z = 34)', patterns: [/29/i, /34/i, /théorique|u\.?m\.?a/i] },
+          { label: 'Comparaison à 62,9296 u.m.a et conclusion (m_exp < m_th, défaut de masse)', patterns: [/62[,.]9296|62[,.]92/i, /inférieure|défaut de masse|cohésion|liaison/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p>Pour <span class="chem-formula"><sup>63</sup><sub>29</sub>Cu</span> : Z = 29 protons et N = 63 − 29 = 34 neutrons.</p>
+            <p>m<sub>théorique</sub> ≈ 29 × 1,00728 + 34 × 1,00866 ≈ 29,2111 + 34,2944 ≈ <strong>63,5055 u.m.a</strong> (avec les masses atomiques : ~63,52 u.m.a).</p>
+            <p><strong>Comparaison &amp; conclusion :</strong> La masse expérimentale (<strong>62,9296 u.m.a</strong>) est <strong>inférieure</strong> à la masse théorique. Cet écart (défaut de masse Δm) correspond à l'énergie libérée lors de la formation du noyau à partir des nucléons libres (énergie de liaison / cohésion nucléaire).</p>
+          </div>
+        `
+      },
+      {
+        id: 's1_q4',
+        serie: 'S1',
+        serieLabel: 'Série N° 1',
+        code: 'S1 • Ex.1 • Q4',
+        title: 'Exercice 1 (Q4) — Énergie de stabilité (de liaison) E en MeV du noyau',
+        points: 4,
+        minChars: 80,
+        minWords: 14,
+        data: '1 u.m.a ≈ 931,5 MeV/c² ; E = Δm · c² (en MeV lorsque Δm est exprimé en u.m.a et multiplié par 931,5 MeV/u.m.a).',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Calculer l'énergie de stabilité <em>E</em> en <strong>MeV</strong> du noyau (en détaillant le défaut de masse Δm et l'application numérique sur <span class="chem-formula"><sup>63</sup><sub>29</sub>Cu</span>).
+          </p>
+        `,
+        placeholder: 'Écrivez Δm = m_th - m_exp (ou [Z·m_p + (A-Z)·m_n - m_noyau]), puis E (MeV) = Δm (u.m.a) × 931,5 et donnez la valeur numérique...',
+        criteria: [
+          { label: 'Expression du défaut de masse Δm et relation E = Δm·c² / 931,5 MeV', patterns: [/delta\s*m|Δm|défaut de masse/i, /931[,.]5|mev|c²|c\^2/i] },
+          { label: 'Application numérique détaillée en MeV', patterns: [/540|541|mev/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>Défaut de masse :</strong> Δm = [Z·m<sub>p</sub> + (A − Z)·m<sub>n</sub>] − m<sub>noyau</sub>.</p>
+            <p>Pour <span class="chem-formula"><sup>63</sup><sub>29</sub>Cu</span> : Δm ≈ 63,5055 − 62,9296 ≈ <strong>0,5759 u.m.a</strong> (ou ~0,581 u.m.a selon les décimales des nucléons).</p>
+            <p><strong>Énergie de stabilité en MeV :</strong> E = Δm × 931,5 ≈ 0,5759 × 931,5 ≈ <strong>536,5 MeV</strong> (soit environ <strong>8,52 MeV/nucléon</strong> ; ~541 MeV avec m<sub>n</sub>/m<sub>p</sub> tabulés du cours).</p>
+          </div>
+        `
+      },
+      {
+        id: 's1_q5',
+        serie: 'S1',
+        serieLabel: 'Série N° 1',
+        code: 'S1 • Ex.1 • Q5',
+        title: 'Exercice 1 (Q5) — Abondances relatives des isotopes ⁶³Cu et ⁶⁵Cu',
+        points: 4,
+        minChars: 85,
+        minWords: 14,
+        data: 'Masse molaire apparente du Cu = 63,5460 u.m.a ; M(⁶³Cu) ≈ 62,93 u.m.a ; M(⁶⁵Cu) ≈ 64,93 u.m.a.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Sachant que l'élément, qui est le cuivre, est un mélange naturel de <span class="chem-formula"><sup>63</sup>Cu</span> et <span class="chem-formula"><sup>65</sup>Cu</span>, sa masse apparente est de <strong>63,5460 u.m.a</strong>. Déterminer les abondances relatives des deux isotopes.
+          </p>
+        `,
+        placeholder: 'Posez x l\'abondance (fraction) de ⁶³Cu et (1 - x) celle de ⁶⁵Cu, écrivez 62,93·x + 64,93·(1 - x) = 63,5460, résolvez pour x et donnez les deux pourcentages...',
+        criteria: [
+          { label: 'Mise en équation avec x et (1 − x) et masse apparente 63,5460', patterns: [/63[,.]5460|63[,.]54/i, /1\s*-|100\s*%/i] },
+          { label: 'Résolution et valeurs en pourcentage (~69 % pour ⁶³Cu et ~31 % pour ⁶⁵Cu)', patterns: [/69|31|%|pourcent/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p>Soit x la fraction molaire de <span class="chem-formula"><sup>63</sup>Cu</span> (M₁ ≈ 62,9296 u.m.a) et (1 − x) celle de <span class="chem-formula"><sup>65</sup>Cu</span> (M₂ ≈ 64,9278 u.m.a) :</p>
+            <p>62,9296·x + 64,9278·(1 − x) = 63,5460</p>
+            <p>64,9278 − 1,9982·x = 63,5460 ⇒ 1,9982·x = 1,3818 ⇒ x ≈ <strong>0,6915 (soit 69,15 %)</strong> pour <span class="chem-formula"><sup>63</sup>Cu</span>.</p>
+            <p>Abondance de <span class="chem-formula"><sup>65</sup>Cu</span> : 1 − 0,6915 = <strong>0,3085 (soit 30,85 %)</strong>.</p>
+          </div>
+        `
+      },
+      {
+        id: 's1_q6',
+        serie: 'S1',
+        serieLabel: 'Série N° 1',
+        code: 'S1 • Ex.3 • Q1-Q2',
+        title: 'Exercice 3 — Isotopes stables du silicium (Z = 14) : ²⁸Si, ²⁹Si, ³⁰Si',
+        points: 6,
+        minChars: 90,
+        minWords: 15,
+        data: 'Si (Z = 14) ; isotope le plus abondant : 92,23 % ; M(Si naturel) = 28,085 g·mol⁻¹.',
+        statementHtml: `
+          <p class="text-sm text-slate-700 mb-1.5">
+            L'élément silicium naturel Si (Z = 14) est un mélange de trois isotopes stables : <span class="chem-formula"><sup>28</sup>Si</span>, <span class="chem-formula"><sup>29</sup>Si</span> et <span class="chem-formula"><sup>30</sup>Si</span>. L'abondance naturelle de l'isotope le plus abondant est de <strong>92,23 %</strong>. La masse molaire atomique du silicium naturel est de <strong>28,085 g·mol⁻¹</strong>.
+          </p>
+          <p class="text-sm text-slate-700"><strong>a.</strong> Quel est l'isotope du silicium le plus abondant ? Justifier. <strong>b.</strong> Calculer l'abondance naturelle des deux autres isotopes.</p>
+        `,
+        placeholder: 'Identifiez ²⁸Si comme le plus abondant (92,23 %) et justifiez, puis écrivez x_29 + x_30 = 0,0777 et l\'équation de masse molaire moyenne (28,085 g/mol) pour déterminer les deux autres abondances...',
+        criteria: [
+          { label: 'Identification et justification de ²⁸Si comme isotope le plus abondant', patterns: [/28\s*si|silicium\s*28/i, /92[,.]23/i] },
+          { label: 'Somme des abondances = 100 % (reste 7,77 %) et équation de masse molaire moyenne', patterns: [/7[,.]77|0[,.]0777|28[,.]085/i, /29|30/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>a)</strong> L'isotope le plus abondant est <span class="chem-formula"><sup>28</sup>Si</span> (92,23 %), car la masse molaire moyenne (28,085 g/mol) est très proche de 28 g/mol.</p>
+            <p><strong>b)</strong> Soient x<sub>29</sub> et x<sub>30</sub> les fractions des deux autres isotopes avec x<sub>28</sub> = 0,9223 :</p>
+            <p>x<sub>29</sub> + x<sub>30</sub> = 1 − 0,9223 = <strong>0,0777 (7,77 %)</strong>.</p>
+            <p>Avec M(²⁸Si) ≈ 27,977, M(²⁹Si) ≈ 28,976, M(³⁰Si) ≈ 29,974 : 0,9223×27,977 + 28,976·x<sub>29</sub> + 29,974·(0,0777 − x<sub>29</sub>) = 28,085 ⇒ x<sub>29</sub> ≈ <strong>0,0468 (4,68 %)</strong> et x<sub>30</sub> ≈ <strong>0,0309 (3,09 %)</strong>.</p>
+          </div>
+        `
+      },
+      {
+        id: 's1_q7',
+        serie: 'S1',
+        serieLabel: 'Série N° 1',
+        code: 'S1 • Ex.4 • Q2-Q3',
+        title: 'Exercice 4 — Isotopes du potassium (Z = 19) et énergie de liaison de ³⁹K',
+        points: 6,
+        minChars: 95,
+        minWords: 15,
+        data: '³⁹K : 38,9637 u.m.a ; ⁴⁰K : 39,9640 u.m.a (abondance 0,012 %) ; ⁴¹K : 40,9618 u.m.a ; M(K) = 39,102 u.m.a ; Z = 19.',
+        statementHtml: `
+          <p class="text-sm text-slate-700 mb-1.5">
+            Le potassium (Z = 19) existe sous forme de trois isotopes : <span class="chem-formula"><sup>39</sup>K</span> (38,9637 u.m.a), <span class="chem-formula"><sup>40</sup>K</span> (39,9640 u.m.a ; 0,012 %) et <span class="chem-formula"><sup>41</sup>K</span> (40,9618 u.m.a).
+          </p>
+          <p class="text-sm text-slate-700"><strong>2)</strong> Calculer les abondances naturelles des isotopes 39 et 41 sachant que M(K) = 39,102 u.m.a. <strong>3)</strong> Calculer l'énergie de liaison du noyau de l'isotope 39 en <strong>J/mol</strong>, en <strong>MeV/noyau</strong> et en <strong>MeV/nucléon</strong>.</p>
+        `,
+        placeholder: 'Résolvez le système d\'équations pour x₃₉ et x₄₁ avec x₄₀ = 0,00012, puis calculez l\'énergie de liaison de ³⁹K en MeV/noyau, MeV/nucléon (diviser par 39) et J/mol...',
+        criteria: [
+          { label: 'Calcul des abondances de ³⁹K (~92,8 %) et ⁴¹K (~7,2 %)', patterns: [/38[,.]9637|40[,.]9618|39[,.]102/i, /92[,.]8|7[,.]1|93|7[,.]2|%/i] },
+          { label: 'Énergie de liaison en MeV/noyau, MeV/nucléon et J/mol', patterns: [/mev|nucléon|noyau|j\s*\/?\s*mol|liaison/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>2) Abondances :</strong> x₃₉ + x₄₁ = 1 − 0,00012 = 0,99988. En remplaçant dans 38,9637·x₃₉ + 39,9640×0,00012 + 40,9618·(0,99988 − x₃₉) = 39,102 : 1,9981·x₃₉ = 1,85488 ⇒ x₃₉ ≈ <strong>92,83 %</strong> et x₄₁ ≈ <strong>7,16 %</strong>.</p>
+            <p><strong>3) Énergie de liaison de <span class="chem-formula"><sup>39</sup><sub>19</sub>K</span> (19 p⁺, 20 n⁰) :</strong> Δm ≈ 0,3565 u.m.a ⇒ E<sub>l</sub> ≈ 0,3565 × 931,5 ≈ <strong>332,1 MeV/noyau</strong> ; par nucléon : 332,1 / 39 ≈ <strong>8,52 MeV/nucléon</strong> ; en J/mol : ≈ <strong>3,205·10¹³ J/mol</strong>.</p>
+          </div>
+        `
+      },
+
+      // ==================== SÉRIE N° 2 ====================
+      {
+        id: 's2_q1',
+        serie: 'S2',
+        serieLabel: 'Série N° 2',
+        code: 'S2 • Ex.1 • Q1-Q7',
+        title: 'Exercice 1 — Atome d\'hydrogène dans le 4e état excité (n = 5) & ion Be³⁺',
+        points: 8,
+        minChars: 110,
+        minWords: 18,
+        data: 'E_n(H) = −13,6 / n² (en eV). 4e état excité ⇒ n = 5. Série de Paschen : n_f = 3. Béryllium : Z = 4.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Soit l'atome d'hydrogène dans le <strong>quatrième état excité</strong> (n = 5) : <strong>1)</strong> Calculer E<sub>1</sub>, E<sub>2</sub>, E<sub>3</sub>, E<sub>4</sub>, E<sub>5</sub>. <strong>2)</strong> Décrire le diagramme énergétique. <strong>3) &amp; 6)</strong> Transition de plus petite longueur d'onde dans la série de Paschen (n<sub>f</sub> = 3) et énergie dégagée. <strong>4) &amp; 5)</strong> Définition de l'énergie d'ionisation et valeur en eV depuis cet état excité (n = 5). <strong>7)</strong> Longueur d'onde (en nm) pour la même transition dans <span class="chem-formula"><sub>4</sub>Be<sup>3+</sup></span>.
+          </p>
+        `,
+        placeholder: 'Calculez E₁ à E₅ en eV, décrivez le diagramme énergétique, définissez l\'énergie d\'ionisation et donnez +0,544 eV depuis n=5, traitez Paschen (n_f = 3) et calculez λ en nm pour Be³⁺ (Z = 4)...',
+        criteria: [
+          { label: 'Niveaux E₁ à E₅ (−13,6 ; −3,4 ; −1,51 ; −0,85 ; −0,544 eV)', patterns: [/-13[,.]6/i, /-3[,.]4/i, /-0[,.]544/i] },
+          { label: 'Définition de l\'énergie d\'ionisation et valeur +0,544 eV depuis n = 5', patterns: [/ionisation/i, /0[,.]544/i] },
+          { label: 'Série de Paschen (n_f = 3) et longueur d\'onde en nm pour Be³⁺ (Z = 4)', patterns: [/paschen|3/i, /be|4|nm/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>1)</strong> E<sub>1</sub> = <strong>−13,6 eV</strong> ; E<sub>2</sub> = <strong>−3,4 eV</strong> ; E<sub>3</sub> ≈ <strong>−1,51 eV</strong> ; E<sub>4</sub> = <strong>−0,85 eV</strong> ; E<sub>5</sub> = <strong>−0,544 eV</strong>.</p>
+            <p><strong>2)</strong> Diagramme à niveaux négatifs qui se rapprochent lorsque n croît, tendant vers 0 eV.</p>
+            <p><strong>3) &amp; 6)</strong> Série de Paschen (n<sub>f</sub> = 3) : λ<sub>min</sub> correspond à n<sub>i</sub> → ∞ vers n<sub>f</sub> = 3, soit ΔE = <strong>1,511 eV</strong> (λ<sub>min</sub> ≈ 820,4 nm).</p>
+            <p><strong>4) &amp; 5)</strong> Énergie d'ionisation = énergie minimale pour arracher l'électron (état n → ∞, E = 0). Depuis n = 5 : E<sub>ion(5)</sub> = 0 − (−0,544) = <strong>+0,544 eV</strong>.</p>
+            <p><strong>7)</strong> Pour <span class="chem-formula"><sub>4</sub>Be<sup>3+</sup></span> (Z = 4) : ΔE(∞ → 3) = 13,6 × 16 / 9 ≈ 24,18 eV ⇒ λ = hc / ΔE ≈ <strong>51,3 nm</strong>.</p>
+          </div>
+        `
+      },
+      {
+        id: 's2_q2',
+        serie: 'S2',
+        serieLabel: 'Série N° 2',
+        code: 'S2 • Ex.2 • Q1-Q5',
+        title: 'Exercice 2 (Examen 2024/2025) — Ions hydrogénoïdes Li²⁺ & Be⁺ et série de Lyman',
+        points: 8,
+        minChars: 110,
+        minWords: 18,
+        data: 'E_n = −13,6 · Z² / n² (eV). h = 6,62·10⁻³⁴ J·s ; 1 eV = 1,6·10⁻¹⁹ J ; c = 3·10⁸ m·s⁻¹.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            <strong>1)</strong> Définition d'un ion hydrogénoïde. <strong>2)</strong> <span class="chem-formula"><sub>3</sub>Li<sup>2+</sup></span> et <span class="chem-formula"><sub>4</sub>Be<sup>+</sup></span> sont-ils hydrogénoïdes ? Justifier. <strong>3)</strong> Énergie (en eV) des 4 premiers niveaux de <span class="chem-formula"><sub>3</sub>Li<sup>2+</sup></span>. <strong>4)</strong> Énergie pour passer de l'état fondamental (n = 1) au 3e état excité (n = 4). <strong>5)</strong> Transitions et séries spectrales, formule E = hc/λ, et λ<sub>min</sub> / λ<sub>max</sub> (en nm) de la série de Lyman depuis n = 4.
+          </p>
+        `,
+        placeholder: 'Définissez un ion hydrogénoïde (1 seul électron), vérifiez Li²⁺ (1 e⁻) et Be⁺ (3 e⁻), calculez E₁..E₄ de Li²⁺, ΔE(1→4), écrivez E = hc/λ et calculez λ_min et λ_max de Lyman en nm...',
+        criteria: [
+          { label: 'Définition d\'un ion hydrogénoïde et cas de Li²⁺ (oui) vs Be⁺ (non)', patterns: [/mono[ée]lectronique|un seul [ée]lectron/i, /li|be/i] },
+          { label: 'Niveaux de Li²⁺ (Z=3) et transition n=1 → n=4', patterns: [/122[,.]4|-122[,.]4|-30[,.]6|-7[,.]65/i] },
+          { label: 'Formule E = hc/λ et longueurs d\'onde de Lyman (nm)', patterns: [/hc\s*\/|h\s*\*?\s*c\s*\/|lyman|nm/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>1) &amp; 2)</strong> Un ion hydrogénoïde possède <strong>1 seul électron</strong>. <span class="chem-formula"><sub>3</sub>Li<sup>2+</sup></span> (3 − 2 = 1 e⁻) est hydrogénoïde ; <span class="chem-formula"><sub>4</sub>Be<sup>+</sup></span> (4 − 1 = 3 e⁻) ne l'est pas.</p>
+            <p><strong>3)</strong> Pour <span class="chem-formula"><sub>3</sub>Li<sup>2+</sup></span> (Z² = 9) : E<sub>1</sub> = <strong>−122,4 eV</strong> ; E<sub>2</sub> = <strong>−30,6 eV</strong> ; E<sub>3</sub> = <strong>−13,6 eV</strong> ; E<sub>4</sub> = <strong>−7,65 eV</strong>.</p>
+            <p><strong>4)</strong> De n = 1 à n = 4 : ΔE = −7,65 − (−122,4) = <strong>+114,75 eV</strong>.</p>
+            <p><strong>5)</strong> E = hc / λ. Série de Lyman (arrivée n<sub>f</sub> = 1) depuis n = 4 : λ<sub>min</sub> (4 → 1, ΔE = 114,75 eV) ≈ <strong>10,8 nm</strong> ; λ<sub>max</sub> (2 → 1, ΔE = 91,8 eV) ≈ <strong>13,5 nm</strong>.</p>
+          </div>
+        `
+      },
+      {
+        id: 's2_q3',
+        serie: 'S2',
+        serieLabel: 'Série N° 2',
+        code: 'S2 • Ex.3 • Q1-Q5',
+        title: 'Exercice 3 — Formules de Bohr, excitation de He⁺ & H, lampes et fréquence d\'ionisation',
+        points: 4,
+        minChars: 95,
+        minWords: 16,
+        data: 'E_H = 13,6 eV ; 1 eV = 1,602·10⁻¹⁹ J ; h = 6,626·10⁻³⁴ J·s ; c = 3·10⁸ m/s ; λ = 304,5·10⁻¹⁰ m.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            <strong>1)</strong> Donner r<sub>n</sub> en fonction de a<sub>0</sub>, Z, n et E<sub>n</sub> en fonction de E<sub>H</sub>, Z, n. <strong>2)</strong> Depuis l'état fondamental, <span class="chem-formula">He<sup>+</sup></span> (Z = 2) absorbe λ = 304,5·10⁻¹⁰ m : quel est le niveau n atteint ? <strong>3)</strong> Longueur d'onde pour exciter H depuis n = 1 vers ce même niveau n. <strong>4)</strong> Entre une lampe à H et une lampe à <span class="chem-formula">He<sup>+</sup></span>, laquelle consommerait plus d'énergie ? <strong>5)</strong> Fréquence d'ionisation de H depuis n = 1.
+          </p>
+        `,
+        placeholder: 'Donnez r_n et E_n, calculez l\'énergie du photon (λ = 30,45 nm) pour He⁺ (Z = 2) et trouvez n = 2, calculez λ pour H (1 → 2), comparez les lampes et calculez ν_ion pour H...',
+        criteria: [
+          { label: 'Formules r_n et E_n de Bohr', patterns: [/a_?0|r_?0/i, /e_?h|13[,.]6/i] },
+          { label: 'Niveau atteint par He⁺ (n = 2) et transition de H', patterns: [/304[,.]5|n\s*=\s*2|niveau\s*2|121/i] },
+          { label: 'Comparaison des lampes et fréquence d\'ionisation de H (~3,29·10¹⁵ Hz)', patterns: [/lampe|énergie/i, /fréquence|nu|ν|3[,.]28|3[,.]29|10\^?15|10¹⁵/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>1)</strong> r<sub>n</sub> = a<sub>0</sub>·(n² / Z) ; E<sub>n</sub> = −E<sub>H</sub>·(Z² / n²).</p>
+            <p><strong>2)</strong> ΔE = hc / λ ≈ 40,75 eV. Pour <span class="chem-formula">He<sup>+</sup></span> (Z = 2, E<sub>1</sub> = −54,4 eV) : E<sub>n</sub> = −54,4 + 40,75 ≈ −13,65 eV ⇒ <strong>n = 2</strong>.</p>
+            <p><strong>3)</strong> Pour H (n = 1 → 2) : ΔE = 13,6 × (3/4) = 10,2 eV ⇒ λ ≈ <strong>121,6 nm</strong>.</p>
+            <p><strong>4)</strong> La lampe à <span class="chem-formula">He<sup>+</sup></span> consommerait plus d'énergie (énergies de transition plus élevées en Z²).</p>
+            <p><strong>5)</strong> ν<sub>ion</sub> = E<sub>H</sub> / h = (13,6 × 1,602·10⁻¹⁹) / 6,626·10⁻³⁴ ≈ <strong>3,29·10¹⁵ Hz</strong>.</p>
+          </div>
+        `
+      },
+      {
+        id: 's2_q4',
+        serie: 'S2',
+        serieLabel: 'Série N° 2',
+        code: 'S2 • Ex.Fac.01',
+        title: 'Exercice Facultatif 01 — Ion Z X^(Z-1)+ : établissement théorique, identification et λ',
+        points: 4,
+        minChars: 90,
+        minWords: 15,
+        data: 'Énergie d\'ionisation = 54,4 eV ; E_H = 13,6 eV ; 1 eV = 1,602·10⁻¹⁹ J ; h = 6,626·10⁻³⁴ J·s ; c = 3·10⁸ m/s.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Pour l'ion <span class="chem-formula"><sub>Z</sub>X<sup>(Z-1)+</sup></span> (Z &gt; 1) à l'état fondamental : <strong>1)</strong> Établir r<sub>n</sub> et E<sub>n</sub> (en fonction de Z, h, ε<sub>0</sub>, c, e, m, n, puis de r<sub>0</sub> et E<sub>H</sub>). <strong>2)</strong> L'ionisation nécessite <strong>54,4 eV</strong> : de quel ion s'agit-il ? <strong>3)</strong> Calculer la longueur d'onde associée.
+          </p>
+        `,
+        placeholder: 'Établissez r_n et E_n par Bohr, trouvez Z = 2 (ion He⁺) à partir de 13,6·Z² = 54,4 eV, puis calculez λ = hc / (54,4 eV) en m ou nm...',
+        criteria: [
+          { label: 'Établissement de r_n et E_n et expression en fonction de r₀ et E_H', patterns: [/ε_?0|epsilon|4\s*\\?pi|r_?0|a_?0|e_?h/i] },
+          { label: 'Identification de Z = 2 (He⁺) et calcul de λ (~22,8 nm)', patterns: [/54[,.]4|z\s*=\s*2|he\+/i, /22[,.]8|nm|longueur d'onde|lambda|λ/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>1)</strong> r<sub>n</sub> = (ε₀·h²·n²) / (π·m·Z·e²) = r<sub>0</sub>·(n²/Z) ; E<sub>n</sub> = −(m·Z²·e⁴) / (8·ε₀²·h²·n²) = E<sub>H</sub>·(Z²/n²).</p>
+            <p><strong>2)</strong> E<sub>ion</sub> = 13,6·Z² = 54,4 eV ⇒ Z² = 4 ⇒ <strong>Z = 2</strong> (ion <span class="chem-formula"><sub>2</sub>He<sup>+</sup></span>).</p>
+            <p><strong>3)</strong> λ = hc / (54,4 × 1,602·10⁻¹⁹) ≈ <strong>2,28·10⁻⁸ m (22,8 nm)</strong>.</p>
+          </div>
+        `
+      },
+
+      // ==================== SÉRIE N° 3 ====================
+      {
+        id: 's3_q1',
+        serie: 'S3',
+        serieLabel: 'Série N° 3',
+        code: 'S3 • Ex.1 • Q1-Q3',
+        title: 'Exercice 1 — Principe d\'incertitude de Heisenberg (balle, atome, électron)',
+        points: 4,
+        minChars: 90,
+        minWords: 15,
+        data: 'h = 6,626·10⁻³⁴ J·s ; Δv / v = 10⁻². 1) Balle : 15 g, 270 m/s. 2) Atome : 9,3·10⁻²⁶ kg, d = 2,5·10⁻¹⁰ m, 270 m/s. 3) Électron : 9,31·10⁻³¹ kg, 50 000 km/s (5·10⁷ m/s).',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Avec une erreur relative sur la vitesse égale à <strong>10⁻²</strong>, calculer et commenter l'incertitude sur la position Δx pour :
+            <strong>1)</strong> Une balle de 15 g à 270 m/s ; <strong>2)</strong> Un atome (m = 9,3·10⁻²⁶ kg, d = 2,5·10⁻¹⁰ m) à 270 m/s ; <strong>3)</strong> Un électron (m = 9,31·10⁻³¹ kg) à 50 000 km/s.
+          </p>
+        `,
+        placeholder: 'Écrivez Δx·m·Δv ≥ h/(4π) (ou h/2π), calculez Δv = 0,01·v et Δx dans les 3 cas en mètres, et commentez physiquement (échelle macroscopique vs atomique)...',
+        criteria: [
+          { label: 'Relation de Heisenberg et Δv = 10⁻²·v dans les 3 cas', patterns: [/heisenberg|Δx|delta\s*x|h\s*\/|4\s*\\?pi|2\s*\\?pi/i, /10\^-?2|0[,.]01/i] },
+          { label: 'Calculs numériques et commentaires physiques (balle, atome, électron)', patterns: [/balle|atome|électron/i, /négligeable|diamètre|quantique|comment/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p>Avec Δx<sub>min</sub> = h / (4π · m · Δv) et Δv = 10⁻² · v :</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>1) Balle (0,015 kg, 270 m/s) :</strong> Δv = 2,7 m/s ⇒ Δx<sub>min</sub> ≈ <strong>1,3·10⁻³³ m</strong> (totalement négligeable à l'échelle macroscopique).</li>
+              <li><strong>2) Atome (9,3·10⁻²⁶ kg, 270 m/s) :</strong> Δv = 2,7 m/s ⇒ Δx<sub>min</sub> ≈ <strong>2,1·10⁻²⁸ m</strong> (très petit devant d = 2,5·10⁻¹⁰ m).</li>
+              <li><strong>3) Électron (9,31·10⁻³¹ kg, 5·10⁷ m/s) :</strong> Δv = 5·10⁵ m/s ⇒ Δx<sub>min</sub> ≈ <strong>1,13·10⁻¹⁰ m</strong> (de l'ordre de la taille d'un atome : effet quantique non négligeable).</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 's3_q2',
+        serie: 'S3',
+        serieLabel: 'Série N° 3',
+        code: 'S3 • Ex.2 • a-i',
+        title: 'Exercice 2 — Validité des nombres quantiques (n, ℓ, m) et nom des sous-couches',
+        points: 3,
+        minChars: 80,
+        minWords: 14,
+        data: 'n ≥ 1 ; 0 ≤ ℓ ≤ n − 1 ; −ℓ ≤ m ≤ +ℓ. ℓ = 0 (s), ℓ = 1 (p), ℓ = 2 (d), ℓ = 3 (f).',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Les séries (n, ℓ, m) sont-elles possibles ou non ? Justifier et nommer la sous-couche des cas possibles :
+            <strong>a)</strong> (2, 2, 1) ; <strong>b)</strong> (3, 1, 2) ; <strong>c)</strong> (1, 1, 0) ; <strong>d)</strong> (3, 0, 0) ; <strong>e)</strong> (3, 1, −1) ; <strong>f)</strong> (4, 2, −2) ; <strong>g)</strong> (0, 1, 0) ; <strong>h)</strong> (5, 2, 3) ; <strong>i)</strong> (4, 2, 3).
+          </p>
+        `,
+        placeholder: 'Vérifiez chaque quadruplet/triplet (a à i) selon n ≥ 1, ℓ < n et |m| ≤ ℓ, et précisez 3s, 3p et 4d pour les cas d), e), f)...',
+        criteria: [
+          { label: 'Sous-couches possibles : d) 3s, e) 3p, f) 4d', patterns: [/3s|3\s*s/i, /3p|3\s*p/i, /4d|4\s*d/i] },
+          { label: 'Justification des cas impossibles (ℓ < n et |m| ≤ ℓ)', patterns: [/impossible|non/i, /ℓ|l\s*<|n\s*-\s*1|m/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <p><strong>Possibles :</strong> <strong>d)</strong> (3,0,0) → <strong>3s</strong> ; <strong>e)</strong> (3,1,−1) → <strong>3p</strong> ; <strong>f)</strong> (4,2,−2) → <strong>4d</strong>.</p>
+            <p><strong>Impossibles :</strong> <strong>a)</strong> ℓ=2 ≥ n=2 ; <strong>b)</strong> |m|=2 &gt; ℓ=1 ; <strong>c)</strong> ℓ=1 ≥ n=1 ; <strong>g)</strong> n=0 (&lt;1) et ℓ=1 ≥ 0 ; <strong>h)</strong> |m|=3 &gt; ℓ=2 ; <strong>i)</strong> |m|=3 &gt; ℓ=2.</p>
+          </div>
+        `
+      },
+      {
+        id: 's3_q3',
+        serie: 'S3',
+        serieLabel: 'Série N° 3',
+        code: 'S3 • Ex.3 • Q1-Q4',
+        title: 'Exercice 3 — Hydrogénoïdes, orbitales Ψ_{n,ℓ,m}, symétrie et énergie 4s vs 3d',
+        points: 3,
+        minChars: 85,
+        minWords: 14,
+        data: 'Ψ_{n,ℓ,m} : n ≥ 1, 0 ≤ ℓ ≤ n−1, −ℓ ≤ m ≤ +ℓ. ℓ = 0 ⇒ symétrie sphérique. Polyélectronique : pénétration & écrantage.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            <strong>1)</strong> Définition d'un hydrogénoïde. <strong>2)</strong> Orbitales possibles pour <span class="chem-formula">Ψ<sub>4,2,1</sub></span> ; <span class="chem-formula">Ψ<sub>4,4,0</sub></span> ; <span class="chem-formula">Ψ<sub>3,0,0</sub></span> ; <span class="chem-formula">Ψ<sub>2,0,1</sub></span> ; <span class="chem-formula">Ψ<sub>3,3,1</sub></span> ; <span class="chem-formula">Ψ<sub>4,1,2</sub></span> ; <span class="chem-formula">Ψ<sub>6,2,1</sub></span>. <strong>3)</strong> Symétrie de <span class="chem-formula">Ψ<sub>n,0,0</sub></span>. <strong>4)</strong> Pourquoi E(4s) &lt; E(3d) dans un atome polyélectronique ?
+          </p>
+        `,
+        placeholder: 'Définissez un hydrogénoïde, listez 4d, 3s et 6d parmi les Ψ possibles, précisez la symétrie sphérique pour ℓ = 0, et expliquez E(4s) < E(3d) par pénétration/écrantage...',
+        criteria: [
+          { label: 'Hydrogénoïde, orbitales possibles (4d, 3s, 6d) et symétrie sphérique', patterns: [/mono[ée]lectronique|un seul [ée]lectron/i, /4d|3s|6d/i, /sphérique/i] },
+          { label: 'Justification de E(4s) < E(3d) (pénétration / écrantage / n+ℓ)', patterns: [/pénétr|écran|klechkowski|n\s*\+\s*ℓ|n\s*\+\s*l/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <p><strong>1)</strong> Système à 1 électron et charge nucléaire +Ze. <strong>2)</strong> Possibles : <span class="chem-formula">Ψ<sub>4,2,1</sub></span> (<strong>4d</strong>), <span class="chem-formula">Ψ<sub>3,0,0</sub></span> (<strong>3s</strong>), <span class="chem-formula">Ψ<sub>6,2,1</sub></span> (<strong>6d</strong>). <strong>3)</strong> Symétrie <strong>sphérique</strong> (ℓ = 0). <strong>4)</strong> L'orbitale 4s pénètre davantage près du noyau et subit moins d'effet d'écran que 3d (n+ℓ = 4 pour 4s contre 5 pour 3d).</p>
+          </div>
+        `
+      },
+      {
+        id: 's3_q4',
+        serie: 'S3',
+        serieLabel: 'Série N° 3',
+        code: 'S3 • Ex.4 • Q1-Q2',
+        title: 'Exercice 4 — Règles de remplissage et configurations électroniques fausses (a à h)',
+        points: 3,
+        minChars: 80,
+        minWords: 14,
+        data: 'Règles : Klechkowski (stabilité / n+ℓ), exclusion de Pauli (max 2 e⁻/case), règle de Hund (spins parallèles).',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            <strong>1)</strong> Rappeler les règles de remplissage des orbitales atomiques. <strong>2)</strong> Donner les configurations fausses et la/les règle(s) non respectée(s) :
+            <strong>a)</strong> 1s² 2s¹ 2p⁶ ; <strong>b)</strong> 1s² 2s² 2p⁵ ; <strong>c)</strong> 1s² 2s² 2p⁴ 3s¹ 3p¹ ; <strong>d)</strong> 1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s¹ ; <strong>e)</strong> 1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁴ 4s² ; <strong>f)</strong> 1s² 2s² 2p³ ; <strong>g)</strong> 1s² 2s² 2s¹ ; <strong>h)</strong> 1s² 2s² 2p⁶ 3s¹ 3p³.
+          </p>
+        `,
+        placeholder: 'Rappelez Klechkowski, Pauli et Hund, puis identifiez les fausses configurations (a, c, e, g, h) en expliquant la règle violée...',
+        criteria: [
+          { label: 'Rappel des règles (Klechkowski, Pauli, Hund)', patterns: [/klechkowski|pauli|hund/i] },
+          { label: 'Identification des configurations fausses (a, c, e, g, h) et motifs d\'erreur', patterns: [/3d¹⁴|3d14|2s¹\s*2p⁶|2s1\s*2p6|2s²\s*2s¹|2s2\s*2s1/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <p><strong>1)</strong> Stabilité / Klechkowski, exclusion de Pauli, règle de Hund.</p>
+            <p><strong>2)</strong> Fausses : <strong>a)</strong> 2s non saturée avant 2p ; <strong>c)</strong> 2p non saturée avant 3s/3p ; <strong>e)</strong> sous-couche d limitée à 10 e⁻ (pas 14) ; <strong>g)</strong> orbitale s limitée à 2 e⁻ ; <strong>h)</strong> 3s non saturée avant 3p.</p>
+          </div>
+        `
+      },
+      {
+        id: 's3_q5',
+        serie: 'S3',
+        serieLabel: 'Série N° 3',
+        code: 'S3 • Ex.5 • Q1-Q2',
+        title: 'Exercice 5 — Configurations électroniques (Be, Ca, Cu, Cl⁻, K⁺) et anomalie de remplissage',
+        points: 2,
+        minChars: 65,
+        minWords: 12,
+        data: 'Be (Z=4), Ca (Z=20), Cu (Z=29), Cl⁻ (Z=17 ⇒ 18 e⁻), K⁺ (Z=19 ⇒ 18 e⁻).',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            <strong>1)</strong> Donner la configuration électronique de <span class="chem-formula">Be (Z=4)</span>, <span class="chem-formula">Ca (Z=20)</span>, <span class="chem-formula">Cu (Z=29)</span>, <span class="chem-formula">Cl<sup>-</sup> (Z=17)</span> et <span class="chem-formula">K<sup>+</sup> (Z=19)</span>. <strong>2)</strong> Identifier l'anomalie de remplissage et justifier la vraie configuration.
+          </p>
+        `,
+        placeholder: 'Écrivez les configurations de Be, Ca, Cu, Cl⁻ et K⁺, et expliquez l\'anomalie du cuivre Cu (Z=29 : ...3d¹⁰ 4s¹)...',
+        criteria: [
+          { label: 'Configurations de Be, Ca, Cl⁻ et K⁺', patterns: [/1s²\s*2s²|1s2\s*2s2/i, /4s²|4s2/i, /3p⁶|3p6/i] },
+          { label: 'Anomalie de Cu (3d¹⁰ 4s¹)', patterns: [/cu|cuivre|3d¹⁰\s*4s¹|3d10\s*4s1/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <p><strong>Be (4) :</strong> 1s² 2s² ; <strong>Ca (20) :</strong> [Ar] 4s² ; <strong>Cl⁻ (18 e⁻) &amp; K⁺ (18 e⁻) :</strong> [Ar] (1s² 2s² 2p⁶ 3s² 3p⁶).</p>
+            <p><strong>Anomalie Cu (Z=29) :</strong> [Ar] <strong>3d¹⁰ 4s¹</strong> (stabilité de la sous-couche 3d complète).</p>
+          </div>
+        `
+      },
+      {
+        id: 's3_q6',
+        serie: 'S3',
+        serieLabel: 'Série N° 3',
+        code: 'S3 • Ex.6 • Q1-Q2',
+        title: 'Exercice 6 — Couche n = 4 : états propres et nombre maximal d\'électrons',
+        points: 2,
+        minChars: 55,
+        minWords: 10,
+        data: 'n = 4 ⇒ ℓ ∈ {0, 1, 2, 3} ; m ∈ [−ℓ, +ℓ] ; m_s = ±1/2. Nombre max d\'électrons = 2n².',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Pour un électron sur la couche <strong>n = 4</strong> : <strong>1)</strong> Donner tous les états propres possibles (ℓ, m, m<sub>s</sub> / sous-couches). <strong>2)</strong> Donner le nombre maximal d'électrons de cette couche.
+          </p>
+        `,
+        placeholder: 'Précisez 4s, 4p, 4d, 4f, les valeurs de m et m_s = ±1/2, et calculez 2 × 4² = 32 électrons...',
+        criteria: [
+          { label: 'Sous-couches 4s, 4p, 4d, 4f et spin ±1/2', patterns: [/4s|4p|4d|4f/i, /1\/2|±/i] },
+          { label: 'Nombre maximal = 32 électrons', patterns: [/32/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <p><strong>1)</strong> ℓ = 0 (4s), ℓ = 1 (4p), ℓ = 2 (4d), ℓ = 3 (4f) avec −ℓ ≤ m ≤ +ℓ et m<sub>s</sub> ∈ {+1/2, −1/2}.</p>
+            <p><strong>2)</strong> Max = 2·n² = 2 × 4² = <strong>32 électrons</strong>.</p>
+          </div>
+        `
+      },
+      {
+        id: 's3_q7',
+        serie: 'S3',
+        serieLabel: 'Série N° 3',
+        code: 'S3 • Ex.7 • Q1-Q6',
+        title: 'Exercice 7 — Éléments X et Y (4e période), ions, rayons atomiques et énergie d\'ionisation',
+        points: 4,
+        minChars: 105,
+        minWords: 18,
+        data: '4e période, 5 e⁻ de valence dont 3 célibataires. Y a le plus petit Z. N (Z=7), P (Z=15), Ca (Z=20), Ti (Z=22). Rayons : 0,92 ; 1,08 ; 1,39 Å.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            X et Y sont deux éléments de la 4e période avec 5 électrons de valence dont 3 célibataires (Y a le plus petit Z) :
+            <strong>1)</strong> Cases quantiques et numéros atomiques de X et Y. <strong>2)</strong> Groupe de chacun. <strong>3)</strong> Gaz rare le plus proche de X et charge de X pour atteindre cette configuration. <strong>4)</strong> Configurations de <span class="chem-formula">Y<sup>2+</sup></span> et <span class="chem-formula">Y<sup>5+</sup></span> et ion le plus stable. <strong>5)</strong> Attribuer 0,92 ; 1,08 ; 1,39 Å à N, P et X. <strong>6)</strong> Classer par EI décroissante : Ca, Ti, X, Y.
+          </p>
+        `,
+        placeholder: 'Identifiez Y (3d³ 4s², Z=23) et X (4s² 4p³, Z=33), le Krypton (Z=36 ⇒ X³⁻), les cations Y²⁺ / Y⁵⁺, les rayons atomiques (0,92 ; 1,08 ; 1,39) et l\'ordre décroissant d\'EI...',
+        criteria: [
+          { label: 'Identification de Y (Z=23, 3d³ 4s²) et X (Z=33, 4s² 4p³)', patterns: [/23|3d³\s*4s²|3d3\s*4s2/i, /33|4s²\s*4p³|4s2\s*4p3/i] },
+          { label: 'Gaz rare proche de X (Kr, Z=36 ⇒ 3−) et cations Y²⁺ / Y⁵⁺', patterns: [/kr|krypton|36|3-|³-/i, /y\s*2\+|y²⁺|y\s*5\+|y⁵⁺/i] },
+          { label: 'Rayons atomiques (0,92 ; 1,08 ; 1,39) et énergie d\'ionisation (EI)', patterns: [/0[,.]92|1[,.]08|1[,.]39/i, /ionisation|ei/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>1) &amp; 2)</strong> <strong>Y (Z = 23, V) :</strong> [Ar] 3d³ 4s² (groupe 5 / VB). <strong>X (Z = 33, As) :</strong> [Ar] 3d¹⁰ 4s² 4p³ (groupe 15 / VA).</p>
+            <p><strong>3)</strong> Gaz rare proche de X : <strong>Krypton Kr (Z = 36)</strong> ⇒ charge <strong>3−</strong> (<span class="chem-formula">As<sup>3-</sup></span>).</p>
+            <p><strong>4)</strong> <span class="chem-formula">Y<sup>2+</sup></span> : [Ar] 3d³ ; <span class="chem-formula">Y<sup>5+</sup></span> : [Ar] (plus stable, état +V).</p>
+            <p><strong>5)</strong> Rayons : <strong>N → 0,92 Å</strong> ; <strong>P → 1,08 Å</strong> ; <strong>X (As) → 1,39 Å</strong>.</p>
+            <p><strong>6)</strong> EI décroissante : <strong>X (As) &gt; Y (V) &gt; Ti &gt; Ca</strong>.</p>
+          </div>
+        `
+      },
+
+      // ==================== SÉRIE N° 4 ====================
+      {
+        id: 's4_q1',
+        serie: 'S4',
+        serieLabel: 'Série N° 4',
+        code: 'S4 • Ex.1 • Q1-Q7',
+        title: 'Exercice 1 — Lewis, valences (F, Br, P, N), octet et hypervalence (SF₆, PCl₅, NCl₃)',
+        points: 4,
+        minChars: 95,
+        minWords: 16,
+        data: 'Éléments : H, Li, Be, B, C, N, F, P, S, Cl, Br. Espèces : HCN, H₂S, H₃O⁺, CH₄, SF₄, SF₆, PCl₃, PCl₅, NCl₃, SO₄²⁻, NO₂⁻.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            <strong>1) &amp; 4)</strong> Lewis et valences (mono/di/tri/tétravalent) pour H, Li, Be, B, C, N, F, P, S, Cl. <strong>2)</strong> Valences de <span class="chem-formula"><sub>9</sub>F</span> et <span class="chem-formula"><sub>35</sub>Br</span>. <strong>3) &amp; 5)</strong> Structures de Lewis et espèces ne respectant pas l'octet (SF₄, SF₆, PCl₅...). <strong>6) &amp; 7)</strong> Formation de SF₆ et PCl₅, valences de P, et pourquoi NCl₃ existe alors que NCl₅ n'existe pas.
+          </p>
+        `,
+        placeholder: 'Détaillez les électrons de valence, les valences de F (1) et Br (1, 3, 5, 7), les exceptions à l\'octet (SF₄, SF₆, PCl₅), l\'accès aux orbitales 3d vacantes pour S et P, et l\'absence d\'orbitales 2d pour l\'azote N...',
+        criteria: [
+          { label: 'Valences de F (1) et Br (1, 3, 5, 7) et exceptions à la règle de l\'octet', patterns: [/fluor|brome|valence/i, /sf6|sf₄|pcl5|octet/i] },
+          { label: 'Explication SF₆ / PCl₅ (orbitales 3d) et absence de NCl₅ (pas d\'orbitales 2d)', patterns: [/3d|2d|orbitale.*d|vacante/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-2 text-xs sm:text-sm">
+            <p><strong>2)</strong> Fluor (n=2) : valence <strong>1</strong>. Brome (n=4, orbitales 4d) : valences <strong>1, 3, 5, 7</strong>.</p>
+            <p><strong>5)</strong> <span class="chem-formula">SF<sub>4</sub></span>, <span class="chem-formula">SF<sub>6</sub></span> et <span class="chem-formula">PCl<sub>5</sub></span> dépassent l'octet (hypervalence).</p>
+            <p><strong>6) &amp; 7)</strong> S et P possèdent des orbitales <strong>3d vacantes</strong> (valences 3 et 5 pour P). L'azote N est sur la 2e période (2s et 2p uniquement, <strong>pas d'orbitales 2d</strong>) : <span class="chem-formula">NCl<sub>5</sub></span> n'existe pas.</p>
+          </div>
+        `
+      },
+      {
+        id: 's4_q2',
+        serie: 'S4',
+        serieLabel: 'Série N° 4',
+        code: 'S4 • Ex.2 • a-f',
+        title: 'Exercice 2 — Contrôle et rectification de formules de Lewis (HNO₃, (SbF₃)²⁻, NCl₃, SO₂F₂, CO₂, H₂NCl)',
+        points: 3,
+        minChars: 75,
+        minWords: 13,
+        data: 'Formules : a) HNO₃ ; b) (SbF₃)²⁻ ; c) NCl₃ ; d) SO₂F₂ ; e) CO₂ ; f) H₂NCl.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Vérifier si les formules de Lewis de <strong>a)</strong> <span class="chem-formula">HNO<sub>3</sub></span>, <strong>b)</strong> <span class="chem-formula">(SbF<sub>3</sub>)<sup>2-</sup></span>, <strong>c)</strong> <span class="chem-formula">NCl<sub>3</sub></span>, <strong>d)</strong> <span class="chem-formula">SO<sub>2</sub>F<sub>2</sub></span>, <strong>e)</strong> <span class="chem-formula">CO<sub>2</sub></span> et <strong>f)</strong> <span class="chem-formula">H<sub>2</sub>NCl</span> sont correctes, et rectifier celles qui sont erronées.
+          </p>
+        `,
+        placeholder: 'Comptez les électrons de valence et vérifiez liaisons, doublets non liants et charges formelles pour CO₂ (O=C=O), HNO₃, NCl₃, SO₂F₂, H₂NCl et (SbF₃)²⁻...',
+        criteria: [
+          { label: 'Comptage des électrons de valence et vérification des doublets / charges', patterns: [/valence|électron|doublet|charge/i] },
+          { label: 'Rectification des formules (CO₂, HNO₃, NCl₃, SO₂F₂, H₂NCl...)', patterns: [/co2|co₂|hno3|hno₃|ncl3|ncl₃|so2f2|so₂f₂|h2ncl|h₂ncl/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <p>On dénombre les électrons de valence totaux et on vérifie l'octet/duet et les charges formelles : par exemple <span class="chem-formula">CO<sub>2</sub></span> (16 e⁻) possède deux doubles liaisons <span class="chem-formula">O=C=O</span> avec 2 doublets libres par oxygène ; <span class="chem-formula">HNO<sub>3</sub></span> (24 e⁻) présente un groupement –OH, une liaison N=O et une liaison N–O⁻.</p>
+          </div>
+        `
+      },
+      {
+        id: 's4_q3',
+        serie: 'S4',
+        serieLabel: 'Série N° 4',
+        code: 'S4 • Ex.3 • VSEPR',
+        title: 'Exercice 3 — Structures de Lewis et géométries V.S.E.P.R',
+        points: 3,
+        minChars: 85,
+        minWords: 15,
+        data: 'Espèces : BF₃, COF₂, SO₃²⁻, POCl₃, ClO₃⁻, PF₅, SF₄, SF₅⁻, ClF₃, ICl₄⁻, BrF₅, SCl₂, AsH₃, CO₂.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            Pour <span class="chem-formula">BF<sub>3</sub> ; COF<sub>2</sub> ; SO<sub>3</sub><sup>2-</sup> ; POCl<sub>3</sub> ; ClO<sub>3</sub><sup>-</sup> ; PF<sub>5</sub> ; SF<sub>4</sub> ; SF<sub>5</sub><sup>-</sup> ; ClF<sub>3</sub> ; ICl<sub>4</sub><sup>-</sup> ; BrF<sub>5</sub> ; SCl<sub>2</sub> ; AsH<sub>3</sub> ; CO<sub>2</sub></span> :
+            <strong>a)</strong> Proposer une structure de Lewis. <strong>b)</strong> Déterminer la géométrie par la méthode <strong>V.S.E.P.R</strong>.
+          </p>
+        `,
+        placeholder: 'Indiquez le type AXₙEₘ et la géométrie pour plusieurs espèces clés (CO₂ : AX₂ linéaire ; BF₃ : AX₃ triangulaire plane ; POCl₃ : AX₄ tétraédrique ; SO₃²⁻/AsH₃ : AX₃E pyramidal ; SF₄ : AX₄E ; ClF₃ : AX₃E₂ en T ; ICl₄⁻ : AX₄E₂ plan carré ; BrF₅ : AX₅E)...',
+        criteria: [
+          { label: 'Méthode V.S.E.P.R (AXₙEₘ)', patterns: [/ax|vsepr|gillespie/i] },
+          { label: 'Géométries moléculaires (linéaire, triangulaire, tétraédrique, pyramidale, bipyramide, plan carré, T)', patterns: [/linéaire|triangulaire|tétraédrique|pyramid|bipyramid|carrée|coudée/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <p><strong>CO₂</strong> (AX₂) : linéaire ; <strong>BF₃ / COF₂</strong> (AX₃) : triangulaire plane ; <strong>POCl₃</strong> (AX₄) : tétraédrique ; <strong>SO₃²⁻ / ClO₃⁻ / AsH₃</strong> (AX₃E) : pyramidale à base triangulaire ; <strong>SCl₂</strong> (AX₂E₂) : coudée ; <strong>PF₅</strong> (AX₅) : bipyramide à base trigonale ; <strong>SF₄</strong> (AX₄E) : balançoire ; <strong>ClF₃</strong> (AX₃E₂) : en T ; <strong>ICl₄⁻</strong> (AX₄E₂) : plan carré ; <strong>BrF₅ / SF₅⁻</strong> (AX₅E) : pyramide à base carrée.</p>
+          </div>
+        `
+      },
+      {
+        id: 's4_q4',
+        serie: 'S4',
+        serieLabel: 'Série N° 4',
+        code: 'S4 • Ex.4 • Q1-Q3',
+        title: 'Exercice 4 — Géométrie CO₂ vs SO₂ et comparaison des angles de liaison',
+        points: 3,
+        minChars: 80,
+        minWords: 14,
+        data: 'Électronégativités : H = 2,20 ; F = 3,98 ; O = 3,44 ; P = 2,19 ; Cl = 3,16.',
+        statementHtml: `
+          <p class="text-sm text-slate-700">
+            <strong>1)</strong> Expliquer pourquoi <span class="chem-formula">CO<sub>2</sub></span> est linéaire alors que <span class="chem-formula">SO<sub>2</sub></span> est coudée.
+            <strong>2)</strong> Comparer les angles <strong>H–O–H</strong> et <strong>F–O–F</strong> dans <span class="chem-formula">H<sub>2</sub>O</span> et <span class="chem-formula">F<sub>2</sub>O</span>.
+            <strong>3)</strong> Comparer les angles <strong>O–P–Cl</strong> et <strong>Cl–P–Cl</strong> dans <span class="chem-formula">POCl<sub>3</sub></span>.
+          </p>
+        `,
+        placeholder: 'Expliquez CO₂ (AX₂, 0 doublet libre) vs SO₂ (doublet libre sur S) ; comparez H-O-H et F-O-F via l\'électronégativité du fluor ; comparez O-P-Cl et Cl-P-Cl dans POCl₃...',
+        criteria: [
+          { label: 'CO₂ linéaire vs SO₂ coudée', patterns: [/co2|co₂|so2|so₂|linéaire|coudée|doublet/i] },
+          { label: 'Angles H–O–H vs F–O–F et angles dans POCl₃', patterns: [/h2o|f2o|fluor|électronégativ|pocl3|pocl₃/i] }
+        ],
+        correctionHtml: `
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <p><strong>1)</strong> <span class="chem-formula">CO<sub>2</sub></span> (AX₂, sans doublet libre sur C) est linéaire (180°) ; <span class="chem-formula">SO<sub>2</sub></span> possède un doublet libre sur S qui repousse les liaisons ⇒ coudée.</p>
+            <p><strong>2)</strong> Le fluor (χ = 3,98) attire plus fortement les électrons de liaison que H (χ = 2,20), réduisant la densité électronique près de O et la répulsion inter-liaisons : l'angle <strong>F–O–F</strong> (~103°) est plus petit que <strong>H–O–H</strong> (~104,5°).</p>
+            <p><strong>3)</strong> Dans <span class="chem-formula">POCl<sub>3</sub></span>, la double liaison <span class="chem-formula">P=O</span> exerce une répulsion plus forte qu'une liaison simple <span class="chem-formula">P–Cl</span> : angle <strong>O–P–Cl &gt; Cl–P–Cl</strong>.</p>
+          </div>
+        `
+      }
+    ];
+
+    /* =========================================================================
+       APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      filter: 'ALL',
+      answers: {},        // questionId -> string
+      results: {},        // questionId -> { score, max, percent, earned, missing, message, isGood }
+      corrections: {}     // questionId -> boolean
+    };
+
+    const questionsContainer = document.getElementById('questionsContainer');
+    const quickJumpContainer = document.getElementById('quickJumpContainer');
+    const emptyStateBox = document.getElementById('emptyStateBox');
+    const visibleCountEl = document.getElementById('visibleCount');
+    const clearFilterBtn = document.getElementById('clearFilterBtn');
+
+    /**
+     * Evaluates a detailed student answer with strict length & checkpoint rules.
+     */
+    function gradeDetailedAnswer(q, rawText) {
+      const text = (rawText || '').trim();
+      const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+
+      if (!text) {
+        return {
+          score: 0,
+          max: q.points,
+          percent: 0,
+          earned: [],
+          missing: q.criteria.map((c) => c.label),
+          isGood: false,
+          message: 'Réponse vide : rédigez votre solution en détail (formules, étapes de calcul, justifications) avant de corriger.'
+        };
+      }
+
+      const tooShort = text.length < q.minChars || words < q.minWords;
+      const earned = [];
+      const missing = [];
+
+      q.criteria.forEach((c) => {
+        const ok = c.patterns.some((re) => re.test(text));
+        if (ok) earned.push(c.label);
+        else missing.push(c.label);
+      });
+
+      const coverage = earned.length / Math.max(1, q.criteria.length);
+      const lengthPenalty = tooShort ? 0.6 : 1.0;
+      const rawScore = q.points * coverage * lengthPenalty;
+      const score = Math.round(rawScore * 10) / 10;
+      const percent = Math.round((score / q.points) * 100);
+
+      let message = '';
+      if (tooShort) {
+        message = `Réponse trop courte ou incomplète (${text.length} caractères, ${words} mots ; minimum recommandé : ${q.minChars} caractères / ${q.minWords} mots) — détaillez les étapes, formules et justifications.`;
+      } else if (percent >= 75) {
+        message = 'Rédaction détaillée satisfaisante : les étapes clés et notions attendues sont bien développées.';
+      } else {
+        message = 'Rédaction incomplète : certains éléments attendus manquent ou doivent être davantage détaillés.';
+      }
+
+      return {
+        score,
+        max: q.points,
+        percent,
+        earned,
+        missing,
+        isGood: !tooShort && percent >= 75,
+        message
+      };
+    }
+
+    /**
+     * Returns questions matching current filter.
+     */
+    function getFilteredQuestions() {
+      switch (state.filter) {
+        case 'S1':
+          return QUESTIONS_BANK.filter((q) => q.serie === 'S1');
+        case 'S2':
+          return QUESTIONS_BANK.filter((q) => q.serie === 'S2');
+        case 'S3':
+          return QUESTIONS_BANK.filter((q) => q.serie === 'S3');
+        case 'S4':
+          return QUESTIONS_BANK.filter((q) => q.serie === 'S4');
+        case 'UNGRADED':
+          return QUESTIONS_BANK.filter((q) => !state.results[q.id]);
+        case 'IMPROVE':
+          return QUESTIONS_BANK.filter((q) => state.results[q.id] && !state.results[q.id].isGood);
+        case 'ALL':
+        default:
+          return QUESTIONS_BANK;
+      }
+    }
+
+    /**
+     * Updates global score /20, points, progress, and filter badge counts.
+     */
+    function updateHeaderStats() {
+      const totalQ = QUESTIONS_BANK.length;
+      const maxPoints = QUESTIONS_BANK.reduce((s, q) => s + q.points, 0);
+
+      let earnedPoints = 0;
+      let gradedNum = 0;
+      let improveNum = 0;
+
+      QUESTIONS_BANK.forEach((q) => {
+        const res = state.results[q.id];
+        if (res) {
+          gradedNum += 1;
+          earnedPoints += res.score;
+          if (!res.isGood) improveNum += 1;
+        }
+      });
+
+      const roundedEarned = Math.round(earnedPoints * 10) / 10;
+      const on20 = maxPoints > 0 ? Math.round(((roundedEarned / maxPoints) * 20) * 10) / 10 : 0;
+      const progPct = totalQ > 0 ? Math.round((gradedNum / totalQ) * 100) : 0;
+
+      document.getElementById('scoreOn20').textContent = on20.toFixed(1);
+      document.getElementById('earnedPts').textContent = String(roundedEarned);
+      document.getElementById('maxPts').textContent = String(maxPoints);
+      document.getElementById('gradedQuestions').textContent = String(gradedNum);
+      document.getElementById('totalQuestions').textContent = String(totalQ);
+      document.getElementById('toImproveCount').textContent = String(improveNum);
+      document.getElementById('progressText').textContent = `${progPct} % (${gradedNum}/${totalQ})`;
+      document.getElementById('progressFill').style.width = `${progPct}%`;
+
+      document.getElementById('fCountAll').textContent = String(totalQ);
+      document.getElementById('fCountS1').textContent = String(QUESTIONS_BANK.filter((q) => q.serie === 'S1').length);
+      document.getElementById('fCountS2').textContent = String(QUESTIONS_BANK.filter((q) => q.serie === 'S2').length);
+      document.getElementById('fCountS3').textContent = String(QUESTIONS_BANK.filter((q) => q.serie === 'S3').length);
+      document.getElementById('fCountS4').textContent = String(QUESTIONS_BANK.filter((q) => q.serie === 'S4').length);
+      document.getElementById('fCountUngraded').textContent = String(QUESTIONS_BANK.filter((q) => !state.results[q.id]).length);
+      document.getElementById('fCountImprove').textContent = String(improveNum);
+    }
+
+    /**
+     * Highlights active filter button.
+     */
+    function updateFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const f = btn.getAttribute('data-filter');
+        const isActive = f === state.filter;
+        btn.classList.remove('bg-chem-700', 'text-white', 'shadow-xs', 'ring-2', 'ring-chem-200');
+        if (isActive) {
+          btn.classList.add('bg-chem-700', 'text-white', 'shadow-xs', 'ring-2', 'ring-chem-200');
+          btn.classList.remove('bg-slate-100', 'text-slate-700', 'bg-amber-50', 'text-amber-800', 'border', 'border-amber-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+        } else {
+          if (f === 'UNGRADED') {
+            btn.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+          } else if (f === 'IMPROVE') {
+            btn.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+          } else {
+            btn.classList.add('bg-slate-100', 'text-slate-700');
+          }
+        }
+      });
+
+      clearFilterBtn.classList.toggle('hidden', state.filter === 'ALL');
+    }
+
+    /**
+     * Renders quick jump pills for all questions.
+     */
+    function renderQuickJump() {
+      quickJumpContainer.innerHTML = '';
+      QUESTIONS_BANK.forEach((q) => {
+        const res = state.results[q.id];
+        let pillCls = 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200';
+        if (res) {
+          pillCls = res.isGood
+            ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-emerald-300 font-bold'
+            : 'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300 font-bold';
+        }
+
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.textContent = q.code;
+        pill.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${pillCls}`;
+        pill.addEventListener('click', () => {
+          if (state.filter !== 'ALL') {
+            state.filter = 'ALL';
+            renderApp();
+          }
+          const card = document.getElementById(`q-card-${q.id}`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('ring-2', 'ring-chem-400');
+            setTimeout(() => card.classList.remove('ring-2', 'ring-chem-400'), 1100);
+          }
+        });
+        quickJumpContainer.appendChild(pill);
+      });
+    }
+
+    /**
+     * Inserts a symbol into a question textarea at the current cursor position.
+     */
+    function insertSymbolIntoTextarea(qId, sym) {
+      const ta = document.getElementById(`answer-${qId}`);
+      if (!ta) return;
+
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const before = ta.value.slice(0, start);
+      const after = ta.value.slice(end);
+      ta.value = `${before}${sym}${after}`;
+      state.answers[qId] = ta.value;
+
+      const newPos = start + sym.length;
+      ta.focus();
+      ta.setSelectionRange(newPos, newPos);
+
+      const counterEl = document.getElementById(`counter-${qId}`);
+      if (counterEl) {
+        const words = ta.value.trim() ? ta.value.trim().split(/\s+/).filter(Boolean).length : 0;
+        counterEl.textContent = `${ta.value.length} car. / ${words} mots (min. ${QUESTIONS_BANK.find((item) => item.id === qId)?.minChars || 70} car.)`;
+      }
+    }
+
+    /**
+     * Grades a single question.
+     */
+    function onGradeQuestion(qId) {
+      const q = QUESTIONS_BANK.find((item) => item.id === qId);
+      const ta = document.getElementById(`answer-${qId}`);
+      if (!q || !ta) return;
+
+      state.answers[qId] = ta.value;
+      state.results[qId] = gradeDetailedAnswer(q, ta.value);
+      state.corrections[qId] = true;
+
+      updateHeaderStats();
+      renderQuickJump();
+      renderQuestionCard(qId);
+    }
+
+    /**
+     * Toggles the step-by-step model correction box.
+     */
+    function onToggleCorrection(qId) {
+      state.corrections[qId] = !state.corrections[qId];
+      renderQuestionCard(qId);
+    }
+
+    /**
+     * Resets/retries a single question.
+     */
+    function onRetryQuestion(qId) {
+      delete state.results[qId];
+      state.corrections[qId] = false;
+      state.answers[qId] = '';
+
+      updateHeaderStats();
+      renderQuickJump();
+      renderQuestionCard(qId);
+    }
+
+    /**
+     * Builds a question card element.
+     */
+    function createQuestionCard(q) {
+      const answerVal = state.answers[q.id] || '';
+      const res = state.results[q.id];
+      const corrOpen = Boolean(state.corrections[q.id]);
+      const wordsCount = answerVal.trim() ? answerVal.trim().split(/\s+/).filter(Boolean).length : 0;
+
+      const card = document.createElement('article');
+      card.id = `q-card-${q.id}`;
+      card.className = 'bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs transition';
+
+      // Top Metadata Bar
+      const metaRow = document.createElement('div');
+      metaRow.className = 'flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100';
+
+      const badges = document.createElement('div');
+      badges.className = 'flex flex-wrap items-center gap-2';
+
+      const serieTag = document.createElement('span');
+      serieTag.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-chem-700 text-white';
+      serieTag.textContent = q.serieLabel;
+
+      const codeTag = document.createElement('span');
+      codeTag.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-tealchem-50 text-tealchem-800 border border-tealchem-200';
+      codeTag.textContent = q.code;
+
+      const ptsTag = document.createElement('span');
+      ptsTag.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700';
+      ptsTag.textContent = `${q.points} pts`;
+
+      badges.appendChild(serieTag);
+      badges.appendChild(codeTag);
+      badges.appendChild(ptsTag);
+      metaRow.appendChild(badges);
+
+      if (res) {
+        const resTag = document.createElement('span');
+        const cls = res.isGood
+          ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+          : 'bg-amber-100 text-amber-900 border-amber-300';
+        resTag.className = `px-3 py-1 rounded-full text-xs font-extrabold border ${cls}`;
+        resTag.textContent = `Note : ${res.score} / ${res.max} (${res.percent}%)`;
+        metaRow.appendChild(resTag);
+      }
+
+      card.appendChild(metaRow);
+
+      // Title
+      const h2 = document.createElement('h2');
+      h2.className = 'text-base sm:text-lg font-extrabold text-slate-900 mb-3';
+      h2.textContent = q.title;
+      card.appendChild(h2);
+
+      // Constants / Data box
+      const dataBox = document.createElement('div');
+      dataBox.className = 'mb-4 px-3.5 py-2.5 rounded-xl bg-chem-50/75 border border-chem-200/80 text-xs text-chem-950 font-medium';
+      dataBox.textContent = `Données & rappels : ${q.data}`;
+      card.appendChild(dataBox);
+
+      // Statement
+      const stmtBox = document.createElement('div');
+      stmtBox.className = 'mb-4';
+      stmtBox.innerHTML = q.statementHtml;
+      card.appendChild(stmtBox);
+
+      // Symbol Helper Toolbar
+      const symBar = document.createElement('div');
+      symBar.className = 'mb-2 flex flex-wrap items-center gap-1';
+
+      const symLabel = document.createElement('span');
+      symLabel.className = 'text-[11px] font-semibold text-slate-500 mr-1';
+      symLabel.textContent = 'Symboles rapides :';
+      symBar.appendChild(symLabel);
+
+      QUICK_SYMBOLS.forEach((sym) => {
+        const sBtn = document.createElement('button');
+        sBtn.type = 'button';
+        sBtn.textContent = sym;
+        sBtn.className = 'px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-slate-100 hover:bg-chem-100 text-slate-700 hover:text-chem-900 border border-slate-200 transition cursor-pointer';
+        sBtn.addEventListener('click', () => insertSymbolIntoTextarea(q.id, sym));
+        symBar.appendChild(sBtn);
+      });
+      card.appendChild(symBar);
+
+      // Textarea Label + Live Counter
+      const taHeader = document.createElement('div');
+      taHeader.className = 'flex flex-wrap items-center justify-between gap-2 mb-1.5';
+
+      const taLabel = document.createElement('label');
+      taLabel.htmlFor = `answer-${q.id}`;
+      taLabel.className = 'text-xs sm:text-sm font-bold text-slate-800';
+      taLabel.textContent = 'Réponse détaillée de l\'étudiant (en détail)';
+
+      const counterEl = document.createElement('span');
+      counterEl.id = `counter-${q.id}`;
+      counterEl.className = answerVal.length >= q.minChars && wordsCount >= q.minWords
+        ? 'text-xs font-semibold text-emerald-700'
+        : 'text-xs font-medium text-slate-500';
+      counterEl.textContent = `${answerVal.length} car. / ${wordsCount} mots (min. ${q.minChars} car. / ${q.minWords} mots)`;
+
+      taHeader.appendChild(taLabel);
+      taHeader.appendChild(counterEl);
+      card.appendChild(taHeader);
+
+      // Answer Textarea
+      const ta = document.createElement('textarea');
+      ta.id = `answer-${q.id}`;
+      ta.className = 'student-answer w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white p-3.5 text-sm text-slate-800 focus:outline-none focus:border-chem-600 focus:ring-2 focus:ring-chem-100 transition';
+      ta.placeholder = q.placeholder;
+      ta.value = answerVal;
+      ta.addEventListener('input', (e) => {
+        const val = e.target.value;
+        state.answers[q.id] = val;
+        const w = val.trim() ? val.trim().split(/\s+/).filter(Boolean).length : 0;
+        counterEl.textContent = `${val.length} car. / ${w} mots (min. ${q.minChars} car. / ${q.minWords} mots)`;
+        counterEl.className = val.length >= q.minChars && w >= q.minWords
+          ? 'text-xs font-semibold text-emerald-700'
+          : 'text-xs font-medium text-slate-500';
+      });
+      card.appendChild(ta);
+
+      // Action Buttons Row
+      const actions = document.createElement('div');
+      actions.className = 'flex flex-wrap items-center gap-2 mt-3';
+
+      const gradeBtn = document.createElement('button');
+      gradeBtn.type = 'button';
+      gradeBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-chem-700 hover:bg-chem-800 text-white shadow-xs transition cursor-pointer';
+      gradeBtn.textContent = 'Corriger et évaluer ma réponse';
+      gradeBtn.addEventListener('click', () => onGradeQuestion(q.id));
+
+      const corrBtn = document.createElement('button');
+      corrBtn.type = 'button';
+      corrBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-tealchem-50 hover:bg-tealchem-100 text-tealchem-800 border border-tealchem-200 transition cursor-pointer';
+      corrBtn.textContent = corrOpen ? 'Masquer la correction détaillée' : 'Afficher la correction détaillée';
+      corrBtn.addEventListener('click', () => onToggleCorrection(q.id));
+
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer';
+      retryBtn.textContent = 'Réessayer';
+      retryBtn.addEventListener('click', () => onRetryQuestion(q.id));
+
+      actions.appendChild(gradeBtn);
+      actions.appendChild(corrBtn);
+      actions.appendChild(retryBtn);
+      card.appendChild(actions);
+
+      // Diagnostic Evaluation Feedback
+      if (res) {
+        const fb = document.createElement('div');
+        fb.className = res.isGood
+          ? 'anim-reveal mt-4 rounded-xl border border-emerald-300 bg-emerald-50/90 p-4 text-emerald-950'
+          : 'anim-reveal mt-4 rounded-xl border border-amber-300 bg-amber-50/90 p-4 text-amber-950';
+
+        const diagTitle = document.createElement('div');
+        diagTitle.className = 'font-bold text-sm';
+        diagTitle.textContent = `Diagnostic (${res.score} / ${res.max} pts) : ${res.message}`;
+        fb.appendChild(diagTitle);
+
+        if (res.earned.length > 0) {
+          const earnedDiv = document.createElement('div');
+          earnedDiv.className = 'text-xs mt-2';
+          earnedDiv.innerHTML = `<span class="font-bold text-emerald-800">Points bien détaillés :</span> ${res.earned.join(' • ')}.`;
+          fb.appendChild(earnedDiv);
+        }
+
+        if (res.missing.length > 0) {
+          const missDiv = document.createElement('div');
+          missDiv.className = 'text-xs mt-1.5';
+          missDiv.innerHTML = `<span class="font-bold text-rose-700">Éléments manquants ou à approfondir :</span> ${res.missing.join(' • ')}.`;
+          fb.appendChild(missDiv);
+        }
+
+        card.appendChild(fb);
+      }
+
+      // Detailed Model Correction Box
+      if (corrOpen) {
+        const corrBox = document.createElement('div');
+        corrBox.className = 'anim-reveal mt-4 rounded-xl border border-chem-200 bg-slate-50 p-4 sm:p-5 text-slate-800';
+
+        const corrHead = document.createElement('div');
+        corrHead.className = 'text-xs font-extrabold uppercase tracking-wider text-chem-800 mb-2 pb-1.5 border-b border-slate-200';
+        corrHead.textContent = 'Correction détaillée';
+
+        const corrBody = document.createElement('div');
+        corrBody.innerHTML = q.correctionHtml;
+
+        corrBox.appendChild(corrHead);
+        corrBox.appendChild(corrBody);
+        card.appendChild(corrBox);
+      }
+
+      return card;
+    }
+
+    /**
+     * Replaces one question card in place.
+     */
+    function renderQuestionCard(qId) {
+      const existing = document.getElementById(`q-card-${qId}`);
+      const qObj = QUESTIONS_BANK.find((item) => item.id === qId);
+      if (existing && qObj) {
+        existing.replaceWith(createQuestionCard(qObj));
+      }
+    }
+
+    /**
+     * Renders all filtered question cards.
+     */
+    function renderQuestions() {
+      const list = getFilteredQuestions();
+      visibleCountEl.textContent = String(list.length);
+      questionsContainer.innerHTML = '';
+
+      if (list.length === 0) {
+        emptyStateBox.classList.remove('hidden');
+        questionsContainer.classList.add('hidden');
+      } else {
+        emptyStateBox.classList.add('hidden');
+        questionsContainer.classList.remove('hidden');
+
+        const frag = document.createDocumentFragment();
+        list.forEach((q) => frag.appendChild(createQuestionCard(q)));
+        questionsContainer.appendChild(frag);
+      }
+    }
+
+    /**
+     * Master render routine.
+     */
+    function renderApp() {
+      updateHeaderStats();
+      updateFilterButtons();
+      renderQuickJump();
+      renderQuestions();
+    }
+
+    // Filter listeners
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.getAttribute('data-filter');
+        if (f) {
+          state.filter = f;
+          renderApp();
+        }
+      });
+    });
+
+    clearFilterBtn.addEventListener('click', () => {
+      state.filter = 'ALL';
+      renderApp();
+    });
+
+    document.getElementById('emptyResetBtn').addEventListener('click', () => {
+      state.filter = 'ALL';
+      renderApp();
+    });
+
+    // Global reset
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      state.answers = {};
+      state.results = {};
+      state.corrections = {};
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Embed modal controls
+    const embedModal = document.getElementById('embedModal');
+    const iframeSnippetTextarea = document.getElementById('iframeSnippetTextarea');
+    const embedCopyNotice = document.getElementById('embedCopyNotice');
+
+    function openEmbedModal() {
+      embedCopyNotice.classList.add('hidden');
+      embedModal.classList.remove('hidden');
+      embedModal.classList.add('flex');
+    }
+
+    function closeEmbedModal() {
+      embedModal.classList.add('hidden');
+      embedModal.classList.remove('flex');
+    }
+
+    document.getElementById('openEmbedBtn').addEventListener('click', openEmbedModal);
+    document.getElementById('closeEmbedTop').addEventListener('click', closeEmbedModal);
+    document.getElementById('closeEmbedBottom').addEventListener('click', closeEmbedModal);
+    embedModal.addEventListener('click', (e) => {
+      if (e.target === embedModal) closeEmbedModal();
+    });
+
+    document.getElementById('copyIframeBtn').addEventListener('click', () => {
+      iframeSnippetTextarea.select();
+      iframeSnippetTextarea.setSelectionRange(0, iframeSnippetTextarea.value.length);
+      try {
+        document.execCommand('copy');
+        embedCopyNotice.classList.remove('hidden');
+      } catch (err) {
+        embedCopyNotice.textContent = 'Sélectionnez le code ci-dessus et copiez-le manuellement (Ctrl+C / Cmd+C).';
+        embedCopyNotice.classList.remove('hidden');
+      }
+    });
+
+    // Boot application
+    renderApp();
+  </script>
+</body>
+</html>

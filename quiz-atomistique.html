@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Interactif — Atomistique et Liaison Chimique (100 Questions)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            atom: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              600: '#4338ca',
+              700: '#3730a3',
+              800: '#312e81',
+              900: '#1e1b4b',
+            },
+            bond: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes popReveal {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .anim-reveal {
+      animation: popReveal 0.2s ease-out forwards;
+    }
+
+    .chem-tag {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+    }
+
+    sub, sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+
+    sup {
+      top: -0.45em;
+    }
+
+    sub {
+      bottom: -0.22em;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-atom-100 selection:text-atom-900">
+  <div id="quizApp" class="min-h-screen flex flex-col">
+    <!-- Sticky Header & Scoreboard -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-atom-50 text-atom-800 border border-atom-200">
+                Module : Atomistique et Liaison Chimique
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-bond-50 text-bond-800 border border-bond-200">
+                Cours d&#39;Omar Benahmed • 100 Questions QCM &amp; Vrai/Faux
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              Simulation de Quiz — Atomistique et Liaison Chimique (100 Questions)
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Cliquez sur une proposition pour obtenir une correction instantanée, une explication détaillée et suivre votre score en direct.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 self-start lg:self-center">
+            <button
+              id="openEmbedModalBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              <span>Intégrer sur mon site</span>
+            </button>
+
+            <button
+              id="resetAllQuizBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Réinitialiser tout</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Scoreboard & Accuracy Bar -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-3">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Score</div>
+              <div class="text-lg sm:text-xl font-extrabold text-atom-700">
+                <span id="liveScore">0</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-400">/ <span id="liveTotal">100</span></span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Précision</div>
+              <div class="text-lg sm:text-xl font-extrabold text-bond-700">
+                <span id="liveAccuracy">0</span>%
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Répondues</div>
+              <div class="text-lg sm:text-xl font-extrabold text-slate-800">
+                <span id="liveAnswered">0</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-400">/ 100</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Erreurs</div>
+              <div class="text-lg sm:text-xl font-extrabold text-rose-600">
+                <span id="liveErrors">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span>Barre de précision sur les questions répondues</span>
+            <span id="accuracyBarLabel" class="font-bold text-slate-700">0 % (0/0)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+            <div
+              id="accuracyBarFill"
+              class="h-full bg-gradient-to-r from-atom-600 to-bond-600 rounded-full transition-all duration-300"
+              style="width: 0%;"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Topic Filters & 1-100 Jump Grid -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-2">
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3.5">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist" aria-label="Filtres par partie du cours ou état">
+          <button
+            type="button"
+            data-filter="ALL"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-atom-700 text-white shadow-xs transition cursor-pointer"
+          >
+            Toutes (100)
+          </button>
+          <button
+            type="button"
+            data-filter="ATOM_1"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Atom. P1 : Constituants &amp; Rutherford (12)
+          </button>
+          <button
+            type="button"
+            data-filter="ATOM_2"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Atom. P2 : Bohr &amp; Hydrogénoïdes (13)
+          </button>
+          <button
+            type="button"
+            data-filter="ATOM_3"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Atom. P3 : Quantique &amp; Orbitales (13)
+          </button>
+          <button
+            type="button"
+            data-filter="ATOM_4"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Atom. P4 : Config., Périodicité &amp; Slater (12)
+          </button>
+          <button
+            type="button"
+            data-filter="LIAISON_1"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Liaison P1 : Lewis, CF &amp; Hypervalence (13)
+          </button>
+          <button
+            type="button"
+            data-filter="LIAISON_2"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Liaison P2 : VSEPR (12)
+          </button>
+          <button
+            type="button"
+            data-filter="LIAISON_3"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Liaison P3 : Hybridation &amp; σ/π (12)
+          </button>
+          <button
+            type="button"
+            data-filter="LIAISON_4"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Liaison P4 : Orbitales Moléculaires LCAO (12)
+          </button>
+          <span class="hidden sm:inline-block h-5 w-px bg-slate-200 mx-0.5"></span>
+          <button
+            type="button"
+            data-filter="UNANSWERED"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer"
+          >
+            Non répondues (<span id="badgeUnanswered">100</span>)
+          </button>
+          <button
+            type="button"
+            data-filter="ERRORS"
+            class="topic-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 transition cursor-pointer"
+          >
+            Erreurs (<span id="badgeErrors">0</span>)
+          </button>
+        </div>
+
+        <!-- 1-100 Jump Grid -->
+        <div class="pt-2.5 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 mb-2">
+            <span>Grille d&#39;accès rapide (1 à 100) :</span>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Correct</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span> Incorrect</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-slate-200 inline-block"></span> Non répondu</span>
+            </div>
+          </div>
+          <div id="jumpGrid100" class="grid grid-cols-10 sm:grid-cols-20 gap-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions Feed -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 flex-1">
+      <div id="filterBanner" class="mb-4 flex items-center justify-between text-xs sm:text-sm text-slate-600 bg-slate-100/80 border border-slate-200/70 rounded-xl px-4 py-2.5">
+        <span>Affichage de <strong id="shownQuestionsCount" class="text-slate-900">100</strong> question(s) sur 100.</span>
+        <button id="showAllQuestionsLink" type="button" class="hidden text-atom-700 hover:underline font-semibold cursor-pointer">
+          Afficher les 100 questions
+        </button>
+      </div>
+
+      <div id="questionsFeed" class="space-y-4"></div>
+
+      <div id="noQuestionsMatch" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center">
+        <h2 class="text-base font-bold text-slate-800 mb-1">Aucune question dans cette catégorie actuellement</h2>
+        <p class="text-sm text-slate-500 mb-4">Changez de filtre ou affichez l&#39;ensemble des 100 questions du module.</p>
+        <button
+          id="resetFilterEmptyBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-atom-700 hover:bg-atom-800 text-white transition cursor-pointer"
+        >
+          Afficher toutes les questions
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <div>Module : Atomistique et Liaison Chimique (Omar Benahmed) — 100 Questions Interactives</div>
+        <div>Correction immédiate et explications détaillées couvrant les 8 parties du cours</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Embed Iframe Modal -->
+  <div
+    id="embedModalOverlay"
+    class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="embedModalHeading"
+  >
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl">
+      <div class="flex items-start justify-between gap-4 pb-3 border-b border-slate-100">
+        <div>
+          <h2 id="embedModalHeading" class="text-lg font-bold text-slate-900">Intégrer ce Quiz sur votre site</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Téléversez ce fichier HTML autonome sur votre site puis copiez le code <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-800">&lt;iframe&gt;</code> ci-dessous.
+          </p>
+        </div>
+        <button
+          id="closeEmbedX"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          aria-label="Fermer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <label for="embedCodeInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Code HTML (&lt;iframe&gt;)
+        </label>
+        <textarea
+          id="embedCodeInput"
+          readonly
+          rows="4"
+          class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:outline-none focus:border-atom-600"
+        >&lt;iframe src="quiz_atomistique_liaison_chimique_100q.html" width="100%" height="980" style="border:0; border-radius:16px;" loading="lazy" title="Quiz Atomistique et Liaison Chimique"&gt;&lt;/iframe&gt;</textarea>
+
+        <div id="embedCopiedBanner" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+          Code copié dans le presse-papiers !
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button
+          id="copyEmbedSnippetBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-atom-700 hover:bg-atom-800 text-white transition cursor-pointer"
+        >
+          Copier le code
+        </button>
+        <button
+          id="closeEmbedBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 100 French Quiz Questions (MCQ & True/False) covering all 8 parts of
+     * "Atomistique et Liaison Chimique" (Omar Benahmed, 17 pages):
+     * - ATOM_1 (Q1–Q12): Constituants, Isotopes, Rutherford & Masse moyenne
+     * - ATOM_2 (Q13–Q25): Bohr, Hydrogénoïdes, Séries spectrales & Rydberg
+     * - ATOM_3 (Q26–Q38): De Broglie, Heisenberg, Schrödinger, Nombres quantiques & Orbitales
+     * - ATOM_4 (Q39–Q50): Configurations, Classification périodique & Modèle de Slater
+     * - LIAISON_1 (Q51–Q63): Lewis, Charges formelles, Octet & Hypervalence
+     * - LIAISON_2 (Q64–Q75): Théorie VSEPR (AXmEn) & angles de valence
+     * - LIAISON_3 (Q76–Q87): Hybridation (sp, sp², sp³, sp³d, sp³d²) & liaisons σ / π
+     * - LIAISON_4 (Q88–Q100): Orbitales moléculaires LCAO, diagrammes s-p, indice de liaison & magnétisme
+     */
+    const QUIZ_100 = [
+      // ==================== ATOMISTIQUE PARTIE 1 (Q1 - Q12) ====================
+      {
+        id: 1,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'QCM',
+        question: 'Dans un atome électriquement neutre à l\'état fondamental, quel est le nombre d\'électrons par rapport au numéro atomique Z ?',
+        options: ['Z électrons', 'A électrons', 'A − Z électrons', '2Z électrons'],
+        correctIndex: 0,
+        explanation: 'À l\'état fondamental, un atome neutre possède autant d\'électrons (charge −e) que de protons dans son noyau (charge +e), soit Z électrons.'
+      },
+      {
+        id: 2,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'QCM',
+        question: 'Quel est l\'ordre de grandeur du rayon d\'un atome comparé à celui de son noyau ?',
+        options: ['Environ 10⁵ fois plus grand (10⁻¹⁰ m contre 10⁻¹⁵ m)', 'Environ 10² fois plus grand', 'Identique (10⁻¹⁰ m)', 'Environ 10⁵ fois plus petit'],
+        correctIndex: 0,
+        explanation: 'Le rayon atomique vaut environ 10⁻¹⁰ m (1 Å) tandis que le rayon du noyau vaut environ 10⁻¹⁵ m : l\'atome est donc environ 10⁵ fois plus grand et essentiellement lacunaire (vide).'
+      },
+      {
+        id: 3,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : La masse d\'un atome est concentrée quasi uniquement dans son noyau car la masse de l\'électron (m_e ≈ 9,109·10⁻³¹ kg) est négligeable devant celle des nucléons (≈ 1,67·10⁻²⁷ kg).',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 0,
+        explanation: 'Vrai : un proton ou un neutron est environ 1836 fois plus lourd qu\'un électron, donc presque toute la masse atomique réside dans le noyau.'
+      },
+      {
+        id: 4,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'QCM',
+        question: 'Pour un nucléide noté ᴬ_Z X, comment s\'exprime le nombre de neutrons N ?',
+        options: ['N = A − Z', 'N = A + Z', 'N = Z − A', 'N = 2A − Z'],
+        correctIndex: 0,
+        explanation: 'Le nombre de masse A est égal à la somme des protons (Z) et des neutrons (N) : A = Z + N, d\'où N = A − Z.'
+      },
+      {
+        id: 5,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'QCM',
+        question: 'Qu\'est-ce que l\'unité de masse atomique (u.m.a) ?',
+        options: [
+          'La 1/12e partie de la masse d\'un atome de carbone 12 (¹²C), soit ≈ 1,66·10⁻²⁷ kg',
+          'La masse exacte d\'un électron libre',
+          'La masse molaire du dihydrogène en grammes',
+          'La 1/16e partie de la masse d\'un proton'
+        ],
+        correctIndex: 0,
+        explanation: 'Par définition, 1 u.m.a correspond au douzième de la masse d\'un atome de ¹²C, soit environ 1,66·10⁻²⁷ kg.'
+      },
+      {
+        id: 6,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'QCM',
+        question: 'Deux atomes isotopes d\'un même élément possèdent :',
+        options: [
+          'Le même numéro atomique Z mais un nombre de neutrons N (et donc A) différent',
+          'Le même nombre de neutrons N mais des numéros atomiques Z différents',
+          'Le même nombre de masse A et des numéros atomiques Z différents',
+          'Toujours des charges électriques nettes non nulles'
+        ],
+        correctIndex: 0,
+        explanation: 'Des isotopes appartiennent au même élément chimique (même Z), mais diffèrent par leur nombre de neutrons N et donc par leur nombre de masse A = Z + N.'
+      },
+      {
+        id: 7,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : Lors de la formation d\'un ion (par exemple Ca²⁺ ou F⁻), le nombre de protons Z et le nombre de neutrons N du noyau changent.',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 1,
+        explanation: 'Faux : l\'ionisation modifie uniquement le nombre d\'électrons ; le noyau (protons Z et neutrons N) reste inchangé.'
+      },
+      {
+        id: 8,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'QCM',
+        question: 'Quelle est la première limite majeure du modèle planétaire de Rutherford selon l\'électromagnétisme classique ?',
+        options: [
+          'Un électron accéléré sur une orbite circulaire devrait rayonner continuellement de l\'énergie et s\'effondrer sur le noyau',
+          'Il prédisait un spectre d\'émission discontinu uniquement pour l\'hélium',
+          'Il interdisait toute interaction électrostatique entre noyau et électron',
+          'Il supposait que le noyau était chargé négativement'
+        ],
+        correctIndex: 0,
+        explanation: 'Selon la mécanique et l\'électromagnétisme classiques, une charge accélérée perd de l\'énergie par rayonnement continu, ce qui conduirait à l\'effondrement de l\'électron sur le noyau.'
+      },
+      {
+        id: 9,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'QCM',
+        question: 'Quelle prédiction spectroscopique erronée découle du modèle classique de Rutherford ?',
+        options: [
+          'Un spectre d\'émission continu, alors que les spectres atomiques expérimentaux sont discontinus (de raies)',
+          'Un spectre d\'absorption purement infrarouge pour tous les gaz',
+          'L\'absence totale de raies spectrales',
+          'Un spectre de bandes moléculaires uniquement'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'effondrement continu de l\'électron sur le noyau correspondrait à une variation continue d\'énergie, donc à un spectre continu, contredisant les spectres de raies observés.'
+      },
+      {
+        id: 10,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'QCM',
+        question: 'Dans le modèle classique de Rutherford pour un électron autour d\'un noyau +Ze à la distance r, quelle est l\'expression de l\'énergie totale E_T ?',
+        options: [
+          'E_T = −Ze² / (8πε₀r)',
+          'E_T = +Ze² / (4πε₀r)',
+          'E_T = −Ze² / (4πε₀r)',
+          'E_T = +3Ze² / (8πε₀r)'
+        ],
+        correctIndex: 0,
+        explanation: 'On a E_c = +Ze²/(8πε₀r) et E_p = −Ze²/(4πε₀r), d\'où E_T = E_c + E_p = −Ze²/(8πε₀r).'
+      },
+      {
+        id: 11,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'QCM',
+        question: 'Pour le cuivre naturel (M_moyenne = 63,546 u.m.a) composé de ⁶³Cu (62,9296 u.m.a) et ⁶⁵Cu (64,9278 u.m.a), quel isotope est majoritaire ?',
+        options: [
+          '⁶³Cu (environ 69,15 %), car sa masse est la plus proche de 63,546 u.m.a',
+          '⁶⁵Cu (environ 69,15 %), car son nombre de masse est supérieur',
+          'Les deux isotopes sont à 50 % chacun',
+          '⁶⁵Cu (environ 92,23 %)'
+        ],
+        correctIndex: 0,
+        explanation: '63,546 est plus proche de 62,9296 que de 64,9278 : x₁ = (64,9278 − 63,546)/(64,9278 − 62,9296) ≈ 0,6915 (69,15 %) pour ⁶³Cu et 30,85 % pour ⁶⁵Cu.'
+      },
+      {
+        id: 12,
+        topic: 'ATOM_1',
+        topicLabel: 'Atomistique • Partie 1',
+        type: 'QCM',
+        question: 'Quelle est la formule de la masse atomique moyenne M̄ d\'un mélange d\'isotopes de fractions molaires x_i et de masses M_i ?',
+        options: ['M̄ = Σ x_i · M_i (avec Σ x_i = 1)', 'M̄ = Σ M_i / x_i', 'M̄ = Π x_i · M_i', 'M̄ = (M₁ + M₂) / 2'],
+        correctIndex: 0,
+        explanation: 'La masse moyenne pondérée est la somme des produits de chaque fraction (ou abondance relative x_i, avec Σ x_i = 1) par la masse isotopique M_i correspondante.'
+      },
+
+      // ==================== ATOMISTIQUE PARTIE 2 (Q13 - Q25) ====================
+      {
+        id: 13,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'Qu\'est-ce qu\'un système (ou ion) hydrogénoïde ?',
+        options: [
+          'Un édifice ne possédant qu\'un seul électron autour d\'un noyau de charge +Ze',
+          'Un atome neutre possédant autant d\'électrons que de neutrons',
+          'Un ion possédant exactement deux électrons sur la couche K',
+          'Un composé formé uniquement d\'atomes d\'hydrogène'
+        ],
+        correctIndex: 0,
+        explanation: 'Un hydrogénoïde est un système monoélectronique (1 seul électron) gravitant autour d\'un noyau de numéro atomique Z, comme H, He⁺, Li²⁺ ou Be³⁺.'
+      },
+      {
+        id: 14,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'Parmi les espèces suivantes, laquelle est un ion hydrogénoïde ?',
+        options: ['³Li²⁺ (Z = 3)', '⁴Be⁺ (Z = 4)', '²He (Z = 2)', '⁶C²⁺ (Z = 6)'],
+        correctIndex: 0,
+        explanation: '³Li²⁺ possède Z − 2 = 3 − 2 = 1 électron : c\'est un ion hydrogénoïde. En revanche, ⁴Be⁺ a 3 électrons, ²He a 2 électrons et ⁶C²⁺ a 4 électrons.'
+      },
+      {
+        id: 15,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'Selon le deuxième postulat de Bohr, quelle est la condition de quantification du moment cinétique orbital L ?',
+        options: [
+          'L = m_e · v · r = n · h / (2π) avec n ∈ ℕ*',
+          'L = n · h',
+          'L = h / (2π · n)',
+          'L = n² · h / (2π)'
+        ],
+        correctIndex: 0,
+        explanation: 'Bohr postule que le moment cinétique orbital est un multiple entier de h/(2π) : m_e·v·r = n·h/(2π) pour n = 1, 2, 3...'
+      },
+      {
+        id: 16,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : Selon le premier postulat de Bohr, un électron sur une orbite stationnaire rayonne de l\'énergie en permanence.',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 1,
+        explanation: 'Faux : sur une orbite stationnaire, l\'électron ne rayonne ni n\'absorbe d\'énergie ; l\'échange d\'énergie n\'a lieu que lors d\'une transition entre deux niveaux.'
+      },
+      {
+        id: 17,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'Quelle est l\'expression du rayon r_n de la n-ième orbite de Bohr pour un hydrogénoïde de numéro atomique Z ?',
+        options: [
+          'r_n = a₀ · (n² / Z), avec a₀ ≈ 0,529 Å (0,53 Å)',
+          'r_n = a₀ · (Z / n²)',
+          'r_n = a₀ · (n / Z²)',
+          'r_n = a₀ · Z · n'
+        ],
+        correctIndex: 0,
+        explanation: 'En combinant l\'équilibre centrifuge/coulombien et la quantification de L, on obtient r_n = [ε₀h²/(πm_ee²)] · (n²/Z) = a₀ · (n²/Z).'
+      },
+      {
+        id: 18,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'Quelle est l\'expression de l\'énergie totale E_n (en eV) d\'un électron dans un hydrogénoïde de numéro atomique Z ?',
+        options: [
+          'E_n = −13,6 · (Z² / n²) eV',
+          'E_n = +13,6 · (Z² / n²) eV',
+          'E_n = −13,6 · (n² / Z²) eV',
+          'E_n = −13,6 · (Z / n) eV'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'énergie des niveaux liés est négative et varie en −Z²/n² : E_n = −13,6 · Z² / n² (en eV).'
+      },
+      {
+        id: 19,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'À quel nombre quantique principal n correspond le « quatrième état excité » de l\'atome d\'hydrogène ?',
+        options: ['n = 5', 'n = 4', 'n = 6', 'n = 3'],
+        correctIndex: 0,
+        explanation: 'L\'état fondamental est n = 1 ; le 1er état excité est n = 2 ; le k-ième état excité correspond à n = k + 1, donc le 4e état excité est n = 4 + 1 = 5.'
+      },
+      {
+        id: 20,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'Quelle est l\'énergie d\'ionisation de l\'atome d\'hydrogène à partir de son quatrième état excité (n = 5) ?',
+        options: ['+0,544 eV', '+13,6 eV', '+3,40 eV', '−0,544 eV'],
+        correctIndex: 0,
+        explanation: 'E_ion(n=5) = E_∞ − E_5 = 0 − (−13,6 / 5²) = +13,6 / 25 = +0,544 eV.'
+      },
+      {
+        id: 21,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'Dans quel domaine spectral se situe la série de Lyman (transitions arrivant sur n₁ = 1) de l\'atome d\'hydrogène ?',
+        options: ['L\'Ultraviolet (UV)', 'Le Visible', 'L\'Infrarouge (IR)', 'Les micro-ondes'],
+        correctIndex: 0,
+        explanation: 'Les transitions de désexcitation vers n₁ = 1 (série de Lyman) correspondent à des énergies élevées situées dans l\'Ultraviolet (UV).'
+      },
+      {
+        id: 22,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'Quelle série spectrale de l\'hydrogène possède des raies dans le domaine visible (n₁ = 2, n₂ ≥ 3) ?',
+        options: ['La série de Balmer', 'La série de Lyman', 'La série de Paschen', 'La série de Pfund'],
+        correctIndex: 0,
+        explanation: 'La série de Balmer correspond aux transitions vers n₁ = 2 depuis n₂ ≥ 3 et comporte les raies visibles de l\'hydrogène.'
+      },
+      {
+        id: 23,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'Pour une transition donnée entre deux niveaux, quelle relation relie la longueur d\'onde λ(hyd) d\'un hydrogénoïde de numéro atomique Z à λ(H) ?',
+        options: [
+          'λ(hyd) = λ(H) / Z²',
+          'λ(hyd) = Z² · λ(H)',
+          'λ(hyd) = Z · λ(H)',
+          'λ(hyd) = λ(H) / Z'
+        ],
+        correctIndex: 0,
+        explanation: 'Comme ΔE est proportionnel à Z² et ΔE = hc/λ, on a 1/λ(hyd) = Z²/λ(H), soit λ(hyd) = λ(H) / Z².'
+      },
+      {
+        id: 24,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'QCM',
+        question: 'Quelle est l\'énergie d\'ionisation depuis l\'état fondamental (n = 1) d\'un ion hydrogénoïde de numéro atomique Z ?',
+        options: ['+13,6 · Z² eV', '−13,6 · Z² eV', '+13,6 / Z² eV', '+13,6 · Z eV'],
+        correctIndex: 0,
+        explanation: 'L\'énergie d\'ionisation est positive et vaut E_ion = 0 − E₁ = +13,6 · Z² eV.'
+      },
+      {
+        id: 25,
+        topic: 'ATOM_2',
+        topicLabel: 'Atomistique • Partie 2',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : Dans une série spectrale donnée, la plus petite longueur d\'onde (λ_min, raie limite) correspond à la transition depuis n₂ = ∞.',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 0,
+        explanation: 'Vrai : λ = hc / ΔE est minimale lorsque ΔE est maximal, ce qui correspond au saut depuis n₂ = ∞ vers le niveau d\'arrivée n₁.'
+      },
+
+      // ==================== ATOMISTIQUE PARTIE 3 (Q26 - Q38) ====================
+      {
+        id: 26,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'Quelle est la relation de Louis de Broglie (1924) associant une longueur d\'onde λ à une particule de quantité de mouvement p = m·v ?',
+        options: ['λ = h / p = h / (m·v)', 'λ = m · v / h', 'λ = h · m · v', 'λ = h / v'],
+        correctIndex: 0,
+        explanation: 'L\'hypothèse de de Broglie relie la longueur d\'onde associée à une particule à la constante de Planck et à sa quantité de mouvement : λ = h / (m·v).'
+      },
+      {
+        id: 27,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'Comment retrouve-t-on la quantification du moment cinétique de Bohr à partir de l\'onde stationnaire de de Broglie ?',
+        options: [
+          'En imposant que le périmètre 2πr soit un multiple entier de λ : 2πr = nλ ⇒ mvr = nh/(2π)',
+          'En imposant que 2πr = h / λ',
+          'En posant que l\'énergie cinétique est nulle',
+          'En égalant r et λ'
+        ],
+        correctIndex: 0,
+        explanation: 'Pour une onde stationnaire sur une circonférence 2πr, on a 2πr = nλ = n·h/(mv), d\'où mvr = nh/(2π).'
+      },
+      {
+        id: 28,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'Quelle est la signification physique de |Ψ(x, y, z)|² selon l\'interprétation probabiliste de la fonction d\'onde Ψ ?',
+        options: [
+          'C\'est la densité de probabilité de présence de l\'électron (dP = |Ψ|² dV)',
+          'C\'est l\'énergie cinétique exacte de l\'électron',
+          'C\'est la charge électrique du noyau',
+          'C\'est la vitesse angulaire de l\'électron'
+        ],
+        correctIndex: 0,
+        explanation: 'La fonction d\'onde Ψ n\'a pas de sens physique direct, mais |Ψ|² représente la densité de probabilité de présence de l\'électron dans l\'espace.'
+      },
+      {
+        id: 29,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'Quelle est la condition de normalisation d\'une fonction d\'onde Ψ sur tout l\'espace ?',
+        options: ['∫_espace |Ψ|² dV = 1', '∫_espace Ψ dV = 0', '∫_espace |Ψ| dV = h', '∫_espace r · Ψ² dV = 1'],
+        correctIndex: 0,
+        explanation: 'La probabilité totale de trouver l\'électron quelque part dans tout l\'espace vaut 1 : ∫ |Ψ|² dV = 1.'
+      },
+      {
+        id: 30,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'Quelles sont les valeurs autorisées du nombre quantique secondaire (azimutal) ℓ pour un nombre quantique principal n donné ?',
+        options: ['0 ≤ ℓ ≤ n − 1 (entiers)', '1 ≤ ℓ ≤ n', '−n ≤ ℓ ≤ +n', 'ℓ = n + 1 uniquement'],
+        correctIndex: 0,
+        explanation: 'Pour un niveau n entier ≥ 1, le nombre quantique azimutal ℓ prend les valeurs entières de 0 à n − 1.'
+      },
+      {
+        id: 31,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'À quelle valeur de ℓ correspond une sous-couche de type d ?',
+        options: ['ℓ = 2', 'ℓ = 0', 'ℓ = 1', 'ℓ = 3'],
+        correctIndex: 0,
+        explanation: 'Les correspondances des sous-couches sont : ℓ = 0 → s, ℓ = 1 → p, ℓ = 2 → d, ℓ = 3 → f.'
+      },
+      {
+        id: 32,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'Combien d\'orbitales atomiques (cases quantiques) contient une sous-couche caractérisée par le nombre quantique azimutal ℓ ?',
+        options: ['2ℓ + 1 orbitales', '2ℓ orbitales', 'ℓ² orbitales', '2(2ℓ + 1) orbitales'],
+        correctIndex: 0,
+        explanation: 'Le nombre quantique magnétique m prend les 2ℓ + 1 valeurs entières comprises entre −ℓ et +ℓ, définissant 2ℓ + 1 orbitales.'
+      },
+      {
+        id: 33,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'Laquelle des séries (n, ℓ, m, s) suivantes est IMPOSSIBLE ?',
+        options: ['(2, 2, 1, +1/2)', '(3, 1, −1, −1/2)', '(4, 2, −2, +1/2)', '(2, 1, 0, +1/2)'],
+        correctIndex: 0,
+        explanation: 'Pour n = 2, ℓ ne peut valoir que 0 ou 1 ; ℓ = 2 est donc interdit dans (2, 2, 1, +1/2).'
+      },
+      {
+        id: 34,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'À quelle sous-couche correspond l\'état quantique (3, 1, −1, −1/2) ?',
+        options: ['3p', '3s', '3d', '2p'],
+        correctIndex: 0,
+        explanation: 'n = 3 et ℓ = 1 (p) définissent la sous-couche 3p.'
+      },
+      {
+        id: 35,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'Quelle est la géométrie spatiale d\'une orbitale atomique s (ℓ = 0, m = 0) ?',
+        options: ['Symétrie sphérique centrée sur le noyau', 'Forme bilobée le long d\'un axe avec un plan nodal', 'Quatre lobes dans un plan', 'Forme annulaire plane'],
+        correctIndex: 0,
+        explanation: 'Les orbitales s (ℓ = 0) présentent une symétrie sphérique autour du noyau.'
+      },
+      {
+        id: 36,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : Dans le modèle quantique (Schrödinger), une orbitale atomique est une région de l\'espace où la probabilité de trouver l\'électron est élevée (environ > 90 %).',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 0,
+        explanation: 'Vrai : contrairement à l\'orbite circulaire fixe de Bohr, l\'orbitale atomique est une région probabiliste tridimensionnelle.'
+      },
+      {
+        id: 37,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'Combien d\'orbitales atomiques et combien d\'électrons au maximum appartiennent à la couche n = 3 ?',
+        options: ['9 orbitales et 18 électrons maximum', '3 orbitales et 6 électrons maximum', '6 orbitales et 12 électrons maximum', '16 orbitales et 32 électrons maximum'],
+        correctIndex: 0,
+        explanation: 'Pour une couche n, il y a n² orbitales (3² = 9) et au maximum 2n² électrons (2 × 3² = 18).'
+      },
+      {
+        id: 38,
+        topic: 'ATOM_3',
+        topicLabel: 'Atomistique • Partie 3',
+        type: 'QCM',
+        question: 'Quelle est la conséquence directe du principe d\'incertitude de Heisenberg (Δx · Δp_x ≥ h/(2π)) pour l\'électron dans l\'atome ?',
+        options: [
+          'Il est impossible de connaître simultanément avec une précision infinie la position et la quantité de mouvement de l\'électron',
+          'L\'électron est immobile au centre du noyau',
+          'La constante de Planck est nulle à l\'échelle atomique',
+          'La masse de l\'électron varie avec la température'
+        ],
+        correctIndex: 0,
+        explanation: 'Le principe d\'incertitude interdit de localiser précisément l\'électron sur une trajectoire classique connue avec certitude.'
+      },
+
+      // ==================== ATOMISTIQUE PARTIE 4 (Q39 - Q50) ====================
+      {
+        id: 39,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Qu\'énonce le principe d\'exclusion de Pauli (1925) ?',
+        options: [
+          'Deux électrons d\'un même atome ne peuvent pas avoir leurs quatre nombres quantiques (n, ℓ, m, s) identiques',
+          'Les électrons doivent toujours occuper les orbitales de plus haute énergie en premier',
+          'Une case quantique peut contenir jusqu\'à 4 électrons',
+          'Tous les électrons d\'une même couche ont le même spin'
+        ],
+        correctIndex: 0,
+        explanation: 'Deux électrons d\'un même atome diffèrent forcément par au moins un nombre quantique ; dans une même case quantique, deux électrons ont des spins opposés (↑↓).'
+      },
+      {
+        id: 40,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Que stipule la règle de Hund pour le remplissage d\'orbitales dégénérées (de même énergie) ?',
+        options: [
+          'Les électrons occupent le maximum de cases avec des spins parallèles avant de s\'apparier',
+          'Les électrons s\'apparient par deux dans la première case avant d\'occuper les autres',
+          'Le remplissage se fait par ordre décroissant de n + ℓ',
+          'Seuls les spins antiparallèles sont autorisés'
+        ],
+        correctIndex: 0,
+        explanation: 'Selon la règle de Hund, à énergie égale, les électrons restent célibataires avec des spins parallèles autant que possible pour minimiser la répulsion.'
+      },
+      {
+        id: 41,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Selon la règle de Klechkowski, dans quel ordre se remplissent généralement les sous-couches ?',
+        options: [
+          'Par ordre croissant de (n + ℓ), et à (n + ℓ) égal par n croissant',
+          'Par ordre décroissant de (n + ℓ)',
+          'Uniquement par ordre alphabétique des lettres s, p, d, f',
+          'Toujours par n croissant sans tenir compte de ℓ'
+        ],
+        correctIndex: 0,
+        explanation: 'La règle de Klechkowski classe les sous-couches par (n + ℓ) croissant, puis par n croissant en cas d\'égalité (ex. : 4s avant 3d).'
+      },
+      {
+        id: 42,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Quelle est la configuration électronique réelle à l\'état fondamental du chrome (₂₄Cr) ?',
+        options: ['[Ar] 4s¹ 3d⁵', '[Ar] 4s² 3d⁴', '[Ar] 4s⁰ 3d⁶', '[Ar] 4s² 3d⁵'],
+        correctIndex: 0,
+        explanation: 'Le chrome (Z = 24) présente une anomalie de remplissage donnant la sous-couche 3d à moitié remplie (3d⁵) : [Ar] 4s¹ 3d⁵.'
+      },
+      {
+        id: 43,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Quelle est la configuration électronique réelle à l\'état fondamental du cuivre (₂₉Cu) ?',
+        options: ['[Ar] 4s¹ 3d¹⁰', '[Ar] 4s² 3d⁹', '[Ar] 4s⁰ 3d¹¹', '[Ar] 4s² 3d¹⁰'],
+        correctIndex: 0,
+        explanation: 'Le cuivre (Z = 29) adopte la configuration [Ar] 4s¹ 3d¹⁰, bénéficiant de la stabilité de la sous-couche 3d saturée (d¹⁰).'
+      },
+      {
+        id: 44,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : Lors de l\'ionisation d\'un élément du bloc d comme le fer (₂₆Fe = [Ar] 4s² 3d⁶) pour former Fe²⁺, on retire d\'abord les électrons 4s.',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 0,
+        explanation: 'Vrai : lors de l\'ionisation, les électrons de la couche externe de plus grand n (ici 4s) sont retirés en premier, donnant Fe²⁺ : [Ar] 3d⁶.'
+      },
+      {
+        id: 45,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Comment détermine-t-on la période d\'un élément dans le tableau périodique ?',
+        options: [
+          'Par le nombre quantique principal maximal n_max de sa configuration électronique',
+          'Par le nombre total de neutrons',
+          'Par le nombre d\'électrons de la couche 1s',
+          'Par la masse molaire divisée par 2'
+        ],
+        correctIndex: 0,
+        explanation: 'La période (ligne de 1 à 7) correspond au plus grand nombre quantique principal n_max occupé dans l\'atome à l\'état fondamental.'
+      },
+      {
+        id: 46,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Dans le modèle de Slater, quelle est la formule de la charge effective Z* ?',
+        options: ['Z* = Z − Σ σ_i', 'Z* = Z + Σ σ_i', 'Z* = Σ σ_i − Z', 'Z* = Z · Σ σ_i'],
+        correctIndex: 0,
+        explanation: 'La charge effective ressentie par un électron vaut Z* = Z − σ_total, où σ_total est la somme des constantes d\'écran dues aux autres électrons.'
+      },
+      {
+        id: 47,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Selon les règles de Slater, quelle contribution d\'écran σ apporte chaque autre électron du même groupe (ns, np) ?',
+        options: ['0,35 (sauf 1s où σ = 0,31)', '0,85', '1,00', '0,50'],
+        correctIndex: 0,
+        explanation: 'Dans le modèle de Slater, un électron du même groupe (ns, np) contribue pour σ = 0,35 (et 0,31 entre deux électrons 1s).'
+      },
+      {
+        id: 48,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Comment évolue le rayon atomique r_a de gauche à droite le long d\'une même période ?',
+        options: [
+          'Il diminue, car Z* augmente (ΔZ* ≈ +0,65), renforçant l\'attraction nucléaire',
+          'Il augmente fortement car n augmente',
+          'Il reste rigoureusement constant',
+          'Il devient nul à la fin de la période'
+        ],
+        correctIndex: 0,
+        explanation: 'Sur une même période, n est constant mais Z croît plus vite que l\'écran : Z* augmente et attire davantage le nuage électronique, diminuant r_a.'
+      },
+      {
+        id: 49,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Pourquoi la première énergie d\'ionisation de l\'azote (₇N : 2p³) est-elle supérieure à celle de l\'oxygène (₈O : 2p⁴) ?',
+        options: [
+          'La sous-couche 2p³ de l\'azote est à moitié remplie (configuration symétrique et stable selon Hund)',
+          'L\'oxygène a un nombre quantique n plus petit que l\'azote',
+          'L\'azote n\'a pas d\'électrons de valence',
+          'L\'oxygène a une charge effective nulle'
+        ],
+        correctIndex: 0,
+        explanation: 'La demi-saturation 2p³ de l\'azote confère une stabilité particulière ; retirer un électron à ₈O (2p⁴) permet de retrouver une sous-couche 2p³.'
+      },
+      {
+        id: 50,
+        topic: 'ATOM_4',
+        topicLabel: 'Atomistique • Partie 4',
+        type: 'QCM',
+        question: 'Quelle est la différence entre une espèce paramagnétique et une espèce diamagnétique ?',
+        options: [
+          'Paramagnétique : possède au moins 1 électron célibataire ; Diamagnétique : tous les électrons sont appariés',
+          'Paramagnétique : tous les électrons sont appariés ; Diamagnétique : possède des électrons célibataires',
+          'Paramagnétique : charge positive ; Diamagnétique : charge négative',
+          'Aucune différence magnétique'
+        ],
+        correctIndex: 0,
+        explanation: 'La présence d\'électrons célibataires rend l\'espèce paramagnétique (attirée par un champ magnétique), tandis que l\'appariement complet correspond au diamagnétisme.'
+      },
+
+      // ==================== LIAISON CHIMIQUE PARTIE 1 (Q51 - Q63) ====================
+      {
+        id: 51,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Quel intervalle de différence d\'électronégativité Δχ caractérise généralement une liaison covalente polaire ?',
+        options: ['0,4 ≤ Δχ ≤ 1,7', 'Δχ < 0,4', 'Δχ > 2,5', 'Δχ = 0 uniquement'],
+        correctIndex: 0,
+        explanation: 'Une différence d\'électronégativité faible (< 0,4) correspond à une liaison covalente apolaire, de 0,4 à ~1,7 à une liaison covalente polaire, et très élevée à une liaison ionique.'
+      },
+      {
+        id: 52,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Qu\'est-ce qu\'une liaison covalente dative (ou de coordination) ?',
+        options: [
+          'Un doublet liant fourni par un seul atome (donneur) vers un atome accepteur disposant d\'une case quantique vide',
+          'Une liaison formée uniquement entre deux cations',
+          'Une liaison intermoléculaire de type Van der Waals',
+          'Un transfert total d\'électron sans partage'
+        ],
+        correctIndex: 0,
+        explanation: 'Dans une liaison dative, les deux électrons du doublet partagé proviennent du même atome donneur vers un accepteur présentant une lacune électronique.'
+      },
+      {
+        id: 53,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Quelle est la formule de la charge formelle CF_i d\'un atome i dans une structure de Lewis ?',
+        options: [
+          'CF_i = N(e⁻ valence atome isolé) − N(e⁻ non liants) − ½ N(e⁻ liants)',
+          'CF_i = N(e⁻ liants) + N(e⁻ non liants)',
+          'CF_i = N(e⁻ valence) + N(e⁻ non liants) + N(e⁻ liants)',
+          'CF_i = Z − N(e⁻ liants)'
+        ],
+        correctIndex: 0,
+        explanation: 'La charge formelle vaut CF = électrons de valence de l\'atome libre − électrons non liants − (1/2) × électrons de liaisons.'
+      },
+      {
+        id: 54,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : La somme des charges formelles Σ CF_i de tous les atomes d\'une édifice est égale à la charge globale de la molécule ou de l\'ion.',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 0,
+        explanation: 'Vrai : la somme algébrique des charges formelles reproduit exactement la charge totale de l\'espèce (0 pour une molécule neutre).'
+      },
+      {
+        id: 55,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Qu\'est-ce que l\'hypervalence en théorie des liaisons chimiques ?',
+        options: [
+          'La capacité d\'un atome central (souvent à partir de la 3e période) à s\'entourer de plus de 8 électrons de valence',
+          'Le fait qu\'un atome ne possède que 2 électrons de valence',
+          'La formation d\'une liaison ionique sans électrons',
+          'L\'absence totale de doublets non liants'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'hypervalence correspond à un dépassement de l\'octet (10 ou 12 électrons autour de l\'atome central, comme dans PCl₅ ou SF₆).'
+      },
+      {
+        id: 56,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Pourquoi PCl₅ existe-t-il alors que le composé NCl₅ n\'existe pas ?',
+        options: [
+          'Le phosphore (n = 3) possède des orbitales 3d vacantes permettant la promotion de valence, alors que l\'azote (n = 2) n\'a pas d\'orbitales 2d',
+          'L\'azote est plus électronégatif que le fluor',
+          'Le chlore ne peut pas se lier à l\'azote',
+          'NCl₅ serait un gaz rare'
+        ],
+        correctIndex: 0,
+        explanation: 'Sur la couche n = 2, l\'azote n\'a que les orbitales 2s et 2p (pas de 2d) : il ne peut pas dépasser 4 liaisons, contrairement au phosphore (n = 3) qui peut utiliser ses orbitales 3d.'
+      },
+      {
+        id: 57,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Combien d\'électrons entourent l\'atome de soufre dans la molécule hypervalente SF₆ ?',
+        options: ['12 électrons (6 liaisons simples S−F)', '8 électrons', '6 électrons', '10 électrons'],
+        correctIndex: 0,
+        explanation: 'Dans SF₆, le soufre forme 6 liaisons simples avec 6 atomes de fluor, soit 12 électrons de valence autour de l\'atome central.'
+      },
+      {
+        id: 58,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Lequel des composés suivants présente un déficit d\'octet (moins de 8 électrons autour de l\'atome central) ?',
+        options: ['BF₃ (ou BH₃)', 'SF₆', 'CCl₄', 'NH₃'],
+        correctIndex: 0,
+        explanation: 'Le bore dans BF₃ (ou BH₃) ne possède que 3 doublets liants (6 électrons) autour de lui : c\'est un exemple classique de déficit d\'octet.'
+      },
+      {
+        id: 59,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Comment se produit la promotion de valence dans l\'atome de phosphore (₁₅P : 3s² 3p³ 3d⁰) pour former PCl₅ ?',
+        options: [
+          'Un électron de la sous-couche 3s est promu vers une orbitale 3d vacante, donnant 5 électrons célibataires (3s¹ 3p³ 3d¹)',
+          'Un électron passe de 2s vers 1s',
+          'Le phosphore perd 5 protons',
+          'La sous-couche 3p perd tous ses électrons'
+        ],
+        correctIndex: 0,
+        explanation: 'La promotion d\'un électron 3s → 3d crée 5 électrons célibataires disponibles pour former 5 liaisons covalentes dans PCl₅.'
+      },
+      {
+        id: 60,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Quel est le nombre total de doublets (liants et non liants) dans l\'ion nitrite NO₂⁻ ?',
+        options: ['9 doublets', '8 doublets', '10 doublets', '6 doublets'],
+        correctIndex: 0,
+        explanation: 'N (5 e⁻) + 2 × O (2 × 6 = 12 e⁻) + 1 électron de charge négative = 18 électrons de valence, soit 18 / 2 = 9 doublets.'
+      },
+      {
+        id: 61,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : La règle de l\'octet est strictement respectée par tous les éléments de la 2e période (C, N, O, F) qui ne peuvent pas former de composés hypervalents.',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 0,
+        explanation: 'Vrai : les éléments de la 2e période ne disposent pas d\'orbitales d sur la couche n = 2 et ne peuvent donc pas dépasser l\'octet (8 électrons).'
+      },
+      {
+        id: 62,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Quelle limite majeure possède le seul modèle de Lewis ?',
+        options: [
+          'Il ne prédit pas la géométrie tridimensionnelle et n\'explique pas le paramagnétisme de O₂',
+          'Il ne permet pas de compter les électrons de valence',
+          'Il interdit les liaisons multiples',
+          'Il s\'applique uniquement aux gaz rares'
+        ],
+        correctIndex: 0,
+        explanation: 'La représentation de Lewis est plane et ne rend compte ni de la géométrie 3D (traitée par VSEPR) ni des propriétés magnétiques/orbitales (traitées par OM).'
+      },
+      {
+        id: 63,
+        topic: 'LIAISON_1',
+        topicLabel: 'Liaison Chimique • Partie 1',
+        type: 'QCM',
+        question: 'Entre deux structures de Lewis possibles, quelle règle favorise la structure la plus stable ?',
+        options: [
+          'Celle qui minimise les charges formelles et place les charges négatives sur les atomes les plus électronégatifs',
+          'Celle qui crée le maximum de charges formelles élevées',
+          'Celle où l\'hydrogène porte une charge formelle +2',
+          'Celle qui ignore la charge globale de l\'ion'
+        ],
+        correctIndex: 0,
+        explanation: 'La stabilité favorise la minimisation des charges formelles et la localisation des charges négatives éventuelles sur les atomes les plus électronégatifs.'
+      },
+
+      // ==================== LIAISON CHIMIQUE PARTIE 2 (Q64 - Q75) ====================
+      {
+        id: 64,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Dans la notation VSEPR AX_mE_n, que représentent respectivement A, X et E ?',
+        options: [
+          'A : atome central ; X : ligands/atomes liés ; E : doublets non liants (libres) autour de A',
+          'A : électron ; X : charge formelle ; E : énergie de liaison',
+          'A : anion ; X : cation ; E : électronégativité',
+          'A : orbitale s ; X : orbitale p ; E : orbitale d'
+        ],
+        correctIndex: 0,
+        explanation: 'En méthode VSEPR (Gillespie), A désigne l\'atome central, X les atomes liés (une liaison double ou triple compte pour 1 direction X) et E les doublets libres sur A.'
+      },
+      {
+        id: 65,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Comment calcule-t-on le nombre total p de directions (paires de valence) autour de l\'atome central dans AX_mE_n ?',
+        options: ['p = m + n', 'p = m − n', 'p = m × n', 'p = 2m + n'],
+        correctIndex: 0,
+        explanation: 'Le nombre de directions électroniques autour de l\'atome central est p = m + n, où m est le nombre de voisins X et n le nombre de doublets libres E.'
+      },
+      {
+        id: 66,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Quelle est la géométrie réelle et l\'angle de valence idéal d\'une molécule de type AX₂E₀ (comme CO₂ ou BeCl₂) ?',
+        options: ['Linéaire, angle de 180°', 'Coudée (en V), angle < 120°', 'Triangulaire plane, angle de 120°', 'Tétraédrique, angle de 109,5°'],
+        correctIndex: 0,
+        explanation: 'Avec p = 2 et aucun doublet libre (AX₂E₀), les deux directions se placent à l\'opposé : géométrie linéaire à 180°.'
+      },
+      {
+        id: 67,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Quel est le type VSEPR et la géométrie réelle de la molécule d\'eau H₂O ?',
+        options: [
+          'AX₂E₂ (p = 4) ; géométrie réelle coudée (en V), angle < 109,5° (≈ 104,5°)',
+          'AX₂E₀ (p = 2) ; géométrie linéaire (180°)',
+          'AX₃E₁ (p = 4) ; géométrie pyramidale trigonale',
+          'AX₄E₀ (p = 4) ; géométrie tétraédrique régulière'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'oxygène de H₂O est entouré de 2 liaisons O−H (m = 2) et de 2 doublets libres (n = 2) : type AX₂E₂, géométrie de base tétraédrique et géométrie réelle coudée.'
+      },
+      {
+        id: 68,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Quel est le type VSEPR et la géométrie réelle de l\'ion hydronium H₃O⁺ ?',
+        options: [
+          'AX₃E₁ (p = 4) ; géométrie réelle en pyramide trigonale',
+          'AX₃E₀ (p = 3) ; géométrie triangulaire plane',
+          'AX₂E₂ (p = 4) ; géométrie coudée',
+          'AX₄E₀ (p = 4) ; géométrie tétraédrique'
+        ],
+        correctIndex: 0,
+        explanation: 'Dans H₃O⁺, l\'oxygène forme 3 liaisons O−H (m = 3) et conserve 1 doublet libre (n = 1) : type AX₃E₁, géométrie réelle pyramidale trigonale.'
+      },
+      {
+        id: 69,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Quelle est la hiérarchie correcte des répulsions électrostatiques entre paires d\'électrons selon VSEPR ?',
+        options: [
+          'Répulsion(E−E) > Répulsion(E−X) > Répulsion(X−X)',
+          'Répulsion(X−X) > Répulsion(E−X) > Répulsion(E−E)',
+          'Répulsion(E−E) = Répulsion(X−X)',
+          'Répulsion(E−X) > Répulsion(E−E) > Répulsion(X−X)'
+        ],
+        correctIndex: 0,
+        explanation: 'Un doublet non liant E est plus volumineux et diffus qu\'un doublet liant X ; les répulsions suivent donc E−E > E−X > X−X.'
+      },
+      {
+        id: 70,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Comment varient les angles de liaison de CH₄ (109,5°), NH₃ (107°) et H₂O (104,5°) ?',
+        options: [
+          'Ils diminuent lorsque le nombre de doublets libres sur l\'atome central augmente (0 → 1 → 2)',
+          'Ils augmentent lorsque le nombre de doublets libres augmente',
+          'Ils valent tous exactement 109,5°',
+          'Ils diminuent à 90° pour CH₄'
+        ],
+        correctIndex: 0,
+        explanation: 'Les doublets non liants repoussent davantage les doublets liants, refermant l\'angle entre les liaisons : CH₄ (109,5°) > NH₃ (107°) > H₂O (104,5°).'
+      },
+      {
+        id: 71,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Quelle est la géométrie réelle de ClF₃ (type AX₃E₂, p = 5) ?',
+        options: ['Forme en T', 'Triangulaire plane', 'Octaédrique régulière', 'Linéaire'],
+        correctIndex: 0,
+        explanation: 'Dans une bipyramide trigonale (p = 5), les deux doublets libres E occupent les positions équatoriales (à 120°), laissant les 3 atomes F dans une géométrie en forme de T.'
+      },
+      {
+        id: 72,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Quelle est la géométrie réelle de SF₆ (type AX₆E₀, p = 6) ?',
+        options: ['Octaédrique régulière (angles à 90°)', 'Carré plan', 'Bipyramide trigonale', 'Tétraédrique'],
+        correctIndex: 0,
+        explanation: 'Avec 6 paires liantes et aucun doublet libre (AX₆E₀), la géométrie est octaédrique régulière avec des angles de 90°.'
+      },
+      {
+        id: 73,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : La géométrie de base dépend de p = m + n, tandis que la géométrie réelle dépend uniquement de la position des atomes liés (AX_m).',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 0,
+        explanation: 'Vrai : la géométrie de base organise toutes les paires (liantes et libres), alors que la géométrie réelle décrit la forme formée par les noyaux des atomes.'
+      },
+      {
+        id: 74,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Quelle est la géométrie réelle de SO₂ (type AX₂E₁, p = 3) ?',
+        options: ['Coudée (en V), angle < 120°', 'Linéaire (180°)', 'Tétraédrique (109,5°)', 'Carré plan (90°)'],
+        correctIndex: 0,
+        explanation: 'Autour du soufre dans SO₂, il y a 2 liaisons (comptant pour 2 directions X) et 1 doublet libre E, soit p = 3 (AX₂E₁) : géométrie de base triangulaire plane, géométrie réelle coudée.'
+      },
+      {
+        id: 75,
+        topic: 'LIAISON_2',
+        topicLabel: 'Liaison Chimique • Partie 2',
+        type: 'QCM',
+        question: 'Pourquoi l\'angle H−N−H dans NH₃ (≈ 107°) est-il plus grand que l\'angle H−As−H dans AsH₃ (≈ 91,8°) ?',
+        options: [
+          'L\'azote (χ = 3,04) est plus électronégatif que l\'arsenic (χ = 2,18), attirant les doublets liants et augmentant la répulsion X−X',
+          'L\'arsenic a plus de doublets libres que l\'azote',
+          'NH₃ est linéaire alors que AsH₃ est tétraédrique',
+          'L\'hydrogène a une électronégativité supérieure à 4'
+        ],
+        correctIndex: 0,
+        explanation: 'La plus grande électronégativité de N rapproche les paires liantes de l\'atome central, accroissant leur répulsion mutuelle et ouvrant l\'angle par rapport à AsH₃.'
+      },
+
+      // ==================== LIAISON CHIMIQUE PARTIE 3 (Q76 - Q87) ====================
+      {
+        id: 76,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Quel état d\'hybridation correspond à p = m + n = 4 autour d\'un atome central (ex. : CH₄, NH₃, H₂O) ?',
+        options: ['sp³ (4 orbitales hybrides sp³)', 'sp² (3 orbitales hybrides sp²)', 'sp (2 orbitales hybrides sp)', 'sp³d²'],
+        correctIndex: 0,
+        explanation: 'p = 4 correspond à la combinaison d\'une orbitale s et de trois orbitales p, donnant 4 orbitales hybrides sp³.'
+      },
+      {
+        id: 77,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Quel est l\'angle idéal entre deux orbitales hybrides sp² dans un plan ?',
+        options: ['120°', '180°', '109,5°', '90°'],
+        correctIndex: 0,
+        explanation: 'L\'hybridation sp² forme 3 orbitales hybrides coplanaires orientées à 120° (géométrie trigonale plane).'
+      },
+      {
+        id: 78,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Quel est l\'angle idéal entre deux orbitales hybrides sp ?',
+        options: ['180°', '120°', '109,5°', '60°'],
+        correctIndex: 0,
+        explanation: 'L\'hybridation sp combine 1 OA s et 1 OA p pour donner 2 orbitales hybrides linéaires à 180°.'
+      },
+      {
+        id: 79,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Combien de liaisons σ et de liaisons π contient une liaison double (comme C=C dans l\'éthylène C₂H₄) ?',
+        options: ['1 liaison σ et 1 liaison π', '2 liaisons σ et 0 liaison π', '0 liaison σ et 2 liaisons π', '1 liaison σ et 2 liaisons π'],
+        correctIndex: 0,
+        explanation: 'Une liaison double est constituée d\'une liaison σ (recouvrement axial) et d\'une liaison π (recouvrement latéral d\'orbitales p non hybridées).'
+      },
+      {
+        id: 80,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Combien de liaisons σ et de liaisons π contient une liaison triple (comme C≡N ou C≡C) ?',
+        options: ['1 liaison σ et 2 liaisons π', '2 liaisons σ et 1 liaison π', '3 liaisons σ et 0 liaison π', '0 liaison σ et 3 liaisons π'],
+        correctIndex: 0,
+        explanation: 'Une liaison triple comporte 1 liaison σ (axial) et 2 liaisons π orthogonales entre elles (recouvrements latéraux de 2 paires d\'OA p).'
+      },
+      {
+        id: 81,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Dans l\'acrylonitrile H₂C₁=C₂H−C₃≡N₄, quel est l\'état d\'hybridation de l\'atome de carbone C₁ ?',
+        options: ['sp² (m = 3, n = 0 ⇒ p = 3)', 'sp (p = 2)', 'sp³ (p = 4)', 'sp³d'],
+        correctIndex: 0,
+        explanation: 'C₁ est lié à deux H et à C₂ par liaison double, soit m = 3 directions et n = 0 doublet libre (p = 3) : il est hybridé sp².'
+      },
+      {
+        id: 82,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Dans l\'acrylonitrile H₂C₁=C₂H−C₃≡N₄, quel est l\'état d\'hybridation de l\'atome de carbone C₃ ?',
+        options: ['sp (m = 2, n = 0 ⇒ p = 2)', 'sp² (p = 3)', 'sp³ (p = 4)', 'sp³d²'],
+        correctIndex: 0,
+        explanation: 'C₃ est lié à C₂ par liaison simple et à N₄ par liaison triple, soit 2 directions (p = 2) : il est hybridé sp.'
+      },
+      {
+        id: 83,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Combien y a-t-il au total de liaisons σ et de liaisons π dans la molécule d\'acrylonitrile H₂C=CH−C≡N ?',
+        options: ['6 liaisons σ et 3 liaisons π', '5 liaisons σ et 4 liaisons π', '7 liaisons σ et 2 liaisons π', '4 liaisons σ et 3 liaisons π'],
+        correctIndex: 0,
+        explanation: 'On compte 6 liaisons σ (2 C₁−H, 1 C₁−C₂, 1 C₂−H, 1 C₂−C₃, 1 C₃−N) et 3 liaisons π (1 dans C=C et 2 dans C≡N).'
+      },
+      {
+        id: 84,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : Dans l\'eau H₂O, l\'atome d\'oxygène est hybridé sp³ car il possède 2 liaisons simples et 2 doublets non liants (p = 2 + 2 = 4).',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 0,
+        explanation: 'Vrai : les doublets non liants occupent des orbitales hybrides et entrent dans p = m + n ; ici m = 2 et n = 2 ⇒ p = 4 ⇒ hybridation sp³.'
+      },
+      {
+        id: 85,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Quelle est la différence physique majeure entre une liaison σ et une liaison π vis-à-vis de la rotation autour de l\'axe internucléaire ?',
+        options: [
+          'La liaison σ autorise la libre rotation axiale, alors que la liaison π bloque cette rotation',
+          'La liaison π autorise la libre rotation, alors que σ la bloque',
+          'Aucune des deux ne permet la rotation',
+          'Les deux permettent la rotation sans énergie'
+        ],
+        correctIndex: 0,
+        explanation: 'Le recouvrement latéral d\'une liaison π serait détruit par rotation autour de l\'axe internucléaire, bloquant ainsi la rotation (origine de l\'isomérie Z/E).'
+      },
+      {
+        id: 86,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Quel pourcentage de caractère s possède une orbitale hybride sp ?',
+        options: ['50 % s et 50 % p', '25 % s et 75 % p', '33,3 % s et 66,7 % p', '100 % s'],
+        correctIndex: 0,
+        explanation: 'Une orbitale hybride sp résulte de la combinaison d\'une OA s et d\'une OA p (1/2 de chaque), soit 50 % de caractère s.'
+      },
+      {
+        id: 87,
+        topic: 'LIAISON_3',
+        topicLabel: 'Liaison Chimique • Partie 3',
+        type: 'QCM',
+        question: 'Quelle hybridation correspond à p = 6 (géométrie octaédrique, ex. : SF₆) ?',
+        options: ['sp³d²', 'sp³', 'sp²', 'sp'],
+        correctIndex: 0,
+        explanation: 'Pour p = 6 directions (géométrie octaédrique), l\'hybridation de valence est de type sp³d².'
+      },
+
+      // ==================== LIAISON CHIMIQUE PARTIE 4 (Q88 - Q100) ====================
+      {
+        id: 88,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Que signifie l\'acronyme LCAO dans la théorie des orbitales moléculaires ?',
+        options: [
+          'Linear Combination of Atomic Orbitals (Combinaison Linéaire d\'Orbitales Atomiques)',
+          'Low Carbon Atomic Orbitals',
+          'Linear Covalent Angle Ordering',
+          'Localised Charge and Orbital'
+        ],
+        correctIndex: 0,
+        explanation: 'La méthode LCAO construit les orbitales moléculaires Ψ_OM par combinaison linéaire des orbitales atomiques Ψ_i : Ψ_OM = Σ c_i Ψ_i.'
+      },
+      {
+        id: 89,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Si N orbitales atomiques interagissent par méthode LCAO, combien d\'orbitales moléculaires obtient-on ?',
+        options: ['N orbitales moléculaires', 'N / 2 orbitales moléculaires', '2N orbitales moléculaires', 'Toujours 2 orbitales moléculaires'],
+        correctIndex: 0,
+        explanation: 'La combinaison linéaire de N orbitales atomiques produit exactement N orbitales moléculaires (liantes et anti-liantes).'
+      },
+      {
+        id: 90,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Quelle est la caractéristique d\'une orbitale moléculaire anti-liante (σ* ou π*) ?',
+        options: [
+          'Elle est plus haute en énergie (déstabilisante) et présente un plan nodal entre les noyaux',
+          'Elle est plus basse en énergie (stabilisante) sans plan nodal entre les noyaux',
+          'Elle ne peut jamais contenir d\'électrons',
+          'Elle a une énergie strictement nulle'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'interférence destructive (soustraction des fonctions d\'onde) crée un plan nodal où la densité électronique s\'annule et élève l\'énergie (anti-liante).'
+      },
+      {
+        id: 91,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Quelle est la formule de l\'indice (ou ordre) de liaison n_l en théorie des orbitales moléculaires ?',
+        options: [
+          'n_l = ½ (n − n*), où n est le nombre d\'électrons liants et n* le nombre d\'électrons anti-liants',
+          'n_l = n + n*',
+          'n_l = n* − n',
+          'n_l = 2 (n − n*)'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'indice de liaison vaut n_l = (1/2)(n − n*) ; une liaison est stable si n_l > 0.'
+      },
+      {
+        id: 92,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Pour les molécules diatomiques homonucléaires A₂ de la 2e période avec Z_A > 7 (comme O₂ ou F₂), quel est l\'ordre énergétique des OM issues de 2p ?',
+        options: [
+          'σ_2pz < (π_2px = π_2py) < (π*_2px = π*_2py) < σ*_2pz (pas d\'interaction s−p forte)',
+          '(π_2px = π_2py) < σ_2pz < (π*_2px = π*_2py) < σ*_2pz',
+          'σ*_2pz < σ_2pz < π_2p',
+          'π*_2p < σ_2pz < π_2p'
+        ],
+        correctIndex: 0,
+        explanation: 'Pour Z > 7 (O₂, F₂), l\'écart énergétique 2s−2p est plus grand et l\'interaction s−p n\'inverse pas l\'ordre : σ_2pz se situe sous π_2p.'
+      },
+      {
+        id: 93,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Pour Z_A ≤ 7 (comme B₂, C₂, N₂), où se situe l\'orbitale σ_2pz par rapport aux orbitales dégénérées π_2px et π_2py ?',
+        options: [
+          'Au-dessus de (π_2px = π_2py), en raison de l\'interaction s−p',
+          'En dessous de σ_2s',
+          'Au-dessus de σ*_2pz',
+          'Elle n\'existe pas'
+        ],
+        correctIndex: 0,
+        explanation: 'Pour Z ≤ 7 (B₂, C₂, N₂), l\'interaction s−p repousse σ_2pz vers les hautes énergies, au-dessus de π_2px et π_2py.'
+      },
+      {
+        id: 94,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Quelle est la valeur de l\'indice de liaison n_l de la molécule de dioxygène O₂ (Z = 8) ?',
+        options: ['2 (correspondant à une double liaison)', '1', '3', '0'],
+        correctIndex: 0,
+        explanation: 'O₂ compte 12 électrons de valence (8 liants et 4 anti-liants sur les couches 2s/2p) : n_l = ½(8 − 4) = 2.'
+      },
+      {
+        id: 95,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Comment la théorie LCAO explique-t-elle le caractère paramagnétique de O₂ contrairement au schéma de Lewis ?',
+        options: [
+          'Les deux derniers électrons occupent séparément les orbitales dégénérées anti-liantes π*_2px et π*_2py avec des spins parallèles (règle de Hund)',
+          'O₂ possède un nombre impair total d\'électrons',
+          'O₂ n\'a aucune orbitale moléculaire anti-liante',
+          'Lewis prédisait déjà 4 électrons célibataires'
+        ],
+        correctIndex: 0,
+        explanation: 'Dans O₂, les deux électrons de plus haute énergie se répartissent sur π*_2px¹ et π*_2py¹ avec des spins parallèles, rendant O₂ paramagnétique.'
+      },
+      {
+        id: 96,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Quel est l\'indice de liaison de l\'ion O₂⁺ (11 électrons de valence : 8 liants, 3 anti-liants) ?',
+        options: ['2,5', '2,0', '1,5', '1,0'],
+        correctIndex: 0,
+        explanation: 'L\'arrachement d\'un électron anti-liant à O₂ donne O₂⁺ avec n_l = ½(8 − 3) = 2,5.'
+      },
+      {
+        id: 97,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Quel est l\'indice de liaison de l\'ion superoxyde O₂⁻ (13 électrons de valence : 8 liants, 5 anti-liants) ?',
+        options: ['1,5', '2,5', '2,0', '0,5'],
+        correctIndex: 0,
+        explanation: 'L\'ajout d\'un électron dans une OM anti-liante donne n_l = ½(8 − 5) = 1,5.'
+      },
+      {
+        id: 98,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Quel est l\'ordre croissant de stabilité des trois espèces O₂⁻, O₂ et O₂⁺ ?',
+        options: [
+          'O₂⁻ (n_l = 1,5) < O₂ (n_l = 2) < O₂⁺ (n_l = 2,5)',
+          'O₂⁺ < O₂ < O₂⁻',
+          'O₂ < O₂⁻ < O₂⁺',
+          'Toutes ont exactement la même stabilité'
+        ],
+        correctIndex: 0,
+        explanation: 'Plus l\'indice de liaison est élevé, plus la liaison est forte et stable : O₂⁻ (1,5) < O₂ (2) < O₂⁺ (2,5).'
+      },
+      {
+        id: 99,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'QCM',
+        question: 'Quel est l\'ordre croissant de longueur de liaison d entre O₂⁺, O₂ et O₂⁻ ?',
+        options: [
+          'd(O₂⁺) < d(O₂) < d(O₂⁻)',
+          'd(O₂⁻) < d(O₂) < d(O₂⁺)',
+          'd(O₂) < d(O₂⁺) < d(O₂⁻)',
+          'd(O₂⁺) = d(O₂) = d(O₂⁻)'
+        ],
+        correctIndex: 0,
+        explanation: 'Lorsque l\'indice de liaison augmente (1,5 → 2 → 2,5), la liaison se raccourcit : d(O₂⁺) < d(O₂) < d(O₂⁻).'
+      },
+      {
+        id: 100,
+        topic: 'LIAISON_4',
+        topicLabel: 'Liaison Chimique • Partie 4',
+        type: 'Vrai / Faux',
+        question: 'Vrai ou Faux : Dans la normalisation des orbitales moléculaires de H₂⁺, l\'orbitale anti-liante Ψ_AL = a*(Ψ_A − Ψ_B) présente un plan nodal au milieu des deux noyaux.',
+        options: ['Vrai', 'Faux'],
+        correctIndex: 0,
+        explanation: 'Vrai : à équidistance des deux noyaux (Ψ_A = Ψ_B), Ψ_AL s\'annule, matérialisant le plan nodal caractéristique de l\'orbitale anti-liante.'
+      }
+    ];
+
+    /* =========================================================================
+       STATE & DOM REFERENCES
+       ========================================================================= */
+    const quizState = {
+      activeFilter: 'ALL',
+      answers: {} // questionId -> selectedOptionIndex (number)
+    };
+
+    const questionsFeedEl = document.getElementById('questionsFeed');
+    const jumpGrid100El = document.getElementById('jumpGrid100');
+    const noQuestionsMatchEl = document.getElementById('noQuestionsMatch');
+    const shownQuestionsCountEl = document.getElementById('shownQuestionsCount');
+    const showAllQuestionsLinkEl = document.getElementById('showAllQuestionsLink');
+
+    /**
+     * Filters QUIZ_100 according to activeFilter.
+     */
+    function getFilteredQuestions() {
+      switch (quizState.activeFilter) {
+        case 'UNANSWERED':
+          return QUIZ_100.filter((q) => typeof quizState.answers[q.id] !== 'number');
+        case 'ERRORS':
+          return QUIZ_100.filter((q) => typeof quizState.answers[q.id] === 'number' && quizState.answers[q.id] !== q.correctIndex);
+        case 'ALL':
+          return QUIZ_100;
+        default:
+          return QUIZ_100.filter((q) => q.topic === quizState.activeFilter);
+      }
+    }
+
+    /**
+     * Updates live score, accuracy, answered count, errors, and filter badges.
+     */
+    function updateScoreboard() {
+      const total = QUIZ_100.length;
+      let score = 0;
+      let answered = 0;
+      let errors = 0;
+
+      QUIZ_100.forEach((q) => {
+        const chosen = quizState.answers[q.id];
+        if (typeof chosen === 'number') {
+          answered += 1;
+          if (chosen === q.correctIndex) {
+            score += 1;
+          } else {
+            errors += 1;
+          }
+        }
+      });
+
+      const accuracy = answered > 0 ? Math.round((score / answered) * 100) : 0;
+
+      document.getElementById('liveScore').textContent = String(score);
+      document.getElementById('liveTotal').textContent = String(total);
+      document.getElementById('liveAccuracy').textContent = String(accuracy);
+      document.getElementById('liveAnswered').textContent = String(answered);
+      document.getElementById('liveErrors').textContent = String(errors);
+
+      document.getElementById('accuracyBarLabel').textContent = `${accuracy} % (${score}/${answered})`;
+      document.getElementById('accuracyBarFill').style.width = `${accuracy}%`;
+
+      document.getElementById('badgeUnanswered').textContent = String(total - answered);
+      document.getElementById('badgeErrors').textContent = String(errors);
+    }
+
+    /**
+     * Updates active filter button styling.
+     */
+    function updateFilterButtons() {
+      document.querySelectorAll('.topic-filter-btn').forEach((btn) => {
+        const f = btn.getAttribute('data-filter');
+        const active = f === quizState.activeFilter;
+        btn.classList.remove('bg-atom-700', 'text-white', 'shadow-xs', 'ring-2', 'ring-atom-200');
+        if (active) {
+          btn.classList.add('bg-atom-700', 'text-white', 'shadow-xs', 'ring-2', 'ring-atom-200');
+          btn.classList.remove('bg-slate-100', 'text-slate-700', 'bg-amber-50', 'text-amber-800', 'border', 'border-amber-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+        } else {
+          if (f === 'UNANSWERED') {
+            btn.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+          } else if (f === 'ERRORS') {
+            btn.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+          } else {
+            btn.classList.add('bg-slate-100', 'text-slate-700');
+          }
+        }
+      });
+
+      showAllQuestionsLinkEl.classList.toggle('hidden', quizState.activeFilter === 'ALL');
+    }
+
+    /**
+     * Renders the 1-100 jump grid.
+     */
+    function renderJumpGrid() {
+      jumpGrid100El.innerHTML = '';
+      QUIZ_100.forEach((q) => {
+        const chosen = quizState.answers[q.id];
+        let tileCls = 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200';
+        if (typeof chosen === 'number') {
+          tileCls = chosen === q.correctIndex
+            ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600 font-bold'
+            : 'bg-rose-500 hover:bg-rose-600 text-white border-rose-600 font-bold';
+        }
+
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.textContent = String(q.id);
+        tile.title = `Question ${q.id} (${q.topicLabel})`;
+        tile.className = `h-7 rounded-md text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${tileCls}`;
+        tile.addEventListener('click', () => {
+          if (quizState.activeFilter !== 'ALL') {
+            quizState.activeFilter = 'ALL';
+            renderQuiz();
+          }
+          const card = document.getElementById(`q-item-${q.id}`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('ring-2', 'ring-atom-400');
+            setTimeout(() => card.classList.remove('ring-2', 'ring-atom-400'), 1000);
+          }
+        });
+        jumpGrid100El.appendChild(tile);
+      });
+    }
+
+    /**
+     * Handles selecting an answer option (immediate grading).
+     */
+    function selectAnswer(questionId, optionIdx) {
+      if (typeof quizState.answers[questionId] === 'number') return;
+      quizState.answers[questionId] = optionIdx;
+      updateScoreboard();
+      renderJumpGrid();
+      refreshQuestionCard(questionId);
+    }
+
+    /**
+     * Resets/retries a single question.
+     */
+    function retrySingleQuestion(questionId) {
+      delete quizState.answers[questionId];
+      updateScoreboard();
+      renderJumpGrid();
+      refreshQuestionCard(questionId);
+    }
+
+    /**
+     * Builds a question card DOM node.
+     */
+    function buildQuestionCard(q) {
+      const chosen = quizState.answers[q.id];
+      const isAnswered = typeof chosen === 'number';
+      const isCorrect = isAnswered && chosen === q.correctIndex;
+
+      const card = document.createElement('article');
+      card.id = `q-item-${q.id}`;
+      card.className = 'bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs transition';
+
+      // Top metadata row
+      const head = document.createElement('div');
+      head.className = 'flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100';
+
+      const left = document.createElement('div');
+      left.className = 'flex flex-wrap items-center gap-2';
+
+      const numBadge = document.createElement('span');
+      numBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-atom-700 text-white';
+      numBadge.textContent = `Q${q.id}`;
+
+      const topicBadge = document.createElement('span');
+      topicBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-bond-50 text-bond-800 border border-bond-200';
+      topicBadge.textContent = q.topicLabel;
+
+      const typeBadge = document.createElement('span');
+      typeBadge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600';
+      typeBadge.textContent = q.type;
+
+      left.appendChild(numBadge);
+      left.appendChild(topicBadge);
+      left.appendChild(typeBadge);
+      head.appendChild(left);
+
+      if (isAnswered) {
+        const statusPill = document.createElement('span');
+        statusPill.className = isCorrect
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300';
+        statusPill.textContent = isCorrect ? 'Correct (+1)' : 'Incorrect (0)';
+        head.appendChild(statusPill);
+      }
+
+      card.appendChild(head);
+
+      // Question text
+      const qText = document.createElement('h2');
+      qText.className = 'text-sm sm:text-base font-bold text-slate-900 leading-snug mb-3.5';
+      qText.textContent = q.question;
+      card.appendChild(qText);
+
+      // Options list
+      const optsWrap = document.createElement('div');
+      optsWrap.className = q.type === 'Vrai / Faux'
+        ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
+        : 'space-y-2';
+
+      const letters = ['A', 'B', 'C', 'D'];
+
+      q.options.forEach((optText, idx) => {
+        const optBtn = document.createElement('button');
+        optBtn.type = 'button';
+        optBtn.disabled = isAnswered;
+
+        let btnStyle = 'border-slate-200 bg-slate-50/70 hover:bg-atom-50/70 hover:border-atom-300 text-slate-800';
+        if (isAnswered) {
+          if (idx === q.correctIndex) {
+            btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold ring-1 ring-emerald-400';
+          } else if (idx === chosen) {
+            btnStyle = 'border-rose-500 bg-rose-50 text-rose-950 font-semibold ring-1 ring-rose-400';
+          } else {
+            btnStyle = 'border-slate-200 bg-slate-50/50 text-slate-400 opacity-75';
+          }
+        }
+
+        optBtn.className = `w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition flex items-center justify-between gap-3 ${btnStyle} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}`;
+
+        const innerLeft = document.createElement('span');
+        innerLeft.className = 'flex items-center gap-2.5';
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'w-6 h-6 rounded-lg bg-white border border-slate-300 text-xs font-bold flex items-center justify-center shrink-0 text-slate-700';
+        letterSpan.textContent = letters[idx] || String(idx + 1);
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = optText;
+
+        innerLeft.appendChild(letterSpan);
+        innerLeft.appendChild(labelSpan);
+        optBtn.appendChild(innerLeft);
+
+        if (isAnswered && idx === q.correctIndex) {
+          const tag = document.createElement('span');
+          tag.className = 'text-xs font-extrabold text-emerald-700 shrink-0';
+          tag.textContent = '✓ Bonne réponse';
+          optBtn.appendChild(tag);
+        } else if (isAnswered && idx === chosen && idx !== q.correctIndex) {
+          const tag = document.createElement('span');
+          tag.className = 'text-xs font-extrabold text-rose-700 shrink-0';
+          tag.textContent = '✕ Votre choix';
+          optBtn.appendChild(tag);
+        }
+
+        optBtn.addEventListener('click', () => selectAnswer(q.id, idx));
+        optsWrap.appendChild(optBtn);
+      });
+
+      card.appendChild(optsWrap);
+
+      // Detailed Explanation & Retry when answered
+      if (isAnswered) {
+        const expBox = document.createElement('div');
+        expBox.className = isCorrect
+          ? 'anim-reveal mt-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs sm:text-sm text-slate-800'
+          : 'anim-reveal mt-3.5 rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 text-xs sm:text-sm text-slate-800';
+
+        const expHead = document.createElement('div');
+        expHead.className = 'font-bold text-slate-900 mb-1';
+        expHead.textContent = 'Correction & explication détaillée :';
+
+        const expBody = document.createElement('p');
+        expBody.className = 'text-slate-700 leading-relaxed';
+        expBody.textContent = q.explanation;
+
+        const retryWrap = document.createElement('div');
+        retryWrap.className = 'mt-2.5';
+
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer';
+        retryBtn.textContent = 'Réessayer cette question';
+        retryBtn.addEventListener('click', () => retrySingleQuestion(q.id));
+
+        retryWrap.appendChild(retryBtn);
+        expBox.appendChild(expHead);
+        expBox.appendChild(expBody);
+        expBox.appendChild(retryWrap);
+        card.appendChild(expBox);
+      }
+
+      return card;
+    }
+
+    /**
+     * Replaces one question card in place.
+     */
+    function refreshQuestionCard(questionId) {
+      const existing = document.getElementById(`q-item-${questionId}`);
+      const qObj = QUIZ_100.find((item) => item.id === questionId);
+      if (existing && qObj) {
+        existing.replaceWith(buildQuestionCard(qObj));
+      }
+    }
+
+    /**
+     * Renders all questions matching the current filter.
+     */
+    function renderQuestionsFeed() {
+      const filtered = getFilteredQuestions();
+      shownQuestionsCountEl.textContent = String(filtered.length);
+      questionsFeedEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        noQuestionsMatchEl.classList.remove('hidden');
+        questionsFeedEl.classList.add('hidden');
+      } else {
+        noQuestionsMatchEl.classList.add('hidden');
+        questionsFeedEl.classList.remove('hidden');
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach((q) => frag.appendChild(buildQuestionCard(q)));
+        questionsFeedEl.appendChild(frag);
+      }
+    }
+
+    /**
+     * Full quiz render.
+     */
+    function renderQuiz() {
+      updateScoreboard();
+      updateFilterButtons();
+      renderJumpGrid();
+      renderQuestionsFeed();
+    }
+
+    // Filter button events
+    document.querySelectorAll('.topic-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.getAttribute('data-filter');
+        if (f) {
+          quizState.activeFilter = f;
+          renderQuiz();
+        }
+      });
+    });
+
+    showAllQuestionsLinkEl.addEventListener('click', () => {
+      quizState.activeFilter = 'ALL';
+      renderQuiz();
+    });
+
+    document.getElementById('resetFilterEmptyBtn').addEventListener('click', () => {
+      quizState.activeFilter = 'ALL';
+      renderQuiz();
+    });
+
+    // Global reset event
+    document.getElementById('resetAllQuizBtn').addEventListener('click', () => {
+      quizState.answers = {};
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Embed modal events
+    const embedModalOverlay = document.getElementById('embedModalOverlay');
+    const embedCodeInput = document.getElementById('embedCodeInput');
+    const embedCopiedBanner = document.getElementById('embedCopiedBanner');
+
+    function showEmbedModal() {
+      embedCopiedBanner.classList.add('hidden');
+      embedModalOverlay.classList.remove('hidden');
+      embedModalOverlay.classList.add('flex');
+    }
+
+    function hideEmbedModal() {
+      embedModalOverlay.classList.add('hidden');
+      embedModalOverlay.classList.remove('flex');
+    }
+
+    document.getElementById('openEmbedModalBtn').addEventListener('click', showEmbedModal);
+    document.getElementById('closeEmbedX').addEventListener('click', hideEmbedModal);
+    document.getElementById('closeEmbedBtn').addEventListener('click', hideEmbedModal);
+    embedModalOverlay.addEventListener('click', (e) => {
+      if (e.target === embedModalOverlay) hideEmbedModal();
+    });
+
+    document.getElementById('copyEmbedSnippetBtn').addEventListener('click', () => {
+      embedCodeInput.select();
+      embedCodeInput.setSelectionRange(0, embedCodeInput.value.length);
+      try {
+        document.execCommand('copy');
+        embedCopiedBanner.classList.remove('hidden');
+      } catch (err) {
+        embedCopiedBanner.textContent = 'Sélectionnez le code ci-dessus et copiez-le (Ctrl+C / Cmd+C).';
+        embedCopiedBanner.classList.remove('hidden');
+      }
+    });
+
+    // Initial boot
+    renderQuiz();
+  </script>
+</body>
+</html>

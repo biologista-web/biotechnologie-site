@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Interactif — Biologie Cellulaire (50 Questions | TD1, TD2, TD3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom smooth transitions & print/embed stability */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .feedback-enter {
+      animation: fadeSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .choice-btn {
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .choice-btn:not(:disabled):hover {
+      transform: translateX(3px);
+    }
+
+    .choice-btn:not(:disabled):active {
+      transform: scale(0.992);
+    }
+
+    /* Custom scrollbar for clean academic presentation */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+  <!-- Main Application Shell (Embed-friendly & Standalone) -->
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-800 border border-brand-200 mb-1.5">
+              <span>Biologie Cellulaire</span>
+              <span aria-hidden="true">•</span>
+              <span>Travaux Dirigés TD1, TD2 &amp; TD3</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              Quiz Interactif de Révision — 50 Questions
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Feedback immédiat, correction détaillée et filtrage thématique pour l&#39;entraînement autonome.
+            </p>
+          </div>
+
+          <!-- Action Buttons: Reset & Embed Code Modal Trigger -->
+          <div class="flex flex-wrap items-center gap-2 self-start md:self-center">
+            <button
+              id="openEmbedBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer"
+              title="Obtenir le code d'intégration pour votre site web"
+            >
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              <span>Intégrer au site</span>
+            </button>
+
+            <button
+              id="resetAllBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Réinitialiser tout</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Scoreboard & Progress Bar -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-3">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Score</div>
+              <div class="text-lg sm:text-xl font-bold text-brand-700">
+                <span id="scoreValue">0</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-400">/ <span id="totalQuestionsLabel">50</span></span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Répondues</div>
+              <div class="text-lg sm:text-xl font-bold text-slate-800">
+                <span id="answeredValue">0</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-400">/ 50</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Précision</div>
+              <div class="text-lg sm:text-xl font-bold text-indigo-700">
+                <span id="accuracyValue">0</span>%
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Erreurs à revoir</div>
+              <div class="text-lg sm:text-xl font-bold text-rose-600">
+                <span id="errorsValue">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <span>Progression globale du quiz</span>
+            <span id="progressPercentText" class="font-semibold text-slate-700">0 % complété</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+            <div
+              id="progressBarFill"
+              class="h-full bg-gradient-to-r from-brand-600 to-emerald-500 rounded-full transition-all duration-300 ease-out"
+              style="width: 0%;"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Filter Controls & Quick Question Jump -->
+    <section class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-2">
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+        <!-- Topic & Status Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrer les questions">
+          <button
+            type="button"
+            data-filter="ALL"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-700 text-white shadow-xs transition cursor-pointer"
+          >
+            Tous (<span id="countAll">50</span>)
+          </button>
+          <button
+            type="button"
+            data-filter="TD1"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            TD1 : Microscopie (<span id="countTD1">0</span>)
+          </button>
+          <button
+            type="button"
+            data-filter="TD2"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            TD2 : Techniques &amp; Membrane (<span id="countTD2">0</span>)
+          </button>
+          <button
+            type="button"
+            data-filter="TD3"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            TD3 : Organites (<span id="countTD3">0</span>)
+          </button>
+          <span class="hidden sm:inline-block h-5 w-px bg-slate-200 mx-1"></span>
+          <button
+            type="button"
+            data-filter="UNANSWERED"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer"
+          >
+            Non répondues (<span id="countUnanswered">50</span>)
+          </button>
+          <button
+            type="button"
+            data-filter="ERRORS"
+            class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+          >
+            Erreurs (<span id="countErrors">0</span>)
+          </button>
+        </div>
+
+        <!-- Compact Question Number Strip (1 to 50) -->
+        <div class="pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 mb-2">
+            <span>Navigation rapide (cliquer sur un numéro pour atteindre la question)</span>
+            <span class="hidden sm:inline">Vert = Correct • Rouge = Incorrect • Gris clair = À faire</span>
+          </div>
+          <div id="questionJumpGrid" class="grid grid-cols-10 sm:grid-cols-25 gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions Container -->
+    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-4 flex-1">
+      <div id="activeFilterBanner" class="mb-4 flex items-center justify-between text-xs sm:text-sm text-slate-600 bg-slate-100/80 border border-slate-200/70 rounded-xl px-4 py-2.5">
+        <span>Affichage de <strong id="visibleCountLabel" class="text-slate-900">50</strong> question(s).</span>
+        <button id="clearFilterBtn" type="button" class="hidden text-brand-700 hover:underline font-semibold cursor-pointer">
+          Voir toutes les questions
+        </button>
+      </div>
+
+      <div id="questionsList" class="space-y-5"></div>
+
+      <!-- Empty Filter State -->
+      <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center">
+        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h2 class="text-base font-bold text-slate-800 mb-1">Aucune question dans ce filtre</h2>
+        <p class="text-sm text-slate-500 mb-4">
+          Essayez un autre filtre thématique ou réinitialisez les filtres pour afficher l&#39;ensemble des 50 questions.
+        </p>
+        <button
+          id="emptyResetFilterBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer"
+        >
+          Afficher les 50 questions
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <div>Biologie Cellulaire — Révision TD1, TD2 &amp; TD3 (50 Questions Interactives)</div>
+        <div>Application autonome prête pour l&#39;intégration web</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Embed Snippet Modal -->
+  <div
+    id="embedModal"
+    class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="embedModalTitle"
+  >
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl">
+      <div class="flex items-start justify-between gap-4 pb-3 border-b border-slate-100">
+        <div>
+          <h2 id="embedModalTitle" class="text-lg font-bold text-slate-900">Intégrer ce quiz sur votre site web</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Vous pouvez héberger ce fichier HTML unique ou l&#39;insérer via une balise <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-800">&lt;iframe&gt;</code>.
+          </p>
+        </div>
+        <button
+          id="closeEmbedBtn"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          aria-label="Fermer la fenêtre"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <label for="embedCodeTextarea" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Code d&#39;intégration (&lt;iframe&gt;)
+        </label>
+        <textarea
+          id="embedCodeTextarea"
+          readonly
+          rows="4"
+          class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:outline-none focus:border-brand-600"
+        >&lt;iframe src="quiz_biologie_cellulaire_50.html" width="100%" height="950" style="border:0; border-radius:16px;" loading="lazy" title="Quiz Biologie Cellulaire 50 Questions"&gt;&lt;/iframe&gt;</textarea>
+
+        <div id="copyStatusMessage" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+          Code copié dans le presse-papiers !
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button
+          id="copyEmbedBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer"
+        >
+          Copier le code
+        </button>
+        <button
+          id="closeEmbedBtnBottom"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Complete dataset of 50 French Biology Cellulaire quiz questions
+     * grounded in TD1 (Microscopie), TD2 (Techniques d'étude & Membrane plasmique),
+     * and TD3 (Organites cellulaires).
+     */
+    const QUIZ_DATA = [
+      // ==================== TD1 : MICROSCOPIE (Q1 - Q17) ====================
+      {
+        id: 1,
+        td: 'TD1',
+        topic: 'Grossissement total',
+        question: 'Quel grossissement total obtient-on avec un microscope photonique muni d\'un oculaire 10X et d\'un objectif 100X ?',
+        options: ['10X', '110X', '1000X', '10 000X'],
+        correctIndex: 2,
+        explanation: 'Le grossissement total est le produit du grossissement de l\'oculaire par celui de l\'objectif : 10 × 100 = 1000X.'
+      },
+      {
+        id: 2,
+        td: 'TD1',
+        topic: 'Rôle des lentilles',
+        question: 'Dans un microscope optique, quel élément forme une image réelle intermédiaire agrandie de l\'échantillon ?',
+        options: ['L\'oculaire', 'L\'objectif', 'Le condenseur', 'Le diaphragme de champ'],
+        correctIndex: 1,
+        explanation: 'L\'objectif assure le grossissement primaire et forme une image réelle intermédiaire ; l\'oculaire produit ensuite une image virtuelle agrandie visible par l\'œil.'
+      },
+      {
+        id: 3,
+        td: 'TD1',
+        topic: 'Rôle du condenseur',
+        question: 'Quelle est la fonction principale du condenseur sur un microscope optique ?',
+        options: [
+          'Détruire les bulles d\'air sous la lamelle',
+          'Concentrer la lumière incidente sur l\'échantillon pour améliorer luminosité et résolution',
+          'Déplacer rapidement la platine vers le haut',
+          'Transformer les photons en électrons secondaires'
+        ],
+        correctIndex: 1,
+        explanation: 'Le condenseur focalise et dirige le faisceau lumineux issu de la source vers l\'échantillon afin d\'optimiser l\'éclairement et la résolution.'
+      },
+      {
+        id: 4,
+        td: 'TD1',
+        topic: 'Pouvoir séparateur',
+        question: 'Comment définit-on la limite de résolution (ou pouvoir séparateur) d\'un microscope ?',
+        options: [
+          'Le nombre maximal de fois que l\'image est agrandie',
+          'La plus petite distance séparant deux points voisins distinguables nettement',
+          'La distance entre l\'oculaire et l\'œil de l\'observateur',
+          'L\'épaisseur maximale de la lame de verre'
+        ],
+        correctIndex: 1,
+        explanation: 'La limite de résolution correspond à la distance minimale entre deux points adjacents que l\'on peut distinguer comme séparés.'
+      },
+      {
+        id: 5,
+        td: 'TD1',
+        topic: 'Microscope à contraste de phase',
+        question: 'Quel type de microscope optique est particulièrement indiqué pour observer des cellules vivantes non colorées et leurs déplacements ?',
+        options: [
+          'Le microscope à contraste de phase',
+          'Le microscope à lumière polarisée pétrographique',
+          'Le microscope électronique à transmission (MET)',
+          'Le microscope à fond clair classique sur coupe fixée'
+        ],
+        correctIndex: 0,
+        explanation: 'Le microscope à contraste de phase convertit les différences d\'indice de réfraction en variations d\'intensité lumineuse, permettant d\'observer des cellules vivantes non colorées.'
+      },
+      {
+        id: 6,
+        td: 'TD1',
+        topic: 'Microscope à fond noir',
+        question: 'Dans un microscope à fond noir, comment apparaissent des échantillons transparents et non colorés ?',
+        options: [
+          'Sombres sur un fond très lumineux',
+          'Lumineux sur un arrière-plan sombre',
+          'En relief 3D grâce à un faisceau d\'électrons secondaires',
+          'Uniquement en teinte rouge-violacé'
+        ],
+        correctIndex: 1,
+        explanation: 'Le montage à fond noir empêche la lumière directe d\'entrer dans l\'objectif ; seuls les rayons diffusés par l\'échantillon atteignent l\'œil, donnant un objet brillant sur fond noir.'
+      },
+      {
+        id: 7,
+        td: 'TD1',
+        topic: 'Microscope à fond clair',
+        question: 'En microscopie à fond clair, un échantillon fixé et coloré apparaît généralement :',
+        options: [
+          'Plus sombre sur un arrière-plan lumineux',
+          'Lumineux sur un arrière-plan totalement noir',
+          'Transparent et invisible sans phase de contraste',
+          'En trois dimensions grâce à une métallisation à l\'or'
+        ],
+        correctIndex: 0,
+        explanation: 'En fond clair, l\'échantillon absorbe ou diffracte une partie de la lumière blanche transmise, apparaissant plus sombre sur un champ clair.'
+      },
+      {
+        id: 8,
+        td: 'TD1',
+        topic: 'Microscope inversé',
+        question: 'Quelle particularité caractérise un microscope inversé utilisé notamment pour les cultures cellulaires in vitro ?',
+        options: [
+          'La source lumineuse est au-dessus de l\'échantillon et les objectifs sont placés en dessous',
+          'Il fonctionne exclusivement sous vide poussé',
+          'Il utilise uniquement des lentilles électromagnétiques',
+          'Il n\'a pas d\'oculaire ni de source lumineuse'
+        ],
+        correctIndex: 0,
+        explanation: 'Sur un microscope inversé, l\'éclairage arrive par le haut et les objectifs sont sous le porte-objet, facilitant l\'observation des cellules adhérant au fond des flacons de culture.'
+      },
+      {
+        id: 9,
+        td: 'TD1',
+        topic: 'Principes du microscope électronique',
+        question: 'Parmi les affirmations suivantes, laquelle s\'applique aux microscopes électroniques par rapport au microscope optique ?',
+        options: [
+          'Les photons sont remplacés par des électrons et les lentilles de verre par des lentilles électromagnétiques',
+          'L\'observation s\'effectue à l\'air libre sans système de vide',
+          'Le pouvoir de résolution est environ 1000 fois plus faible que celui du microscope optique',
+          'Les images obtenues sont naturellement en couleurs visibles à l\'œil nu'
+        ],
+        correctIndex: 0,
+        explanation: 'Les microscopes électroniques utilisent un faisceau d\'électrons focalisé par des lentilles électromagnétiques sous vide, offrant une résolution bien supérieure (~0,2 à 2 nm).'
+      },
+      {
+        id: 10,
+        td: 'TD1',
+        topic: 'MET : contraste et préparation',
+        question: 'Dans un microscope électronique à transmission (MET), pourquoi traite-t-on la coupe ultrafine avec des sels de métaux lourds (osmium, plomb, uranium) ?',
+        options: [
+          'Pour rendre la cellule vivante et mobile',
+          'Pour augmenter le contraste par absorption différentielle des électrons',
+          'Pour remplacer la colonne sous vide par de l\'air comprimé',
+          'Pour transformer les électrons en lumière visible'
+        ],
+        correctIndex: 1,
+        explanation: 'Les métaux lourds dévient et absorbent davantage les électrons : les zones denses apparaissent sombres et les zones peu denses apparaissent claires sur l\'écran ou le détecteur.'
+      },
+      {
+        id: 11,
+        td: 'TD1',
+        topic: 'MEB : imagerie de surface',
+        question: 'Quel type d\'image et de signal exploite principalement le microscope électronique à balayage (MEB) ?',
+        options: [
+          'Une image en 3D de la topographie de surface reconstituée à partir des électrons secondaires',
+          'Une coupe ultrafine traversée par des photons visibles',
+          'Une cartographie des chromosomes en métaphase sur cellule vivante',
+          'Une mesure directe de l\'absorbance de la chlorophylle'
+        ],
+        correctIndex: 0,
+        explanation: 'Le MEB balaie la surface métallisée (or, argent ou platine) d\'un échantillon ; l\'émission d\'électrons secondaires produit une image en relief (3D) avec une grande profondeur de champ.'
+      },
+      {
+        id: 12,
+        td: 'TD1',
+        topic: 'Vis macro et micrométrique',
+        question: 'Quel couple associe correctement les vis de mise au point du microscope optique ?',
+        options: [
+          'Vis macrométrique : mise au point fine ; Vis micrométrique : déplacement rapide grossier',
+          'Vis macrométrique : mise au point grossière rapide ; Vis micrométrique : mise au point fine et précise',
+          'Vis macrométrique : réglage de la lumière ; Vis micrométrique : rotation du revolver',
+          'Aucune des deux vis ne modifie la distance objet-objectif'
+        ],
+        correctIndex: 1,
+        explanation: 'La vis macrométrique permet un rapprochement/éloignement rapide pour une première image, tandis que la vis micrométrique ajuste finement la netteté.'
+      },
+      {
+        id: 13,
+        td: 'TD1',
+        topic: 'Diaphragme d\'ouverture',
+        question: 'Quel accessoire règle la quantité de lumière traversant l\'échantillon et influence directement le contraste ?',
+        options: ['Le diaphragme d\'ouverture', 'La potence', 'La base', 'L\'oculaire'],
+        correctIndex: 0,
+        explanation: 'Le diaphragme d\'ouverture ajuste l\'ouverture du faisceau lumineux atteignant l\'échantillon, modulant ainsi le contraste et la luminosité.'
+      },
+      {
+        id: 14,
+        td: 'TD1',
+        topic: 'Effets de l\'augmentation du grossissement',
+        question: 'Lorsqu\'on augmente le grossissement d\'un microscope optique (par exemple de 10X à 40X), que se produit-il ?',
+        options: [
+          'Le champ visuel diminue, la distance de travail diminue et la profondeur de champ diminue',
+          'Le champ visuel augmente et la distance de travail devient plus longue',
+          'La distance entre la lentille frontale et la lamelle augmente fortement',
+          'Aucun paramètre optique ne change'
+        ],
+        correctIndex: 0,
+        explanation: 'Plus le grossissement est élevé, plus la zone visible (champ visuel), l\'espace entre l\'objectif et la préparation (distance de travail) et la profondeur de champ sont réduits.'
+      },
+      {
+        id: 15,
+        td: 'TD1',
+        topic: 'Distance de travail et huile d\'immersion',
+        question: 'Vrai ou Faux : Pour appliquer une goutte d\'huile d\'immersion avec l\'objectif 100X, il faut d\'abord basculer l\'objectif hors de l\'axe ou le mettre en position et déposer l\'huile sur l\'échantillon avant d\'approcher l\'objectif.',
+        options: [
+          'Vrai : il faut toujours démonter l\'objectif avant chaque goutte d\'huile',
+          'Faux : on applique l\'huile sur l\'échantillon puis on approche délicatement l\'objectif 100X en position',
+          'Vrai : l\'huile d\'immersion s\'applique uniquement sous la lame en verre',
+          'Faux : l\'objectif 100X est toujours l\'objectif le plus court'
+        ],
+        correctIndex: 1,
+        explanation: 'L\'objectif 100X est le plus long et a une très faible distance de travail ; on place l\'huile sur la préparation puis on amène l\'objectif en contact avec la goutte sans forcer.'
+      },
+      {
+        id: 16,
+        td: 'TD1',
+        topic: 'Parafocalité et centrage',
+        question: 'Pourquoi doit-on centrer l\'échantillon et utiliser un microscope parafocal avant de passer à un grossissement supérieur ?',
+        options: [
+          'Pour éviter que l\'échantillon ne sorte du champ réduit et ne nécessiter qu\'une faible retouche de mise au point',
+          'Parce que l\'objectif fort grossissement a un champ visuel plus large',
+          'Pour supprimer le besoin d\'éclairer la préparation',
+          'Pour transformer la cellule eucaryote en cellule procaryote'
+        ],
+        correctIndex: 0,
+        explanation: 'Le champ visuel rétrécit quand le grossissement augmente ; centrer l\'objet évite de le perdre, et la parfocalité maintient la mise au point approximative.'
+      },
+      {
+        id: 17,
+        td: 'TD1',
+        topic: 'Calculs de taille et de champ visuel',
+        question: 'Si le diamètre du champ visuel à 10X vaut 4 mm, quel est le diamètre du champ à 100X ? Et quelle est la taille apparente d\'une bactérie de 1 µm à 1000X ?',
+        options: [
+          'Champ à 100X = 0,4 mm (400 µm) ; image de la bactérie = 1 mm (1000 µm)',
+          'Champ à 100X = 40 mm ; image de la bactérie = 0,001 µm',
+          'Champ à 100X = 4 mm ; image de la bactérie = 10 µm',
+          'Champ à 100X = 0,04 mm ; image de la bactérie = 10 cm'
+        ],
+        correctIndex: 0,
+        explanation: 'D₁₀ × G₁₀ = D₁₀₀ × G₁₀₀ ⇒ 4 mm × 10 = D₁₀₀ × 100 ⇒ D₁₀₀ = 0,4 mm = 400 µm. Pour la bactérie : 1 µm × 1000 = 1000 µm = 1 mm.'
+      },
+
+      // ==================== TD2 : TECHNIQUES & MEMBRANE (Q18 - Q34) ====================
+      {
+        id: 18,
+        td: 'TD2',
+        topic: 'Approche cytologique vs histologique',
+        question: 'Quelle distinction est exacte entre l\'approche cytologique et l\'approche histologique ?',
+        options: [
+          'La cytologie étudie des cellules isolées/dispersées, tandis que l\'histologie étudie un fragment de tissu conservant son architecture',
+          'L\'histologie ne s\'applique qu\'aux liquides biologiques (urine, sang)',
+          'La cytologie ne peut jamais utiliser de coloration',
+          'L\'autopsie est une technique cytologique réalisée exclusivement sur cellule vivante'
+        ],
+        correctIndex: 0,
+        explanation: 'Le prélèvement cytologique recueille des cellules isolées (frottis, liquides, ponction à l\'aiguille), alors que le prélèvement histologique (biopsie, pièce opératoire, autopsie) préserve l\'organisation tissulaire.'
+      },
+      {
+        id: 19,
+        td: 'TD2',
+        topic: 'Prélèvements cytologiques',
+        question: 'Lequel de ces exemples correspond à un prélèvement cytologique par exfoliation ?',
+        options: [
+          'Un frottis buccal (raclage doux de la muqueuse de la joue)',
+          'Une ablation chirurgicale complète d\'une vésicule biliaire',
+          'Une biopsie hépatique d\'un fragment de tissu du foie',
+          'Une centrifugation différentielle d\'un homogénat'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'exfoliation recueille des cellules qui se détachent d\'un épithélium par raclage ou brossage (frottis buccal, frottis cervico-vaginal).'
+      },
+      {
+        id: 20,
+        td: 'TD2',
+        topic: 'Colorants vitaux et fixateurs',
+        question: 'Quelle proposition décrit correctement les colorants vitaux par rapport aux colorants fixateurs ?',
+        options: [
+          'Les colorants vitaux colorent sans tuer immédiatement la cellule à concentration adaptée ; les fixateurs coagulent et tuent en immobilisant les structures',
+          'Les colorants vitaux détruisent systématiquement le noyau et la membrane',
+          'Le rouge neutre est un colorant fixateur qui colore l\'amidon en bleu-noir',
+          'Le Lugol est un colorant vital qui maintient la motilité cellulaire'
+        ],
+        correctIndex: 0,
+        explanation: 'À faible concentration, un colorant vital (ex. rouge neutre pour la vacuole, bleu de méthylène) respecte la vitalité cellulaire, tandis qu\'un fixateur fige les structures.'
+      },
+      {
+        id: 21,
+        td: 'TD2',
+        topic: 'Expérience de Brachet',
+        question: 'Dans l\'expérience de Brachet (vert de méthyle + pyronine avec traitements ADNase / ARNase), quels résultats observe-t-on ?',
+        options: [
+          'L\'ADN se colore en vert (vert de méthyle) et l\'ARN (nucléole et cytoplasme) se colore en rose-rouge (pyronine)',
+          'L\'ARN se colore en vert et l\'ADN en rose-rouge',
+          'L\'ADNase détruit l\'ARN et l\'ARNase détruit l\'ADN',
+          'Aucun colorant ne se fixe sur les acides nucléiques'
+        ],
+        correctIndex: 0,
+        explanation: 'Brachet a démontré la localisation de l\'ADN (coloré en vert par le vert de méthyle, sensible à l\'ADNase) et de l\'ARN (coloré en rose par la pyronine, sensible à l\'ARNase).'
+      },
+      {
+        id: 22,
+        td: 'TD2',
+        topic: 'Technique de Feulgen',
+        question: 'Quel est le principe de la coloration de Feulgen utilisée pour visualiser le noyau et l\'ADN ?',
+        options: [
+          'Hydrolyse acide (HCl dilué) libérant des aldéhydes sur le désoxyribose, puis réaction avec le réactif de Schiff donnant une coloration rouge violacé',
+          'Coloration directe des lipides membranaires en jaune orangé',
+          'Séparation des pigments chlorophylliens sur papier Whatman',
+          'Coloration spécifique de la cellulose pariétale en bleu'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'hydrolyse ménagée par HCl dilué dégage des groupements aldéhydes qui réagissent avec le réactif de Schiff (fuchsine sulfureuse) pour colorer l\'ADN en rouge-violet.'
+      },
+      {
+        id: 23,
+        td: 'TD2',
+        topic: 'Centrifugation différentielle',
+        question: 'Lors de la centrifugation différentielle d\'un homogénat préparé dans une solution de saccharose, quel est l\'ordre de sédimentation des culots ?',
+        options: [
+          '1er culot (faible vitesse) : noyaux ; 2e culot (~8500 tr/min) : mitochondries ; puis microsomes (~100 000 tr/min)',
+          '1er culot : microsomes ; 2e culot : noyaux ; 3e culot : mitochondries',
+          '1er culot : mitochondries ; 2e culot : microsomes ; 3e culot : noyaux',
+          'Tous les constituants sédimentent simultanément à 100 tr/min'
+        ],
+        correctIndex: 0,
+        explanation: 'La centrifugation différentielle sépare les organites selon leur masse et densité décroissantes : d\'abord les noyaux, puis les mitochondries, puis les microsomes à très haute vitesse.'
+      },
+      {
+        id: 24,
+        td: 'TD2',
+        topic: 'Chromatographie des pigments',
+        question: 'Sur un chromatogramme de pigments chlorophylliens (papier Whatman + solvant), quel ordre de migration observe-t-on de la moins migrante à la plus migrante ?',
+        options: [
+          'Chlorophylle b → Chlorophylle a → Xanthophylles → Caroténoïdes (carotènes)',
+          'Caroténoïdes → Xanthophylles → Chlorophylle a → Chlorophylle b',
+          'Chlorophylle a → Caroténoïdes → Chlorophylle b → Xanthophylles',
+          'Tous les pigments migrent à la même vitesse exacte'
+        ],
+        correctIndex: 0,
+        explanation: 'Selon leur solubilité dans l\'éluant et leur polarité, la chlorophylle b migre peu, suivie de la chlorophylle a, des xanthophylles (jaunes) et des caroténoïdes (oranges) en tête.'
+      },
+      {
+        id: 25,
+        td: 'TD2',
+        topic: 'Procaryotes vs Eucaryotes',
+        question: 'Parmi les organismes suivants, lesquels sont des procaryotes ?',
+        options: [
+          'Eubactéries, archéobactéries, Escherichia coli et cyanobactéries',
+          'Levures, moisissures, protozoaires et algues',
+          'Champignons, végétaux et animaux',
+          'Uniquement les protozoaires et les levures'
+        ],
+        correctIndex: 0,
+        explanation: 'Les bactéries (eubactéries, archéobactéries, E. coli) et les cyanobactéries sont procaryotes ; levures, moisissures, protozoaires, champignons, végétaux et animaux sont eucaryotes.'
+      },
+      {
+        id: 26,
+        td: 'TD2',
+        topic: 'Traits communs aux cellules',
+        question: 'Quels éléments sont partagés par les cellules procaryotes et les cellules eucaryotes ?',
+        options: [
+          'La membrane plasmique et les ribosomes',
+          'L\'enveloppe nucléaire et les mitochondries',
+          'L\'appareil de Golgi et les lysosomes',
+          'Les chloroplastes chez tous les organismes'
+        ],
+        correctIndex: 0,
+        explanation: 'Toutes les cellules possèdent une membrane plasmique délimitant le cytoplasme, du matériel génétique et des ribosomes pour la synthèse protéique.'
+      },
+      {
+        id: 27,
+        td: 'TD2',
+        topic: 'Asymétrie membranaire',
+        question: 'Vrai ou Faux : La membrane plasmique possède une bicouche lipidique symétrique et une composition identique sur ses deux faces.',
+        options: [
+          'Faux : la membrane plasmique est asymétrique dans la répartition des lipides, protéines et glucides',
+          'Vrai : les deux feuillets sont strictement identiques en tout point',
+          'Faux : les glucides sont situés uniquement sur la face cytosolique interne',
+          'Vrai : la membrane est formée uniquement de sucres'
+        ],
+        correctIndex: 0,
+        explanation: 'La membrane plasmique est asymétrique : certains phospholipides sont enrichis dans un feuillet, et les chaînes glucidiques (glycoprotéines/glycolipides) sont tournées vers l\'extérieur.'
+      },
+      {
+        id: 28,
+        td: 'TD2',
+        topic: 'Structure des phospholipides',
+        question: 'Quelle description correspond exactement à un phospholipide membranaire ?',
+        options: [
+          'Une molécule amphiphile avec une tête hydrophile (groupement phosphate) et deux queues hydrophobes (acides gras estérifiés au glycérol)',
+          'Une molécule entièrement hydrophobe sans tête polaire',
+          'Une molécule formée d\'une seule chaîne d\'acides aminés',
+          'Un sucre simple lié à un cholestérol'
+        ],
+        correctIndex: 0,
+        explanation: 'Le phospholipide est amphiphile (amphipathique) : sa tête polaire (phosphate) est hydrophile et ses deux chaînes d\'acides gras sont hydrophobes.'
+      },
+      {
+        id: 29,
+        td: 'TD2',
+        topic: 'Protéines intrinsèques et extrinsèques',
+        question: 'Quelle affirmation est exacte au sujet des protéines membranaires ?',
+        options: [
+          'Les protéines transmembranaires sont amphiphiles et traversent la bicouche ; les protéines extrinsèques sont situées en dehors de la bicouche',
+          'Toutes les protéines transmembranaires sont liées de façon covalente aux acides gras',
+          'Les protéines extrinsèques traversent toujours la membrane de part en part',
+          'Aucune protéine membranaire n\'est amphiphile'
+        ],
+        correctIndex: 0,
+        explanation: 'Les protéines transmembranaires possèdent des régions hydrophobes dans le cœur lipidique et des domaines hydrophiles exposés ; les protéines périphériques/extrinsèques sont associées à une seule face.'
+      },
+      {
+        id: 30,
+        td: 'TD2',
+        topic: 'Fluidité membranaire',
+        question: 'Quels facteurs favorisent une plus grande fluidité de la bicouche lipidique ?',
+        options: [
+          'L\'augmentation des doubles liaisons (insaturations) des acides gras et des chaînes hydrocarbonées plus courtes',
+          'La baisse importante de température et des chaînes longues saturées',
+          'L\'immobilisation complète des phospholipides',
+          'L\'absence totale de mouvement latéral'
+        ],
+        correctIndex: 0,
+        explanation: 'Les doubles liaisons créent des coudes qui limitent l\'empilement serré des chaînes lipidiques, et les chaînes courtes diminuent les interactions hydrophobes, augmentant la fluidité.'
+      },
+      {
+        id: 31,
+        td: 'TD2',
+        topic: 'Osmose',
+        question: 'Par osmose, dans quel sens se déplace spontanément l\'eau à travers une membrane semi-perméable ?',
+        options: [
+          'D\'une zone à faible concentration en solutés (forte concentration en eau) vers une zone à forte concentration en solutés',
+          'D\'une zone à forte concentration en solutés vers une zone à faible concentration en solutés',
+          'Uniquement vers l\'extérieur de la cellule quel que soit le milieu',
+          'Sans aucun lien avec les concentrations de part et d\'autre'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'osmose correspond au mouvement de l\'eau de la solution la moins concentrée en solutés (plus riche en eau libre) vers la solution la plus concentrée en solutés.'
+      },
+      {
+        id: 32,
+        td: 'TD2',
+        topic: 'Diffusion et transport passif facilité',
+        question: 'Quelle caractéristique appartient à la diffusion facilitée (transport passif via perméase ou canal) ?',
+        options: [
+          'Elle s\'effectue dans le sens du gradient de concentration, sans ATP, et peut être saturable',
+          'Elle nécessite toujours l\'hydrolyse directe d\'ATP pour aller contre le gradient',
+          'Elle concerne exclusivement les gaz liposolubles par dissolution directe',
+          'Elle modifie chimiquement le soluté transporté'
+        ],
+        correctIndex: 0,
+        explanation: 'La diffusion facilitée est passive (suit le gradient de concentration), ne consomme pas d\'ATP, mais fait intervenir des protéines transporteuses en nombre limité (saturation).'
+      },
+      {
+        id: 33,
+        td: 'TD2',
+        topic: 'Transport actif',
+        question: 'Pourquoi le transport actif consomme-t-il de l\'énergie (par exemple sous forme d\'ATP) et doit-il fonctionner en continu ?',
+        options: [
+          'Parce qu\'il déplace des solutés contre leur gradient de concentration et compense la diffusion passive permanente en sens inverse',
+          'Parce que les molécules ne peuvent jamais traverser la membrane sans ATP',
+          'Parce qu\'il correspond à une simple diffusion thermique',
+          'Pour détruire le gradient ionique de la cellule'
+        ],
+        correctIndex: 0,
+        explanation: 'Le transport actif maintient des gradients essentiels contre le sens naturel de diffusion, qui tend constamment à équilibrer les concentrations.'
+      },
+      {
+        id: 34,
+        td: 'TD2',
+        topic: 'Fonctionnement des transporteurs',
+        question: 'À propos des transporteurs membranaires (notamment de type antiport), quelle proposition est correcte ?',
+        options: [
+          'Un antiport transporte deux substrats en sens opposés et les transporteurs changent de conformation sans modifier chimiquement la molécule transportée',
+          'Un antiport transporte un seul ion dans un seul sens',
+          'Les transporteurs coupent systématiquement les liaisons covalentes de la molécule transportée',
+          'Les transporteurs sont fixes et ne changent jamais de conformation'
+        ],
+        correctIndex: 0,
+        explanation: 'Les transporteurs changent de conformation pour déplacer le substrat intact ; un antiport couple le transport de deux molécules/ions dans des directions opposées.'
+      },
+
+      // ==================== TD3 : ORGANITES CELLULAIRES (Q35 - Q50) ====================
+      {
+        id: 35,
+        td: 'TD3',
+        topic: 'Noyau et enveloppe nucléaire',
+        question: 'Quelle affirmation décrit correctement le noyau cellulaire eucaryote ?',
+        options: [
+          'Il est entouré d\'une enveloppe nucléaire (double membrane) percée de pores nucléaires et assure le stockage de l\'information génétique',
+          'Il est dépourvu de membrane et produit l\'ATP par respiration',
+          'Il est composé uniquement d\'ARN sans protéines associées',
+          'Il assure directement la traduction des protéines dans le nucléoplasme'
+        ],
+        correctIndex: 0,
+        explanation: 'Le noyau contient la chromatine (ADN + protéines) délimitée par une double membrane munie de pores nucléaires régulant les échanges.'
+      },
+      {
+        id: 36,
+        td: 'TD3',
+        topic: 'Expression génique et nucléole',
+        question: 'Quel rôle joue le noyau dans l\'expression des gènes, et quelle est la fonction principale du nucléole ?',
+        options: [
+          'Le noyau contrôle la transcription de l\'ADN ; le nucléole (structure dense non membranaire) assure la biosynthèse des ribosomes',
+          'Le noyau dégrade les déchets cellulaires ; le nucléole réplique l\'ADN mitochondrial',
+          'Le nucléole est entouré d\'une double membrane et synthétise les lipides',
+          'Le noyau est le lieu de la phosphorylation oxydative'
+        ],
+        correctIndex: 0,
+        explanation: 'Le noyau régule l\'expression génétique via la transcription, tandis que le nucléole (non entouré de membrane) est le site de production et d\'assemblage des pré-ribosomes.'
+      },
+      {
+        id: 37,
+        td: 'TD3',
+        topic: 'Structure de l\'ADN',
+        question: 'Comment est structurée la molécule d\'ADN ?',
+        options: [
+          'Un polymère de nucléotides (acide phosphorique, désoxyribose, base azotée) formant une double hélice maintenue par des liaisons hydrogène entre bases',
+          'Un simple brin contenant du ribose et de l\'uracile',
+          'Une chaîne d\'acides aminés reliés par des liaisons peptidiques',
+          'Un lipide à deux chaînes d\'acides gras'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'ADN est formé de deux brins antiparallèles en double hélice ; chaque nucléotide comporte un groupe phosphate, le désoxyribose et une base azotée, avec appariement par liaisons hydrogène.'
+      },
+      {
+        id: 38,
+        td: 'TD3',
+        topic: 'Rôle de l\'ADN et de l\'ARN',
+        question: 'Quelle différence fondamentale existe entre l\'ADN et l\'ARN dans la cellule ?',
+        options: [
+          'L\'ADN stocke et transmet l\'information génétique (désoxyribose, double brin) ; l\'ARN (souvent simple brin, ribose) véhicule l\'information vers les ribosomes pour la synthèse protéique',
+          'L\'ARN contient du désoxyribose et forme toujours une double hélice identique à l\'ADN',
+          'L\'ADN détruit les protéines dans le cytoplasme',
+          'L\'ARN est le principal support énergétique sous forme d\'ATP'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'ARN possède du ribose et est généralement monocaténaire ; il assure notamment le transfert de l\'information génétique de l\'ADN aux ribosomes.'
+      },
+      {
+        id: 39,
+        td: 'TD3',
+        topic: 'Mitochondrie : énergie et génome',
+        question: 'Pourquoi qualifie-t-on souvent la mitochondrie de « centrale énergétique » de la cellule ?',
+        options: [
+          'Parce qu\'elle produit de l\'ATP par respiration cellulaire et possède un ADN circulaire propre codant certaines protéines essentielles à cette fonction',
+          'Parce qu\'elle réalise la photosynthèse chez les végétaux',
+          'Parce qu\'elle fait partie du système endomembranaire golgien',
+          'Parce qu\'elle est entourée d\'une seule membrane sans crêtes'
+        ],
+        correctIndex: 0,
+        explanation: 'La mitochondrie synthétise l\'ATP par respiration cellulaire, dispose d\'un génome circulaire distinct et présente des crêtes dont le nombre varie selon l\'activité métabolique.'
+      },
+      {
+        id: 40,
+        td: 'TD3',
+        topic: 'Système endomembranaire',
+        question: 'Parmi ces structures, laquelle NE fait PAS partie du système endomembranaire ?',
+        options: ['La mitochondrie', 'L\'appareil de Golgi', 'Le réticulum endoplasmique', 'Le lysosome'],
+        correctIndex: 0,
+        explanation: 'Le système endomembranaire regroupe notamment le réticulum endoplasmique, l\'appareil de Golgi, les lysosomes et les vésicules ; la mitochondrie en est distincte.'
+      },
+      {
+        id: 41,
+        td: 'TD3',
+        topic: 'Réticulum endoplasmique rugueux (RER)',
+        question: 'Qu\'est-ce qui caractérise le réticulum endoplasmique rugueux (granulaire) ?',
+        options: [
+          'La présence de ribosomes fixés à sa surface, lui conférant un aspect granuleux et un rôle majeur dans la synthèse protéique',
+          'L\'absence totale de ribosomes et une structure uniquement tubulaire',
+          'Sa fonction exclusive de dégradation des protéines',
+          'Son absence de connexion avec l\'enveloppe nucléaire'
+        ],
+        correctIndex: 0,
+        explanation: 'Le RER est un réseau de membranes interconnectées en continuité avec l\'enveloppe nucléaire, couvert de ribosomes impliqués dans la synthèse des protéines.'
+      },
+      {
+        id: 42,
+        td: 'TD3',
+        topic: 'Réticulum endoplasmique lisse (REL)',
+        question: 'Quelle description correspond au réticulum endoplasmique lisse (REL) ?',
+        options: [
+          'Un réseau de tubules et de petites vésicules dépourvu de ribosomes à sa surface',
+          'Un empilement de membranes multicouches identiques aux crêtes mitochondriales',
+          'Une structure rigide sans vésicules ni tubules',
+          'Un organite exclusivement responsable de la transcription de l\'ADN'
+        ],
+        correctIndex: 0,
+        explanation: 'Le REL ne porte pas de ribosomes et se présente sous forme de tubules et vésicules impliqués notamment dans le métabolisme lipidique et le stockage du calcium.'
+      },
+      {
+        id: 43,
+        td: 'TD3',
+        topic: 'Composition et asymétrie du RE',
+        question: 'Quelle indication reflète la composition et l\'organisation de la membrane du réticulum endoplasmique ?',
+        options: [
+          'Elle présente une asymétrie marquée et contient environ 70 % de protéines et 30 % de lipides',
+          'Elle est parfaitement symétrique et composée à 100 % de glucides',
+          'Elle ne contient aucun lipide membranaire',
+          'Elle est identique à la membrane externe des lysosomes sans aucune variation'
+        ],
+        correctIndex: 0,
+        explanation: 'La membrane du RE est asymétrique et riche en protéines (~70 % de protéines pour ~30 % de lipides), en accord avec ses activités enzymatiques et de synthèse protéique.'
+      },
+      {
+        id: 44,
+        td: 'TD3',
+        topic: 'Glycosylation et dolichol',
+        question: 'Quel rôle joue le dolichol lors de la glycosylation des protéines dans le réticulum endoplasmique ?',
+        options: [
+          'C\'est un lipide transporteur : du côté cytoplasmique, l\'addition débute par 2 résidus N-acétylglucosamine (NAG) et 5 mannoses liés par un pont pyrophosphate',
+          'C\'est une enzyme qui hydrolyse l\'ADN nucléaire',
+          'Il n\'intervient jamais dans la glycosylation et sert uniquement de source d\'ATP',
+          'La glycosylation a lieu uniquement sur la face externe de la membrane plasmique'
+        ],
+        correctIndex: 0,
+        explanation: 'Le dolichol phosphate ancré dans la membrane du RE sert de support oligosaccharidique ; l\'assemblage débute côté cytosolique avec 2 NAG et 5 mannoses via une liaison pyrophosphate.'
+      },
+      {
+        id: 45,
+        td: 'TD3',
+        topic: 'Synthèse des lipides membranaires',
+        question: 'Lors de la synthèse des lipides dans le réticulum endoplasmique, que réalisent les acyltransférases sur le glycérol-3-phosphate (G3P) ?',
+        options: [
+          'Elles ajoutent successivement deux acides gras au G3P pour former l\'acide phosphatidique',
+          'Elles utilisent l\'ADN comme matrice directe pour synthétiser des triglycérides',
+          'Elles découpent les phospholipides en acides aminés',
+          'Elles fonctionnent sans aucune membrane lipidique'
+        ],
+        correctIndex: 0,
+        explanation: 'Les acyltransférases greffent deux chaînes d\'acides gras sur le glycérol-3-phosphate (G3P), conduisant à l\'acide phosphatidique, précurseur clé des phospholipides membranaires.'
+      },
+      {
+        id: 46,
+        td: 'TD3',
+        topic: 'Polarité de l\'appareil de Golgi',
+        question: 'Pourquoi dit-on que l\'appareil de Golgi est une structure polarisée ?',
+        options: [
+          'Parce qu\'il possède deux faces fonctionnellement distinctes : la face cis (réception) et la face trans (maturation/expédition)',
+          'Parce qu\'il est amorphe et dépourvu de faces différentes',
+          'Parce qu\'il ne contient ni membranes ni vésicules',
+          'Parce qu\'il synthétise exclusivement l\'ADN chromosomique'
+        ],
+        correctIndex: 0,
+        explanation: 'L\'appareil de Golgi est polarisé entre la face cis (orientée vers le RE, recevant les protéines/vésicules) et la face trans (orientée vers la sortie et l\'adressage).'
+      },
+      {
+        id: 47,
+        td: 'TD3',
+        topic: 'Structure et pH des lysosomes',
+        question: 'Quelle affirmation est exacte concernant la structure et le milieu interne des lysosomes ?',
+        options: [
+          'Ce sont des organites délimités par une membrane simple (trilamellaire) dont l\'intérieur présente un pH acide',
+          'Ils sont entourés d\'une double membrane et ont un contenu fortement basique',
+          'Ils sont dépourvus de membrane et ont un pH neutre constant',
+          'Ils synthétisent les protéines ribosomales'
+        ],
+        correctIndex: 0,
+        explanation: 'Les lysosomes sont entourés d\'une membrane unique et maintiennent un pH acide optimal pour l\'action de leurs enzymes hydrolytiques (hydrolases acides).'
+      },
+      {
+        id: 48,
+        td: 'TD3',
+        topic: 'Fonction digestive des lysosomes',
+        question: 'Quel est le rôle biologique majeur des lysosomes dans la cellule ?',
+        options: [
+          'Dégrader les macromolécules, les déchets cellulaires et les organites endommagés (autophagie/hétérophagie)',
+          'Produire de l\'énergie métabolique sous forme d\'ATP',
+          'Assurer la réplication de l\'ADN génomique',
+          'Former le fuseau mitotique'
+        ],
+        correctIndex: 0,
+        explanation: 'Grâce à leurs enzymes digestives actives à pH acide, les lysosomes recyclent et dégradent les macromolécules, organites usés et matériaux internalisés.'
+      },
+      {
+        id: 49,
+        td: 'TD3',
+        topic: 'Synthèse intégrée : flux sécrétoire',
+        question: 'Quel est l\'enchaînement logique de synthèse, glycosylation et adressage d\'une glycoprotéine sécrétée ou membranaire ?',
+        options: [
+          'Synthèse/glycosylation initiale dans le RER → transport vésiculaire vers la face cis du Golgi → maturation et tri vers la face trans',
+          'Synthèse dans le lysosome → transport vers le nucléole → exportation par la mitochondrie',
+          'Synthèse sur l\'ADN → transport par osmose à travers le RE lisse',
+          'Synthèse dans l\'appareil de Golgi uniquement sans passage par le RE'
+        ],
+        correctIndex: 0,
+        explanation: 'Les protéines destinées à la sécrétion ou aux membranes passent du RER à l\'appareil de Golgi (de la face cis vers la face trans) pour maturation et tri.'
+      },
+      {
+        id: 50,
+        td: 'TD3',
+        topic: 'Synthèse intégrée : complémentarité des organites',
+        question: 'Quelle association résume le mieux la complémentarité fonctionnelle étudiée dans les TD de biologie cellulaire ?',
+        options: [
+          'Noyau (information génétique) + RE/Golgi (protéines & lipides) + Mitochondrie (ATP) + Lysosome (dégradation)',
+          'Noyau (ATP) + Mitochondrie (ADN nucléaire) + Lysosome (transcription)',
+          'RE lisse (ribosomes) + Golgi (réplication ADN) + Nucléole (pH acide)',
+          'Toutes ces fonctions sont assurées par un seul organite sans membrane'
+        ],
+        correctIndex: 0,
+        explanation: 'Chaque compartiment cellulaire remplit des tâches spécialisées et complémentaires qui assurent l\'intégrité et le fonctionnement de la cellule eucaryote.'
+      }
+    ];
+
+    /**
+     * Application state:
+     * - answers: map of questionId -> selectedOptionIndex (number | null)
+     * - activeFilter: 'ALL' | 'TD1' | 'TD2' | 'TD3' | 'UNANSWERED' | 'ERRORS'
+     */
+    const state = {
+      answers: {},
+      activeFilter: 'ALL'
+    };
+
+    // DOM References
+    const questionsListEl = document.getElementById('questionsList');
+    const questionJumpGridEl = document.getElementById('questionJumpGrid');
+    const emptyStateEl = document.getElementById('emptyState');
+    const activeFilterBannerEl = document.getElementById('activeFilterBanner');
+    const visibleCountLabelEl = document.getElementById('visibleCountLabel');
+    const clearFilterBtnEl = document.getElementById('clearFilterBtn');
+    const emptyResetFilterBtnEl = document.getElementById('emptyResetFilterBtn');
+    const resetAllBtnEl = document.getElementById('resetAllBtn');
+
+    // Scoreboard DOM References
+    const scoreValueEl = document.getElementById('scoreValue');
+    const answeredValueEl = document.getElementById('answeredValue');
+    const accuracyValueEl = document.getElementById('accuracyValue');
+    const errorsValueEl = document.getElementById('errorsValue');
+    const progressPercentTextEl = document.getElementById('progressPercentText');
+    const progressBarFillEl = document.getElementById('progressBarFill');
+
+    // Filter count badges
+    const countAllEl = document.getElementById('countAll');
+    const countTD1El = document.getElementById('countTD1');
+    const countTD2El = document.getElementById('countTD2');
+    const countTD3El = document.getElementById('countTD3');
+    const countUnansweredEl = document.getElementById('countUnanswered');
+    const countErrorsEl = document.getElementById('countErrors');
+
+    // Embed Modal DOM References
+    const embedModalEl = document.getElementById('embedModal');
+    const openEmbedBtnEl = document.getElementById('openEmbedBtn');
+    const closeEmbedBtnEl = document.getElementById('closeEmbedBtn');
+    const closeEmbedBtnBottomEl = document.getElementById('closeEmbedBtnBottom');
+    const copyEmbedBtnEl = document.getElementById('copyEmbedBtn');
+    const embedCodeTextareaEl = document.getElementById('embedCodeTextarea');
+    const copyStatusMessageEl = document.getElementById('copyStatusMessage');
+
+    const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+    /**
+     * Checks whether a question has been answered.
+     */
+    function isAnswered(questionId) {
+      return typeof state.answers[questionId] === 'number';
+    }
+
+    /**
+     * Checks whether a question was answered correctly.
+     */
+    function isCorrect(question) {
+      const selected = state.answers[question.id];
+      return typeof selected === 'number' && selected === question.correctIndex;
+    }
+
+    /**
+     * Checks whether a question was answered incorrectly.
+     */
+    function isIncorrect(question) {
+      const selected = state.answers[question.id];
+      return typeof selected === 'number' && selected !== question.correctIndex;
+    }
+
+    /**
+     * Returns filtered questions based on current filter tab.
+     */
+    function getFilteredQuestions() {
+      switch (state.activeFilter) {
+        case 'TD1':
+          return QUIZ_DATA.filter((q) => q.td === 'TD1');
+        case 'TD2':
+          return QUIZ_DATA.filter((q) => q.td === 'TD2');
+        case 'TD3':
+          return QUIZ_DATA.filter((q) => q.td === 'TD3');
+        case 'UNANSWERED':
+          return QUIZ_DATA.filter((q) => !isAnswered(q.id));
+        case 'ERRORS':
+          return QUIZ_DATA.filter((q) => isIncorrect(q));
+        case 'ALL':
+        default:
+          return QUIZ_DATA;
+      }
+    }
+
+    /**
+     * Updates scoreboard metrics, progress bar, and filter counts.
+     */
+    function updateStats() {
+      const total = QUIZ_DATA.length;
+      let score = 0;
+      let answered = 0;
+      let errors = 0;
+
+      for (const q of QUIZ_DATA) {
+        if (isAnswered(q.id)) {
+          answered += 1;
+          if (state.answers[q.id] === q.correctIndex) {
+            score += 1;
+          } else {
+            errors += 1;
+          }
+        }
+      }
+
+      const unanswered = total - answered;
+      const accuracy = answered > 0 ? Math.round((score / answered) * 100) : 0;
+      const completionPercent = Math.round((answered / total) * 100);
+
+      scoreValueEl.textContent = String(score);
+      answeredValueEl.textContent = String(answered);
+      accuracyValueEl.textContent = String(accuracy);
+      errorsValueEl.textContent = String(errors);
+
+      progressPercentTextEl.textContent = `${completionPercent} % complété`;
+      progressBarFillEl.style.width = `${completionPercent}%`;
+
+      countAllEl.textContent = String(total);
+      countTD1El.textContent = String(QUIZ_DATA.filter((q) => q.td === 'TD1').length);
+      countTD2El.textContent = String(QUIZ_DATA.filter((q) => q.td === 'TD2').length);
+      countTD3El.textContent = String(QUIZ_DATA.filter((q) => q.td === 'TD3').length);
+      countUnansweredEl.textContent = String(unanswered);
+      countErrorsEl.textContent = String(errors);
+    }
+
+    /**
+     * Updates visual styling of filter buttons.
+     */
+    function updateFilterButtons() {
+      const buttons = document.querySelectorAll('.filter-btn');
+      buttons.forEach((btn) => {
+        const filterName = btn.getAttribute('data-filter');
+        const isActive = filterName === state.activeFilter;
+
+        // Reset base appearance
+        btn.classList.remove(
+          'bg-brand-700',
+          'text-white',
+          'shadow-xs',
+          'ring-2',
+          'ring-brand-300'
+        );
+
+        if (isActive) {
+          btn.classList.add('bg-brand-700', 'text-white', 'shadow-xs', 'ring-2', 'ring-brand-300');
+          if (filterName === 'UNANSWERED') {
+            btn.classList.remove('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+          } else if (filterName === 'ERRORS') {
+            btn.classList.remove('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
+          } else {
+            btn.classList.remove('bg-slate-100', 'text-slate-700');
+          }
+        } else {
+          if (filterName === 'UNANSWERED') {
+            btn.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+          } else if (filterName === 'ERRORS') {
+            btn.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
+          } else {
+            btn.classList.add('bg-slate-100', 'text-slate-700');
+          }
+        }
+      });
+
+      clearFilterBtnEl.classList.toggle('hidden', state.activeFilter === 'ALL');
+    }
+
+    /**
+     * Renders the 1..50 jump grid for quick scrolling to any question.
+     */
+    function renderJumpGrid() {
+      questionJumpGridEl.innerHTML = '';
+
+      QUIZ_DATA.forEach((q) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(q.id);
+        btn.title = `Aller à la question ${q.id} (${q.td} — ${q.topic})`;
+
+        let colorClasses = 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200';
+        if (isCorrect(q)) {
+          colorClasses = 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-emerald-300 font-bold';
+        } else if (isIncorrect(q)) {
+          colorClasses = 'bg-rose-100 hover:bg-rose-200 text-rose-800 border-rose-300 font-bold';
+        }
+
+        btn.className = `h-7 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${colorClasses}`;
+        btn.addEventListener('click', () => {
+          // If question is hidden by current filter, switch back to ALL first
+          if (state.activeFilter !== 'ALL') {
+            state.activeFilter = 'ALL';
+            renderAll();
+          }
+          const targetCard = document.getElementById(`question-card-${q.id}`);
+          if (targetCard) {
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetCard.classList.add('ring-2', 'ring-brand-400');
+            setTimeout(() => {
+              targetCard.classList.remove('ring-2', 'ring-brand-400');
+            }, 1100);
+          }
+        });
+
+        questionJumpGridEl.appendChild(btn);
+      });
+    }
+
+    /**
+     * Generates TD badge styling classes.
+     */
+    function getTdBadgeClass(td) {
+      if (td === 'TD1') return 'bg-sky-50 text-sky-800 border-sky-200';
+      if (td === 'TD2') return 'bg-violet-50 text-violet-800 border-violet-200';
+      return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    }
+
+    /**
+     * Handles selecting an answer for a specific question.
+     */
+    function handleSelectOption(questionId, optionIndex) {
+      if (isAnswered(questionId)) {
+        return; // Choice is locked once answered until Réessayer is clicked
+      }
+      state.answers[questionId] = optionIndex;
+      updateStats();
+      renderJumpGrid();
+      renderQuestionCard(questionId);
+    }
+
+    /**
+     * Resets a single question so the user can try again.
+     */
+    function handleRetryQuestion(questionId) {
+      delete state.answers[questionId];
+      updateStats();
+      renderJumpGrid();
+
+      if (state.activeFilter === 'UNANSWERED' || state.activeFilter === 'ERRORS') {
+        renderQuestionsList();
+      } else {
+        renderQuestionCard(questionId);
+      }
+    }
+
+    /**
+     * Builds the DOM element for a single question card.
+     */
+    function buildQuestionCard(q) {
+      const answered = isAnswered(q.id);
+      const selectedIdx = state.answers[q.id];
+      const userGotItRight = answered && selectedIdx === q.correctIndex;
+
+      const card = document.createElement('article');
+      card.id = `question-card-${q.id}`;
+      card.className = 'bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs transition';
+
+      // Top metadata row
+      const metaRow = document.createElement('div');
+      metaRow.className = 'flex flex-wrap items-center justify-between gap-2 mb-3';
+
+      const leftMeta = document.createElement('div');
+      leftMeta.className = 'flex flex-wrap items-center gap-2';
+
+      const qBadge = document.createElement('span');
+      qBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white';
+      qBadge.textContent = `Question ${q.id}`;
+
+      const tdBadge = document.createElement('span');
+      tdBadge.className = `inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${getTdBadgeClass(q.td)}`;
+      tdBadge.textContent = q.td;
+
+      const topicLabel = document.createElement('span');
+      topicLabel.className = 'text-xs font-medium text-slate-500';
+      topicLabel.textContent = q.topic;
+
+      leftMeta.appendChild(qBadge);
+      leftMeta.appendChild(tdBadge);
+      leftMeta.appendChild(topicLabel);
+      metaRow.appendChild(leftMeta);
+
+      // Status pill or Retry button on right
+      if (answered) {
+        const rightMeta = document.createElement('div');
+        rightMeta.className = 'flex items-center gap-2';
+
+        const statusPill = document.createElement('span');
+        if (userGotItRight) {
+          statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+          statusPill.textContent = '✓ Juste';
+        } else {
+          statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+          statusPill.textContent = '✕ Faux';
+        }
+
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer';
+        retryBtn.textContent = 'Réessayer';
+        retryBtn.addEventListener('click', () => handleRetryQuestion(q.id));
+
+        rightMeta.appendChild(statusPill);
+        rightMeta.appendChild(retryBtn);
+        metaRow.appendChild(rightMeta);
+      }
+
+      card.appendChild(metaRow);
+
+      // Question text
+      const qText = document.createElement('h2');
+      qText.className = 'text-base sm:text-lg font-bold text-slate-900 leading-snug mb-4';
+      qText.textContent = q.question;
+      card.appendChild(qText);
+
+      // Choices list
+      const choicesContainer = document.createElement('div');
+      choicesContainer.className = 'space-y-2.5';
+      choicesContainer.setAttribute('role', 'group');
+      choicesContainer.setAttribute('aria-label', `Choix de réponse pour la question ${q.id}`);
+
+      q.options.forEach((optionText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = answered;
+
+        let btnStyle = 'bg-slate-50/70 hover:bg-brand-50/70 border-slate-200 hover:border-brand-400 text-slate-800 cursor-pointer';
+        let letterStyle = 'bg-white border-slate-300 text-slate-700';
+
+        if (answered) {
+          btn.classList.remove('cursor-pointer');
+          if (idx === q.correctIndex) {
+            // Always highlight the right answer in green once answered
+            btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500';
+            letterStyle = 'bg-emerald-600 border-emerald-600 text-white';
+          } else if (idx === selectedIdx && idx !== q.correctIndex) {
+            // Highlight wrong selected choice in red
+            btnStyle = 'bg-rose-50 border-rose-500 text-rose-950 ring-1 ring-rose-500';
+            letterStyle = 'bg-rose-600 border-rose-600 text-white';
+          } else {
+            btnStyle = 'bg-slate-50/50 border-slate-200 text-slate-400 opacity-75';
+            letterStyle = 'bg-slate-100 border-slate-200 text-slate-400';
+          }
+        }
+
+        btn.className = `choice-btn w-full text-left flex items-start gap-3 p-3 sm:p-3.5 rounded-xl border ${btnStyle}`;
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = `shrink-0 w-7 h-7 rounded-lg border text-xs font-bold flex items-center justify-center mt-0.5 ${letterStyle}`;
+        letterSpan.textContent = OPTION_LETTERS[idx] || String(idx + 1);
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'text-sm sm:text-[15px] font-medium leading-relaxed flex-1';
+        textSpan.textContent = optionText;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+
+        if (!answered) {
+          btn.addEventListener('click', () => handleSelectOption(q.id, idx));
+        }
+
+        choicesContainer.appendChild(btn);
+      });
+
+      card.appendChild(choicesContainer);
+
+      // Immediate feedback & correction banner right below choices
+      if (answered) {
+        const feedbackBox = document.createElement('div');
+        feedbackBox.className = userGotItRight
+          ? 'feedback-enter mt-4 rounded-xl border border-emerald-300 bg-emerald-50/90 p-3.5 sm:p-4 text-emerald-950'
+          : 'feedback-enter mt-4 rounded-xl border border-rose-300 bg-rose-50/90 p-3.5 sm:p-4 text-rose-950';
+
+        const feedbackHeader = document.createElement('div');
+        feedbackHeader.className = 'flex items-center gap-2 font-bold text-sm sm:text-base mb-1';
+        feedbackHeader.textContent = userGotItRight ? 'Correct !' : 'Incorrect.';
+
+        const correctionTitle = document.createElement('div');
+        correctionTitle.className = 'text-xs font-bold uppercase tracking-wider opacity-80 mb-1';
+        correctionTitle.textContent = 'Correction & explication';
+
+        const explanationP = document.createElement('p');
+        explanationP.className = 'text-xs sm:text-sm leading-relaxed';
+        explanationP.textContent = q.explanation;
+
+        feedbackBox.appendChild(feedbackHeader);
+        feedbackBox.appendChild(correctionTitle);
+        feedbackBox.appendChild(explanationP);
+
+        card.appendChild(feedbackBox);
+      }
+
+      return card;
+    }
+
+    /**
+     * Re-renders a single question card in place.
+     */
+    function renderQuestionCard(questionId) {
+      const existingCard = document.getElementById(`question-card-${questionId}`);
+      const questionObj = QUIZ_DATA.find((q) => q.id === questionId);
+      if (existingCard && questionObj) {
+        const updatedCard = buildQuestionCard(questionObj);
+        existingCard.replaceWith(updatedCard);
+      }
+    }
+
+    /**
+     * Renders the filtered list of questions.
+     */
+    function renderQuestionsList() {
+      const filtered = getFilteredQuestions();
+      visibleCountLabelEl.textContent = String(filtered.length);
+      questionsListEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyStateEl.classList.remove('hidden');
+        questionsListEl.classList.add('hidden');
+      } else {
+        emptyStateEl.classList.add('hidden');
+        questionsListEl.classList.remove('hidden');
+
+        const fragment = document.createDocumentFragment();
+        filtered.forEach((q) => {
+          fragment.appendChild(buildQuestionCard(q));
+        });
+        questionsListEl.appendChild(fragment);
+      }
+    }
+
+    /**
+     * Renders everything in sync with current state.
+     */
+    function renderAll() {
+      updateStats();
+      updateFilterButtons();
+      renderJumpGrid();
+      renderQuestionsList();
+    }
+
+    // Event Listeners for Filter Buttons
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selectedFilter = btn.getAttribute('data-filter');
+        if (selectedFilter) {
+          state.activeFilter = selectedFilter;
+          renderAll();
+        }
+      });
+    });
+
+    clearFilterBtnEl.addEventListener('click', () => {
+      state.activeFilter = 'ALL';
+      renderAll();
+    });
+
+    emptyResetFilterBtnEl.addEventListener('click', () => {
+      state.activeFilter = 'ALL';
+      renderAll();
+    });
+
+    // Global Reset button
+    resetAllBtnEl.addEventListener('click', () => {
+      state.answers = {};
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Embed Modal Controls
+    function openEmbedModal() {
+      copyStatusMessageEl.classList.add('hidden');
+      embedModalEl.classList.remove('hidden');
+      embedModalEl.classList.add('flex');
+    }
+
+    function closeEmbedModal() {
+      embedModalEl.classList.add('hidden');
+      embedModalEl.classList.remove('flex');
+    }
+
+    openEmbedBtnEl.addEventListener('click', openEmbedModal);
+    closeEmbedBtnEl.addEventListener('click', closeEmbedModal);
+    closeEmbedBtnBottomEl.addEventListener('click', closeEmbedModal);
+
+    embedModalEl.addEventListener('click', (event) => {
+      if (event.target === embedModalEl) {
+        closeEmbedModal();
+      }
+    });
+
+    copyEmbedBtnEl.addEventListener('click', () => {
+      embedCodeTextareaEl.select();
+      embedCodeTextareaEl.setSelectionRange(0, embedCodeTextareaEl.value.length);
+      try {
+        document.execCommand('copy');
+        copyStatusMessageEl.classList.remove('hidden');
+      } catch (err) {
+        copyStatusMessageEl.textContent = 'Sélectionnez le texte ci-dessus puis appuyez sur Ctrl+C / Cmd+C.';
+        copyStatusMessageEl.classList.remove('hidden');
+      }
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>

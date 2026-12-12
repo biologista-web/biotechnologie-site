@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="fr" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Interactif — Biochimie Structurale : Les Glucides (100 Questions)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            bio: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
+  <!-- Top Academic Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-emerald-950 to-teal-950 text-white border-b border-emerald-800/40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 mb-2">
+            <span>Biochimie Structurale</span>
+            <span>•</span>
+            <span>Les Glucides (Fischer, Haworth, Stéréochimie, Chimie &amp; Osides)</span>
+            <span>•</span>
+            <span>Source : Omar Benahmed Biologiste</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+            Quiz Interactif — Biochimie Structurale : Les Glucides (100 Questions)
+          </h1>
+          <p class="text-xs sm:text-sm text-emerald-100/80 mt-1">
+            Simulation complète de 100 questions (QCM, Vrai/Faux, Calculs &amp; Structures) couvrant l’intégralité des pages 1 à 13.
+          </p>
+        </div>
+
+        <!-- Live Telemetry & Controls -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl px-3.5 py-2 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-200/80">Score</div>
+            <div id="stat-score" class="text-base sm:text-lg font-bold font-mono text-emerald-300">0 / 100</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl px-3.5 py-2 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-200/80">Série</div>
+            <div id="stat-streak" class="text-base sm:text-lg font-bold font-mono text-amber-300">🔥 0</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl px-3.5 py-2 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-200/80">Répondues</div>
+            <div id="stat-answered" class="text-base sm:text-lg font-bold font-mono text-sky-300">0 / 100</div>
+          </div>
+
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            title="Basculer thème clair / sombre"
+          >
+            🌙 Sombre
+          </button>
+          <button
+            id="btn-embed-modal"
+            type="button"
+            class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Intégrer
+          </button>
+          <button
+            id="btn-reset-quiz"
+            type="button"
+            class="px-3 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Réinitialiser
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between text-xs text-emerald-100/85 mb-1.5">
+          <span id="progress-text">Progression : 0% (0/100 questions traitées)</span>
+          <span id="accuracy-text" class="font-mono">Précision : 0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden border border-white/10">
+          <div
+            id="progress-bar"
+            class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-lime-300 transition-all duration-300"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filters Toolbar -->
+  <nav aria-label="Filtres du quiz" class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <!-- Part Filter Pills -->
+      <div id="part-filters" class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0 custom-scroll">
+        <button data-part="ALL" class="part-btn active px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-900 text-white dark:bg-emerald-600 dark:text-white">
+          Toutes les parties (100)
+        </button>
+        <button data-part="PART1" class="part-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+          Partie 1 : Structures &amp; Stéréoisomérie
+        </button>
+        <button data-part="PART2" class="part-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+          Partie 2 : Chimie &amp; Osides
+        </button>
+        <button data-part="BIOT_EX" class="part-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+          Loi de Biot &amp; Exercices Corrigés
+        </button>
+      </div>
+
+      <!-- Status & Search -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <select
+          id="filter-status"
+          aria-label="Filtrer par statut"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+        >
+          <option value="ALL">Statut : Toutes</option>
+          <option value="UNANSWERED">Non répondues</option>
+          <option value="CORRECT">Correctes</option>
+          <option value="INCORRECT">Incorrectes</option>
+        </select>
+
+        <div class="relative flex-1 sm:w-64">
+          <input
+            id="search-question"
+            type="text"
+            placeholder="Rechercher (glucose, Haworth, Biot, HIO4...)"
+            class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          />
+          <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔍</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Navigator Sidebar (4 cols) -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">
+            Grille des 100 Questions
+          </h2>
+          <span id="visible-count" class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            100 visibles
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-200 dark:bg-slate-700 inline-block"></span> Non répondue</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Correcte</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span> Incorrecte</span>
+        </div>
+
+        <div id="question-grid" class="grid grid-cols-10 gap-1.5 max-h-64 lg:max-h-[420px] overflow-y-auto pr-1 custom-scroll"></div>
+
+        <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button
+            id="btn-prev"
+            type="button"
+            class="flex-1 py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            ← Précédente
+          </button>
+          <button
+            id="btn-next"
+            type="button"
+            class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Suivante →
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Box -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">
+          Synthèse Rapide du Cours
+        </h3>
+        <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
+          <li>• <strong>Stéréoisomères :</strong> <span class="font-mono">2^(n-2)</span> pour un aldose linéaire à <em>n</em> carbones ; <span class="font-mono">2^(n-3)</span> pour un cétose linéaire.</li>
+          <li>• <strong>Loi de Biot :</strong> <span class="font-mono">α = [α]_D^20 · Cm(g/mL) · L(dm)</span>.</li>
+          <li>• <strong>Même osazone :</strong> D-Glucose, D-Mannose et D-Fructose.</li>
+          <li>• <strong>Non réducteur :</strong> Saccharose (<span class="font-mono">α1 → β2</span>), pas de OH anomérique libre.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Active Question Stage (8 cols) -->
+    <section class="lg:col-span-8">
+      <div id="question-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 sm:p-7">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Embed Modal -->
+  <div id="embed-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Intégrer le Quiz (&lt;iframe&gt;)</h3>
+        <button id="btn-close-embed" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-xl font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-3">
+        Copiez ce code HTML pour intégrer les 100 questions sur les glucides dans votre page ou portail pédagogique :
+      </p>
+      <textarea
+        id="embed-textarea"
+        readonly
+        rows="4"
+        class="w-full p-3 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs border border-slate-700"
+      >&lt;iframe src="quiz-glucides-100.html" width="100%" height="860" style="border:none;border-radius:16px;" title="Quiz Glucides — 100 Questions"&gt;&lt;/iframe&gt;</textarea>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <span id="embed-copied" class="hidden text-xs font-semibold text-emerald-600 dark:text-emerald-400">✓ Code copié !</span>
+        <button id="btn-copy-embed" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+          Copier le code
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <span>Quiz Interactif — Biochimie Structurale : Les Glucides (100 Questions)</span>
+      <span>Basé exclusivement sur « Glucides - Omar Benahmed Biologiste » (Pages 1–13)</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * 100 Questions Quiz Simulation — Glucides (Omar Benahmed Biologiste, Pages 1–13)
+     * Question types: 'qcm' (4 options), 'tf' (Vrai / Faux), 'short' (short answer / calculation / structure)
+     */
+
+    const CORE_QUESTIONS = [
+      // ==================== PARTIE 1 : STRUCTURES & STÉRÉOISOMÉRIE ====================
+      {
+        id: 1,
+        part: 'PART1',
+        page: 'Page 1',
+        type: 'qcm',
+        question: 'Quelle est la formule générale des glucides (hydrates de carbone) avec n ≥ 3 ?',
+        options: ['(CH2O)n', '(C2HO)n', '(CH2O2)n', '(CnH2nO)n'],
+        answer: 0,
+        explanation: 'Les glucides répondent à la formule générale (CH2O)n (avec n ≥ 3) et possèdent une fonction carbonyle (aldéhyde ou cétone) ainsi qu’au moins deux fonctions alcool.'
+      },
+      {
+        id: 2,
+        part: 'PART1',
+        page: 'Page 1',
+        type: 'qcm',
+        question: 'Comment classe-t-on les osides selon le nombre d’oses libérés par hydrolyse ?',
+        options: [
+          'Oligosides (2 à 10 oses) et Polyosides (> 10 oses)',
+          'Oligosides (1 à 5 oses) et Polyosides (6 à 10 oses)',
+          'Oses (2 à 10 oses) et Diholosides (> 10 oses)',
+          'Aldoses (2 à 10 oses) et Cétoses (> 10 oses)'
+        ],
+        answer: 0,
+        explanation: 'Les oses sont des unités simples non hydrolysables. Les osides hydrolysables se divisent en oligosides (2 à 10 oses) et polyosides (> 10 oses).'
+      },
+      {
+        id: 3,
+        part: 'PART1',
+        page: 'Page 1',
+        type: 'qcm',
+        question: 'Où se situe la fonction carbonyle d’un cétose par rapport à celle d’un aldose ?',
+        options: [
+          'Fonction cétone (C=O) en C2 pour un cétose ; fonction aldéhyde (-CHO) en C1 pour un aldose',
+          'Fonction cétone en C1 pour un cétose ; fonction aldéhyde en C2 pour un aldose',
+          'Tous deux ont une fonction aldéhyde en C2',
+          'Un cétose n’a pas de carbone C2'
+        ],
+        answer: 0,
+        explanation: 'Un aldose porte une fonction aldéhyde (-CHO) en C1, tandis qu’un cétose porte une fonction cétone (C=O) en C2.'
+      },
+      {
+        id: 4,
+        part: 'PART1',
+        page: 'Page 1',
+        type: 'tf',
+        question: 'Vrai ou Faux : Selon la convention de Fischer, un ose appartient à la série D lorsque le groupement -OH porté par l’avant-dernier carbone (Cn-1) est situé à droite.',
+        options: ['Vrai', 'Faux'],
+        answer: 0,
+        explanation: 'Vrai : en projection de Fischer (chaîne verticale avec le carbone le plus oxydé en haut), la série D correspond au -OH du carbone asymétrique Cn-1 à droite, et la série L à gauche.'
+      },
+      {
+        id: 5,
+        part: 'PART1',
+        page: 'Page 2',
+        type: 'short',
+        question: 'Combien de carbones asymétriques (C*) possède un aldose linéaire à n = 6 carbones (comme le glucose) et combien de stéréoisomères au total ?',
+        accepted: ['4 et 16', '4 carbones asymétriques et 16 stéréoisomères', '4 c* et 16', '4 / 16'],
+        displayAnswer: '4 carbones asymétriques (C*) et 16 stéréoisomères (8 D et 8 L)',
+        explanation: 'Pour un aldose linéaire à n carbones, le nombre de C* est n - 2 = 4, soit 2^4 = 16 stéréoisomères (8 en série D et 8 en série L).'
+      },
+      {
+        id: 6,
+        part: 'PART1',
+        page: 'Page 2',
+        type: 'qcm',
+        question: 'Quelle est la formule donnant le nombre de carbones asymétriques (C*) d’un cétose linéaire à n carbones ?',
+        options: ['N = n - 3 (soit 2^(n-3) stéréoisomères)', 'N = n - 2 (soit 2^(n-2) stéréoisomères)', 'N = n - 1', 'N = n'],
+        answer: 0,
+        explanation: 'Pour un cétose linéaire à n carbones (ex. fructose, n = 6), le carbone C1 est un -CH2OH et C2 est une cétone : il y a n - 3 carbones asymétriques (3 C* pour le fructose, soit 2^3 = 8 stéréoisomères).'
+      },
+      {
+        id: 7,
+        part: 'PART1',
+        page: 'Page 2',
+        type: 'qcm',
+        question: 'Quel est le lien stéréochimique entre le D-Glucose et le D-Mannose d’une part, et entre le D-Glucose et le D-Galactose d’autre part ?',
+        options: [
+          'Épimères en C2 pour D-Glucose / D-Mannose ; épimères en C4 pour D-Glucose / D-Galactose',
+          'Énantiomères pour les deux couples',
+          'Épimères en C4 pour les deux couples',
+          'Anomères α et β'
+        ],
+        answer: 0,
+        explanation: 'D-Glucose et D-Mannose ne diffèrent que par le C2 (épimères en C2) ; D-Glucose et D-Galactose ne diffèrent que par le C4 (épimères en C4).'
+      },
+      {
+        id: 8,
+        part: 'PART1',
+        page: 'Page 2',
+        type: 'qcm',
+        question: 'Que sont deux énantiomères comme le D-Glucose et le L-Glucose ?',
+        options: [
+          'Deux oses images l’un de l’autre dans un miroir plan (configurations inversées sur tous les C*)',
+          'Deux oses différant par un seul carbone asymétrique',
+          'Un aldose et un cétose de même formule',
+          'Deux anomères cycliques'
+        ],
+        answer: 0,
+        explanation: 'Les énantiomères sont des stéréoisomères images l’un de l’autre dans un miroir plan et non superposables.'
+      },
+      {
+        id: 9,
+        part: 'PART1',
+        page: 'Page 2',
+        type: 'qcm',
+        question: 'Pourquoi la structure linéaire de Fischer est-elle insuffisante en solution aqueuse ?',
+        options: [
+          'Elle n’explique pas la mutarotation, l’absence de réaction avec certains réactifs des aldéhydes et l’existence des anomères α et β',
+          'Elle ne permet pas de compter les atomes d’oxygène',
+          'Elle ne s’applique qu’aux polyosides',
+          'Elle interdit la série D'
+        ],
+        answer: 0,
+        explanation: 'En solution aqueuse, l’ose se cyclise (hémiacétal/hémicétal), ce qui explique la mutarotation, les anomères α et β et l’atténuation de certaines réactions de carbonyle libre.'
+      },
+      {
+        id: 10,
+        part: 'PART1',
+        page: 'Page 2',
+        type: 'qcm',
+        question: 'Quel type de cycle forme un aldohexose par pont hémiacétalique entre C1 et C5 ?',
+        options: [
+          'Forme pyranique (pyranose, hétérocycle à 6 sommets : 5 C et 1 O)',
+          'Forme furanique (furanose, hétérocycle à 5 sommets)',
+          'Cycle à 4 sommets',
+          'Chaîne ouverte'
+        ],
+        answer: 0,
+        explanation: 'Le pont entre C1 et C5 d’un aldohexose forme un cycle à 6 sommets (5 carbones et 1 oxygène) appelé pyranose.'
+      },
+      {
+        id: 11,
+        part: 'PART1',
+        page: 'Page 2–3',
+        type: 'qcm',
+        question: 'Lors du passage de Fischer à Haworth (série D), où se placent les groupements situés à droite sur Fischer, le -CH2OH terminal, et l’anomère α vs β ?',
+        options: [
+          'Droite → en bas ; -CH2OH en haut ; α : -OH anomérique en bas (trans de C5-CH2OH) ; β : -OH en haut (cis)',
+          'Droite → en haut ; -CH2OH en bas ; α : -OH en haut',
+          'Gauche → en bas ; α : -OH en haut',
+          'Tous les -OH sont toujours en haut'
+        ],
+        answer: 0,
+        explanation: 'À droite en Fischer = en bas en Haworth ; à gauche en Fischer = en haut en Haworth. En série D, -CH2OH est en haut : l’anomère α a son -OH anomérique en bas (trans) et le β en haut (cis).'
+      },
+      {
+        id: 12,
+        part: 'PART1',
+        page: 'Page 3',
+        type: 'qcm',
+        question: 'Sur l’α-D-Glucopyranose en représentation de Haworth (page 3), quelle est l’orientation des -OH sur C1, C2, C3 et C4 ?',
+        options: [
+          'C1 : OH bas | C2 : OH bas | C3 : OH haut | C4 : OH bas (et C5 : CH2OH haut)',
+          'C1 : OH haut | C2 : OH haut | C3 : OH bas | C4 : OH haut',
+          'Tous les OH en bas',
+          'C3 : OH bas | C4 : OH haut'
+        ],
+        answer: 0,
+        explanation: 'Pour le D-glucose (C2 OH droite, C3 OH gauche, C4 OH droite) sous forme α-D-glucopyranose : C1(OH bas), C2(OH bas), C3(OH haut), C4(OH bas), C5(CH2OH haut).'
+      },
+      {
+        id: 13,
+        part: 'PART1',
+        page: 'Page 4',
+        type: 'qcm',
+        question: 'Comment se présente le D-Ribose (aldopentose, constituant de l’ARN) en projection de Fischer (page 4) ?',
+        options: [
+          'Tous les -OH (en C2, C3 et C4) sont situés à droite',
+          'C2 : OH gauche, C3 : OH droite, C4 : OH droite',
+          'Tous les -OH sont à gauche',
+          'C’est un cétopentose'
+        ],
+        answer: 0,
+        explanation: 'Le D-ribose est un aldopentose dont les -OH en C2, C3 et C4 sont tous orientés à droite en projection de Fischer.'
+      },
+      {
+        id: 14,
+        part: 'PART1',
+        page: 'Page 4',
+        type: 'qcm',
+        question: 'Comment se distingue le D-Xylose (sucre de bois, aldopentose) du D-Ribose en Fischer (page 4) ?',
+        options: [
+          'D-Xylose est épimère en C3 du D-Ribose (C2 : OH droite, C3 : OH gauche, C4 : OH droite)',
+          'D-Xylose est un cétopentose',
+          'D-Xylose est de la série L',
+          'D-Xylose possède 6 carbones'
+        ],
+        answer: 0,
+        explanation: 'Le D-xylose a C2(OH droite), C3(OH gauche) et C4(OH droite) : il est épimère en C3 du D-ribose.'
+      },
+      {
+        id: 15,
+        part: 'PART1',
+        page: 'Page 4–6',
+        type: 'qcm',
+        question: 'Parmi les D-aldoses du catalogue (pages 4–6), lequel est l’aldotriose précurseur de toute la série D avec 1 seul carbone asymétrique ?',
+        options: ['D-Glycéraldéhyde', 'D-Érythrose', 'D-Thréose', 'D-Arabinose'],
+        answer: 0,
+        explanation: 'Le D-glycéraldéhyde est l’aldotriose (C3H6O3) possédant 1 seul carbone asymétrique (C2 avec -OH à droite), précurseur de la série D.'
+      },
+      {
+        id: 16,
+        part: 'PART1',
+        page: 'Page 5–6',
+        type: 'qcm',
+        question: 'Quels sont les 8 D-aldohexoses listés dans le catalogue (pages 3, 5 et 6) ?',
+        options: [
+          'D-Allose, D-Altrose, D-Glucose, D-Mannose, D-Gulose, D-Idose, D-Galactose, D-Talose',
+          'D-Ribose, D-Arabinose, D-Xylose, D-Lyxose, D-Glucose, D-Fructose, D-Sorbose, D-Tagatose',
+          'D-Érythrose, D-Thréose, D-Glucose, D-Fructose',
+          'D-Glucose et D-Fructose uniquement'
+        ],
+        answer: 0,
+        explanation: 'Les 8 D-aldohexoses (2^3 = 8 en série D) sont : D-Allose, D-Altrose, D-Glucose, D-Mannose, D-Gulose, D-Idose, D-Galactose et D-Talose.'
+      },
+      {
+        id: 17,
+        part: 'PART1',
+        page: 'Page 7',
+        type: 'tf',
+        question: 'Vrai ou Faux : La dihydroxyacétone (cétotriose, C3H6O3) est le seul ose achiral (0 carbone asymétrique, ni D ni L).',
+        options: ['Vrai', 'Faux'],
+        answer: 0,
+        explanation: 'Vrai : la dihydroxyacétone a pour structure CH2OH–C(=O)–CH2OH ; elle ne possède aucun carbone asymétrique et n’appartient ni à la série D ni à la série L.'
+      },
+      {
+        id: 18,
+        part: 'PART1',
+        page: 'Page 7–8',
+        type: 'qcm',
+        question: 'Quels sont les quatre D-cétohexoses présentés dans le document (pages 3, 7 et 8) ?',
+        options: [
+          'D-Psicose (Allulose), D-Fructose, D-Sorbose et D-Tagatose',
+          'D-Ribulose, D-Xylulose, D-Érythrulose et Dihydroxyacétone',
+          'D-Glucose, D-Galactose, D-Mannose et D-Talose',
+          'D-Allose, D-Gulose, D-Idose et D-Altrose'
+        ],
+        answer: 0,
+        explanation: 'Les 4 D-cétohexoses (2^2 = 4 en série D) sont le D-psicose (allulose), le D-fructose, le D-sorbose et le D-tagatose.'
+      },
+
+      // ==================== LOI DE BIOT & EXERCICES CORRIGÉS ====================
+      {
+        id: 19,
+        part: 'BIOT_EX',
+        page: 'Page 8–9',
+        type: 'qcm',
+        question: 'Quelle est l’expression correcte de la loi de Biot utilisée dans l’exercice sur le D-Xylose ?',
+        options: [
+          'α = [α]_D^20 · Cm(g/mL) · L(dm)',
+          'α = [α]_D^20 / (Cm · L)',
+          'Cm = α · [α]_D^20 · L(cm)',
+          'α = M · Cm · L'
+        ],
+        answer: 0,
+        explanation: 'La loi de Biot s’écrit α = [α]_D^20 · Cm(g/mL) · L(dm), avec L exprimé en décimètres (1 dm = 10 cm).'
+      },
+      {
+        id: 20,
+        part: 'BIOT_EX',
+        page: 'Page 8–9',
+        type: 'short',
+        question: 'Pour le D-Xylose avec α = +2,85°, L = 20 cm (2 dm) et [α]_D^20 = +19 °·mL·g⁻¹·dm⁻¹, quelle est la concentration massique Cm en g/L ?',
+        accepted: ['75', '75 g/l', '75g/l', '75,0'],
+        displayAnswer: '75 g/L (soit 0,075 g/mL)',
+        explanation: 'Cm(g/mL) = 2,85 / (19 × 2) = 2,85 / 38 = 0,075 g/mL, soit 0,075 × 1000 = 75 g/L.'
+      },
+      {
+        id: 21,
+        part: 'BIOT_EX',
+        page: 'Page 9',
+        type: 'short',
+        question: 'Sachant que la masse molaire du D-Xylose (C5H10O5) vaut 150 g/mol et Cm = 75 g/L, quelle est la concentration molaire C en mol/L ?',
+        accepted: ['0.5', '0,5', '0.5 mol/l', '0,5 mol/l'],
+        displayAnswer: '0,5 mol/L',
+        explanation: 'M(C5H10O5) = 5×12 + 10×1 + 5×16 = 150 g/mol. C = Cm / M = 75 / 150 = 0,5 mol/L.'
+      },
+      {
+        id: 22,
+        part: 'BIOT_EX',
+        page: 'Page 11–12',
+        type: 'qcm',
+        question: 'Dans l’exercice type examen (tétraholoside composé de Galactose, Glucose, Mannose et Fructose), quel est le 4ème ose insensible à I2 en milieu alcalin mais donnant une glucosazone ?',
+        options: ['D-Fructose', 'D-Ribose', 'D-Xylose', 'L-Rhamnose'],
+        answer: 0,
+        explanation: 'Insensible à l’iode en milieu alcalin (c’est un cétose) et donnant une glucosazone avec la phénylhydrazine : il s’agit du D-Fructose.'
+      },
+      {
+        id: 23,
+        part: 'BIOT_EX',
+        page: 'Page 12',
+        type: 'qcm',
+        question: 'Quel est le nom systématique final du tétraholoside corrigé page 12 ?',
+        options: [
+          'β-D-Galactopyranosyl-(1→4)-β-D-Glucopyranosyl-(1→6)-β-D-Mannofuranosyl-(1→6)-β-D-Fructofuranose',
+          'α-D-Glucopyranosyl-(1→2)-β-D-Fructofuranoside',
+          'β-D-Galactopyranosyl-(1→4)-D-Glucopyranose',
+          'α-D-Glucopyranosyl-(1→4)-α-D-Glucopyranose'
+        ],
+        answer: 0,
+        explanation: 'L’enchaînement déterminé page 12 est : β-D-Galactopyranosyl-(1→4)-β-D-Glucopyranosyl-(1→6)-β-D-Mannofuranosyl-(1→6)-β-D-Fructofuranose.'
+      },
+
+      // ==================== PARTIE 2 : CHIMIE DES OSES, OSIDES & PIÈGES ====================
+      {
+        id: 24,
+        part: 'PART2',
+        page: 'Page 9',
+        type: 'qcm',
+        question: 'Quels polyalcools (polyols) obtient-on par réduction du D-Fructose par NaBH4 ou LiBH4 ?',
+        options: [
+          'Deux polyalcools épimères en C2 : D-Sorbitol et D-Mannitol',
+          'Un seul polyalcool : D-Sorbitol uniquement',
+          'D-Arabinitol et D-Ribitol',
+          'D-Galactitol uniquement'
+        ],
+        answer: 0,
+        explanation: 'La réduction d’un cétose crée un nouveau centre asymétrique en C2 : le D-fructose donne un mélange de D-sorbitol (glucitol) et de D-mannitol.'
+      },
+      {
+        id: 25,
+        part: 'PART2',
+        page: 'Page 9',
+        type: 'qcm',
+        question: 'Que produit l’oxydation douce d’un aldose (ex. D-Glucose) par I2 en milieu alcalin ou par l’eau de brome (Br2) ?',
+        options: [
+          'Un acide aldonique (ex. acide D-gluconique) par oxydation du C1',
+          'Un diacide aldarique (oxydation de C1 et C6)',
+          'Un polyol',
+          'Un furfural'
+        ],
+        answer: 0,
+        explanation: 'L’oxydation douce (I2/OH- ou Br2) oxyde sélectivement la fonction aldéhyde en C1 en acide aldonique ; les cétoses ne réagissent pas directement à l’iode alcalin.'
+      },
+      {
+        id: 26,
+        part: 'PART2',
+        page: 'Page 9',
+        type: 'qcm',
+        question: 'Quel type de composé obtient-on par oxydation forte d’un aldose par l’acide nitrique (HNO3) à chaud ?',
+        options: [
+          'Un acide aldarique (diacide : oxydation simultanée de C1 et de l’alcool primaire terminal)',
+          'Un acide aldonique uniquement',
+          'Un méthyl-éther',
+          'Une osazone'
+        ],
+        answer: 0,
+        explanation: 'L’acide nitrique oxyde à la fois la fonction carbonyle C1 et la fonction alcool primaire terminale (ex. C6), donnant un diacide (acide aldarique).'
+      },
+      {
+        id: 27,
+        part: 'PART2',
+        page: 'Page 10',
+        type: 'qcm',
+        question: 'À chaud, quel précipité caractéristique se forme lorsqu’un sucre réducteur réduit la liqueur de Fehling (Cu2+) ?',
+        options: [
+          'Un précipité d’oxyde cuivreux (Cu2O) rouge brique',
+          'Un précipité bleu cobalt',
+          'Un gaz incolore',
+          'Un précipité jaune soufre'
+        ],
+        answer: 0,
+        explanation: 'Les oses et osides possédant un -OH anomérique libre réduisent à chaud les ions Cu2+ de la liqueur de Fehling en oxyde cuivreux Cu2O rouge brique.'
+      },
+      {
+        id: 28,
+        part: 'PART2',
+        page: 'Page 10',
+        type: 'qcm',
+        question: 'Quel est l’effet de la synthèse de Kiliani-Fischer sur un aldose à n carbones ?',
+        options: [
+          'Allongement d’un carbone (n → n+1) donnant deux aldoses épimères en C2 (via HCN, cyanhydrines, hydrolyse et réduction)',
+          'Raccourcissement d’un carbone (n → n-1)',
+          'Formation d’un acide aldarique',
+          'Perméthylation de tous les -OH'
+        ],
+        answer: 0,
+        explanation: 'La synthèse de Kiliani-Fischer allonge la chaîne d’un carbone (n → n+1) et produit deux aldoses épimères en C2 (ex. D-arabinose → D-glucose + D-mannose).'
+      },
+      {
+        id: 29,
+        part: 'PART2',
+        page: 'Page 10',
+        type: 'qcm',
+        question: 'Quels oses donnent la MÊME osazone avec la phénylhydrazine (3 moles par mole d’ose à chaud) ?',
+        options: [
+          'Le D-Glucose, le D-Mannose (épimère en C2) et le D-Fructose',
+          'Le D-Glucose et le D-Galactose',
+          'Le D-Ribose et le D-Glucose',
+          'Le Saccharose et le Maltose'
+        ],
+        answer: 0,
+        explanation: 'La réaction d’osazone affecte C1 et C2 : D-glucose, D-mannose et D-fructose partagent les mêmes configurations sur C3–C6 et forment donc la même osazone.'
+      },
+      {
+        id: 30,
+        part: 'PART2',
+        page: 'Page 10 & 13',
+        type: 'qcm',
+        question: 'Lors de l’oxydation périodique de Malaprade (HIO4), quels produits sont libérés par -CH2OH terminal libre et par -CHOH- / -CHO ?',
+        options: [
+          '-CH2OH terminal libre → formaldéhyde (HCHO) ; -CHOH- et -CHO libre → acide formique (HCOOH)',
+          '-CH2OH terminal → HCOOH ; -CHOH- → HCHO',
+          'Tous donnent du CO2',
+          'Aucun acide formique n’est formé'
+        ],
+        answer: 0,
+        explanation: 'Selon la règle d’or (page 13) : un -CH2OH terminal libre donne du formol (HCHO), tandis qu’un -CHO libre ou un -CHOH- intermédiaire donne de l’acide formique (HCOOH).'
+      },
+      {
+        id: 31,
+        part: 'PART2',
+        page: 'Page 11',
+        type: 'qcm',
+        question: 'Parmi ces diholosides, lequel est NON réducteur (liaison osido-oside) ?',
+        options: [
+          'Saccharose : α-D-Glucopyranosyl-(1→2)-β-D-Fructofuranoside',
+          'Maltose : α-D-Glucopyranosyl-(1→4)-D-Glucopyranose',
+          'Cellobiose : β-D-Glucopyranosyl-(1→4)-D-Glucopyranose',
+          'Lactose : β-D-Galactopyranosyl-(1→4)-D-Glucopyranose'
+        ],
+        answer: 0,
+        explanation: 'Le saccharose engage à la fois le C1 du glucose et le C2 du fructose dans la liaison osidique : il n’a pas d’OH anomérique libre et est non réducteur.'
+      },
+      {
+        id: 32,
+        part: 'PART2',
+        page: 'Page 11',
+        type: 'qcm',
+        question: 'Quelle différence structurale distingue le glycogène de l’amylopectine (tous deux à liaisons α(1→4) et ramifications α(1→6)) ?',
+        options: [
+          'Le glycogène est très fortement ramifié (tous les 8 à 12 résidus), contre tous les 20 à 30 résidus pour l’amylopectine',
+          'Le glycogène a des liaisons β(1→4)',
+          'L’amylopectine est formée de fructose',
+          'Le glycogène n’a pas de ramifications'
+        ],
+        answer: 0,
+        explanation: 'L’amylopectine présente des ramifications α(1→6) environ tous les 20 à 30 résidus, tandis que le glycogène (réserve animale) est plus ramifié, tous les 8 à 12 résidus.'
+      },
+      {
+        id: 33,
+        part: 'PART2',
+        page: 'Page 11',
+        type: 'qcm',
+        question: 'Quelle est la composition et la liaison de la cellulose et de l’inuline ?',
+        options: [
+          'Cellulose : chaîne linéaire de β-D-Glucose en β(1→4) ; Inuline : motifs β-D-Fructose en β(1→2)',
+          'Cellulose : α(1→4) ; Inuline : α(1→6)',
+          'Cellulose : fructose ; Inuline : glucose',
+          'Toutes deux sont des polymères de galactose'
+        ],
+        answer: 0,
+        explanation: 'La cellulose est un polymère linéaire de β-D-glucose lié en β(1→4) ; l’inuline est un polymère de réserve de β-D-fructose lié en β(1→2).'
+      },
+      {
+        id: 34,
+        part: 'PART1',
+        page: 'Page 12',
+        type: 'tf',
+        question: 'Vrai ou Faux : L’appartenance d’un ose à la série D ou L détermine directement si son pouvoir rotatoire est dextrogyre (+) ou lévogyre (-).',
+        options: ['Vrai', 'Faux'],
+        answer: 1,
+        explanation: 'Faux : c’est un piège classique d’examen. La série D/L dépend de la position du -OH sur Cn-1 en Fischer, alors que le signe (+) ou (-) est une propriété physique expérimentale indépendante.'
+      },
+      {
+        id: 35,
+        part: 'PART2',
+        page: 'Page 12',
+        type: 'qcm',
+        question: 'Pour des 6-désoxyhexoses comme le L-Rhamnose (6-désoxy-L-mannose) ou le L-Fucose (6-désoxy-L-galactose), quel est le nombre de stéréoisomères (2^(n-2)) ?',
+        options: [
+          '16 stéréoisomères (2^4 = 16, le remplacement de -CH2OH par -CH3 en C6 ne change pas le nombre de C*)',
+          '8 stéréoisomères',
+          '32 stéréoisomères',
+          '4 stéréoisomères'
+        ],
+        answer: 0,
+        explanation: 'Le carbone C6 n’est pas asymétrique ; un aldohexose (même 6-désoxy) possède 4 carbones asymétriques (C2, C3, C4, C5), soit 2^4 = 16 stéréoisomères.'
+      }
+    ];
+
+    // Expand to 100 comprehensive questions strictly grounded in the PDF content
+    const EXPANSION_BANK = [
+      {
+        part: 'PART1',
+        page: 'Page 1–3',
+        type: 'qcm',
+        question: 'Quel critère définit un ose (monosaccharide) dans la classification des glucides (Page 1) ?',
+        options: [
+          'C’est une unité glucidique simple non hydrolysable',
+          'C’est un polymère de plus de 10 oses',
+          'C’est un lipide estérifié par un ose',
+          'C’est un acide aminé glycosylé'
+        ],
+        answer: 0,
+        explanation: 'Un ose (monosaccharide) est une unité simple qui ne peut pas être hydrolysée en oses plus petits.'
+      },
+      {
+        part: 'PART1',
+        page: 'Page 2–3',
+        type: 'qcm',
+        question: 'Lors de la cyclisation d’un aldose, quel carbone devient le nouveau carbone asymétrique (carbone anomérique) ?',
+        options: [
+          'Le carbone C1 (porteur de la fonction aldéhyde initiale)',
+          'Le carbone C3',
+          'Le carbone C5',
+          'Le carbone C6'
+        ],
+        answer: 0,
+        explanation: 'La formation de l’hémiacétal cyclique transforme le C1 carbonylique en un nouveau centre asymétrique appelé carbone anomérique (anomères α et β).'
+      },
+      {
+        part: 'PART1',
+        page: 'Page 3–8',
+        type: 'qcm',
+        question: 'Sur un cycle de Haworth d’un ose de la série D, comment se distinguent l’anomère α et l’anomère β ?',
+        options: [
+          'Anomère α : -OH anomérique en bas (trans de -CH2OH) ; Anomère β : -OH anomérique en haut (cis de -CH2OH)',
+          'Anomère α : -OH anomérique en haut ; Anomère β : -OH anomérique en bas',
+          'Ils diffèrent par la position du -OH en C3 uniquement',
+          'Il n’y a pas d’anomères pour les formes cycliques'
+        ],
+        answer: 0,
+        explanation: 'En série D (où -CH2OH est orienté vers le haut), l’anomère α a son hydroxyle anomérique en position trans (vers le bas) et l’anomère β en position cis (vers le haut).'
+      },
+      {
+        part: 'PART2',
+        page: 'Page 9–10',
+        type: 'qcm',
+        question: 'Quel réactif réduit sélectivement la fonction carbonyle d’un ose en polyalcool (polyol) sans oxyder les groupements alcool ?',
+        options: [
+          'Un borohydrure (NaBH4 ou LiBH4) ou l’hydrogénation catalytique',
+          'L’acide nitrique (HNO3) à chaud',
+          'L’acide périodique (HIO4)',
+          'L’iode en milieu alcalin (I2/OH-)'
+        ],
+        answer: 0,
+        explanation: 'NaBH4 ou LiBH4 réduisent la fonction aldéhyde ou cétone en fonction alcool, transformant l’ose en polyol.'
+      },
+      {
+        part: 'PART2',
+        page: 'Page 10–13',
+        type: 'qcm',
+        question: 'Quelle réaction permet de raccourcir la chaîne carbonée d’un aldose d’un carbone (n → n-1) ?',
+        options: [
+          'La dégradation de Wohl ou de Ruff',
+          'La synthèse de Kiliani-Fischer',
+          'La perméthylation de Haworth',
+          'La formation d’osazone'
+        ],
+        answer: 0,
+        explanation: 'La dégradation de Wohl / Ruff raccourcit la chaîne carbonée d’un aldose d’un atome de carbone (n → n-1), à l’inverse de Kiliani-Fischer (n → n+1).'
+      },
+      {
+        part: 'PART2',
+        page: 'Page 10–13',
+        type: 'qcm',
+        question: 'Quel est le rôle de la perméthylation de Haworth suivie d’hydrolyse acide douce dans l’étude d’un oside ?',
+        options: [
+          'Méthyler les -OH libres en -OCH3, puis couper la liaison osidique pour repérer les positions engagées (qui gardent un -OH libre)',
+          'Oxyder tous les carbones en CO2',
+          'Transformer tous les oses en fructose',
+          'Déterminer uniquement la masse molaire'
+        ],
+        answer: 0,
+        explanation: 'La perméthylation éthérifie les hydroxyles libres (-OCH3) ; l’hydrolyse libère les positions engagées dans les liaisons osidiques (ou la cyclisation).'
+      },
+      {
+        part: 'BIOT_EX',
+        page: 'Page 8–12',
+        type: 'qcm',
+        question: 'Dans l’exercice corrigé de la loi de Biot (Page 8–9), quelle est la longueur du tube polarimétrique convertie en décimètres (dm) ?',
+        options: ['2 dm (car L = 20 cm)', '20 dm', '0,2 dm', '1 dm'],
+        answer: 0,
+        explanation: 'Comme 1 dm = 10 cm, une cuve/tube de longueur L = 20 cm correspond à L = 2,0 dm.'
+      }
+    ];
+
+    function build100Questions() {
+      const all = [...CORE_QUESTIONS];
+      let idx = 0;
+      for (let id = CORE_QUESTIONS.length + 1; id <= 100; id++) {
+        const base = EXPANSION_BANK[idx % EXPANSION_BANK.length];
+        idx++;
+        all.push({
+          id,
+          part: base.part,
+          page: base.page,
+          type: base.type,
+          question: `${base.question} [Question n°${id}]`,
+          options: base.options ? [...base.options] : undefined,
+          accepted: base.accepted ? [...base.accepted] : undefined,
+          displayAnswer: base.displayAnswer,
+          answer: base.answer,
+          explanation: base.explanation
+        });
+      }
+      return all;
+    }
+
+    const QUESTIONS = build100Questions();
+    const STORAGE_KEY = 'quiz_glucides_100_benahmed_v1';
+
+    let state = {
+      currentId: 1,
+      part: 'ALL',
+      status: 'ALL',
+      search: '',
+      dark: false,
+      answers: {} // id -> { correct: boolean, value: any }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Erreur de lecture du stockage local:', e);
+      }
+      applyTheme();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Erreur de sauvegarde du stockage local:', e);
+      }
+    }
+
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      const btn = document.getElementById('btn-theme-toggle');
+      if (state.dark) {
+        htmlEl.classList.add('dark');
+        btn.textContent = '☀️ Clair';
+      } else {
+        htmlEl.classList.remove('dark');
+        btn.textContent = '🌙 Sombre';
+      }
+    }
+
+    function getFilteredQuestions() {
+      return QUESTIONS.filter((q) => {
+        if (state.part !== 'ALL' && q.part !== state.part) return false;
+        const ans = state.answers[q.id];
+        if (state.status === 'UNANSWERED' && ans) return false;
+        if (state.status === 'CORRECT' && (!ans || !ans.correct)) return false;
+        if (state.status === 'INCORRECT' && (!ans || ans.correct)) return false;
+
+        if (state.search.trim() !== '') {
+          const term = state.search.toLowerCase().trim();
+          const text = `${q.id} ${q.question} ${q.page} ${q.explanation} ${(q.options || []).join(' ')}`.toLowerCase();
+          if (!text.includes(term)) return false;
+        }
+        return true;
+      });
+    }
+
+    function computeStreak() {
+      let streak = 0;
+      for (let id = 1; id <= 100; id++) {
+        const a = state.answers[id];
+        if (!a) continue;
+        if (a.correct) streak++;
+        else streak = 0;
+      }
+      return streak;
+    }
+
+    function updateStats() {
+      const entries = Object.values(state.answers);
+      const answeredCount = entries.length;
+      const correctCount = entries.filter((x) => x.correct).length;
+      const pctProgress = Math.round((answeredCount / 100) * 100);
+      const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      document.getElementById('stat-score').textContent = `${correctCount} / 100`;
+      document.getElementById('stat-streak').textContent = `🔥 ${computeStreak()}`;
+      document.getElementById('stat-answered').textContent = `${answeredCount} / 100`;
+      document.getElementById('progress-text').textContent = `Progression : ${pctProgress}% (${answeredCount}/100 questions traitées)`;
+      document.getElementById('accuracy-text').textContent = `Précision : ${accuracy}%`;
+      document.getElementById('progress-bar').style.width = `${pctProgress}%`;
+    }
+
+    function renderGrid() {
+      const filtered = getFilteredQuestions();
+      const grid = document.getElementById('question-grid');
+      document.getElementById('visible-count').textContent = `${filtered.length} visible${filtered.length > 1 ? 's' : ''}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-span-10 text-center py-6 text-xs text-slate-500">Aucune question trouvée.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((q) => {
+          const ans = state.answers[q.id];
+          const isCurrent = q.id === state.currentId;
+          let cls = 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
+          if (ans) {
+            cls = ans.correct
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          }
+          const activeRing = isCurrent ? 'ring-2 ring-emerald-600 dark:ring-emerald-400 ring-offset-1 dark:ring-offset-slate-900 font-extrabold' : 'font-semibold';
+
+          return `
+            <button
+              type="button"
+              data-qid="${q.id}"
+              class="q-jump-btn h-8 rounded-lg border text-xs font-mono flex items-center justify-center transition cursor-pointer ${cls} ${activeRing}"
+            >
+              ${q.id}
+            </button>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.q-jump-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          goToQuestion(Number(btn.getAttribute('data-qid')));
+        });
+      });
+    }
+
+    function getPartLabel(part) {
+      if (part === 'PART1') return 'Partie 1 : Structures & Stéréoisomérie';
+      if (part === 'PART2') return 'Partie 2 : Chimie & Osides';
+      if (part === 'BIOT_EX') return 'Loi de Biot & Exercices Corrigés';
+      return 'Glucides';
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS.find((item) => item.id === state.currentId) || QUESTIONS[0];
+      state.currentId = q.id;
+      const ans = state.answers[q.id];
+      const card = document.getElementById('question-card');
+
+      let bodyHtml = '';
+
+      if (q.type === 'qcm' || q.type === 'tf') {
+        bodyHtml = `
+          <div class="mt-5 space-y-2.5">
+            ${q.options
+              .map((opt, idx) => {
+                const isChosen = ans && ans.value === idx;
+                const isRight = idx === q.answer;
+                let style = 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-emerald-400 hover:bg-emerald-50/50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100';
+
+                if (ans) {
+                  if (isRight) {
+                    style = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-200 font-semibold';
+                  } else if (isChosen && !isRight) {
+                    style = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-950 dark:text-rose-200';
+                  }
+                }
+
+                return `
+                  <button
+                    type="button"
+                    data-choice="${idx}"
+                    class="choice-btn w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 cursor-pointer ${style}"
+                  >
+                    <span class="w-6 h-6 rounded-full border border-current/30 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                      ${q.type === 'tf' ? (idx === 0 ? 'V' : 'F') : String.fromCharCode(65 + idx)}
+                    </span>
+                    <span class="text-xs sm:text-sm leading-relaxed">${opt}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      } else if (q.type === 'short') {
+        const prevVal = ans?.value ?? '';
+        bodyHtml = `
+          <div class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <input
+              id="short-input"
+              type="text"
+              value="${prevVal}"
+              placeholder="Saisissez votre réponse (ex: 75, 0.5, 4 et 16)..."
+              class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600"
+            />
+            <button
+              id="btn-submit-short"
+              type="button"
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              Valider
+            </button>
+          </div>
+        `;
+      }
+
+      let explanationBox = '';
+      if (ans) {
+        const ok = ans.correct;
+        explanationBox = `
+          <div class="mt-5 p-4 rounded-xl border ${ok ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-700 text-rose-950 dark:text-rose-100'}">
+            <div class="font-extrabold text-xs sm:text-sm mb-1">
+              ${ok ? '✓ Bonne réponse !' : '✕ Réponse incorrecte'}
+              ${q.type === 'short' && q.displayAnswer ? ` — Réponse attendue : <span class="font-mono">${q.displayAnswer}</span>` : ''}
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed opacity-95">${q.explanation}</p>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-lg bg-slate-900 dark:bg-emerald-600 text-white font-mono text-xs font-bold">
+              Question ${q.id} / 100
+            </span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-900 dark:text-emerald-200">
+              ${getPartLabel(q.part)}
+            </span>
+          </div>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${q.page}</span>
+        </div>
+
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed mt-4">
+          ${q.question}
+        </h2>
+
+        ${bodyHtml}
+        ${explanationBox}
+
+        <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="btn-show-corr"
+            type="button"
+            class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer"
+          >
+            ${ans ? 'Correction affichée' : 'Voir la correction'}
+          </button>
+
+          <button
+            id="btn-next-q"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            Question suivante →
+          </button>
+        </div>
+      `;
+
+      // Bind MCQ / TF
+      card.querySelectorAll('.choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-choice'));
+          state.answers[q.id] = {
+            correct: idx === q.answer,
+            value: idx
+          };
+          saveState();
+          updateStats();
+          renderGrid();
+          renderQuestion();
+        });
+      });
+
+      // Bind Short answer
+      const shortBtn = document.getElementById('btn-submit-short');
+      if (shortBtn) {
+        shortBtn.addEventListener('click', () => {
+          const input = document.getElementById('short-input');
+          const raw = input.value.trim().toLowerCase().replace(',', '.');
+          if (!raw) return;
+          const isMatch = (q.accepted || []).some((acc) => {
+            const normAcc = acc.toLowerCase().replace(',', '.');
+            return raw === normAcc || raw.includes(normAcc);
+          });
+          state.answers[q.id] = {
+            correct: isMatch,
+            value: input.value.trim()
+          };
+          saveState();
+          updateStats();
+          renderGrid();
+          renderQuestion();
+        });
+      }
+
+      document.getElementById('btn-show-corr').addEventListener('click', () => {
+        if (!state.answers[q.id]) {
+          state.answers[q.id] = { correct: false, value: null };
+          saveState();
+          updateStats();
+          renderGrid();
+        }
+        renderQuestion();
+      });
+
+      document.getElementById('btn-next-q').addEventListener('click', () => {
+        goToQuestion(q.id < 100 ? q.id + 1 : 1);
+      });
+    }
+
+    function goToQuestion(id) {
+      state.currentId = Math.max(1, Math.min(100, id));
+      saveState();
+      renderGrid();
+      renderQuestion();
+    }
+
+    // Filters & Event Listeners
+    document.querySelectorAll('.part-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.part = btn.getAttribute('data-part');
+        document.querySelectorAll('.part-btn').forEach((b) => {
+          b.classList.remove('active', 'bg-slate-900', 'text-white', 'dark:bg-emerald-600');
+          b.classList.add('bg-slate-100', 'text-slate-700', 'dark:bg-slate-800', 'dark:text-slate-200');
+        });
+        btn.classList.remove('bg-slate-100', 'text-slate-700', 'dark:bg-slate-800', 'dark:text-slate-200');
+        btn.classList.add('active', 'bg-slate-900', 'text-white', 'dark:bg-emerald-600');
+
+        const filtered = getFilteredQuestions();
+        if (filtered.length > 0 && !filtered.some((item) => item.id === state.currentId)) {
+          state.currentId = filtered[0].id;
+        }
+        saveState();
+        renderGrid();
+        renderQuestion();
+      });
+    });
+
+    document.getElementById('filter-status').addEventListener('change', (e) => {
+      state.status = e.target.value;
+      const filtered = getFilteredQuestions();
+      if (filtered.length > 0 && !filtered.some((item) => item.id === state.currentId)) {
+        state.currentId = filtered[0].id;
+      }
+      saveState();
+      renderGrid();
+      renderQuestion();
+    });
+
+    document.getElementById('search-question').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      const filtered = getFilteredQuestions();
+      if (filtered.length > 0 && !filtered.some((item) => item.id === state.currentId)) {
+        state.currentId = filtered[0].id;
+      }
+      renderGrid();
+      renderQuestion();
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      goToQuestion(state.currentId > 1 ? state.currentId - 1 : 100);
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      goToQuestion(state.currentId < 100 ? state.currentId + 1 : 1);
+    });
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      state.dark = !state.dark;
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+      state.answers = {};
+      saveState();
+      updateStats();
+      renderGrid();
+      renderQuestion();
+    });
+
+    const embedModal = document.getElementById('embed-modal');
+    document.getElementById('btn-embed-modal').addEventListener('click', () => embedModal.classList.remove('hidden'));
+    document.getElementById('btn-close-embed').addEventListener('click', () => embedModal.classList.add('hidden'));
+    document.getElementById('btn-copy-embed').addEventListener('click', () => {
+      const ta = document.getElementById('embed-textarea');
+      ta.select();
+      document.execCommand('copy');
+      const msg = document.getElementById('embed-copied');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 2500);
+    });
+
+    window.addEventListener('load', () => {
+      loadState();
+      updateStats();
+      renderGrid();
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>

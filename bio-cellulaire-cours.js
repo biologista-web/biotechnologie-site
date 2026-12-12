@@ -1344,42 +1344,46 @@
     }
   }
 
-  function openBiologieCellulaireCourse() {
-    const { grid } = getDisciplinesGrid();
-    const parent = (grid && grid.parentElement) || document.querySelector("main") || document.body;
-    if (!parent) return;
+ function openBiologieCellulaireCourse() {
+  const { grid } = getDisciplinesGrid();
+  const parent = (grid && grid.parentElement) || document.querySelector("main") || document.body;
+  if (!parent) return;
 
-    // Hide sibling sections inside parent so only the clean Biochimie-style branch page is shown
+  Array.from(parent.children).forEach(child => {
+    if (child.id !== "bc-cellulaire-detail-view") {
+      if (!child.dataset.bcPrevDisplay) {
+        child.dataset.bcPrevDisplay = child.style.display || "__EMPTY__";
+      }
+      child.style.display = "none";
+    }
+  });
+
+  let detailView = document.getElementById("bc-cellulaire-detail-view");
+  if (!detailView) {
+    detailView = document.createElement("div");
+    detailView.id = "bc-cellulaire-detail-view";
+    parent.appendChild(detailView);
+  }
+  detailView.style.display = "block";
+
+  const restoreDisciplinesView = () => {
+    detailView.style.display = "none";
     Array.from(parent.children).forEach(child => {
-      if (child.id !== "bc-cellulaire-detail-view") {
-        if (!child.dataset.bcPrevDisplay) {
-          child.dataset.bcPrevDisplay = child.style.display || "__EMPTY__";
-        }
-        child.style.display = "none";
+      if (child.id !== "bc-cellulaire-detail-view" && child.dataset.bcPrevDisplay) {
+        child.style.display = child.dataset.bcPrevDisplay === "__EMPTY__" ? "" : child.dataset.bcPrevDisplay;
       }
     });
+  };
 
-    let detailView = document.getElementById("bc-cellulaire-detail-view");
-    if (!detailView) {
-      detailView = document.createElement("div");
-      detailView.innerHTML = buildBiochimieStyleDetailHTML();
-      detailView = detailView.firstElementChild;
-      parent.appendChild(detailView);
-    } else {
-      detailView.style.display = "block";
-    }
-
+  const bindCoursInteractions = () => {
     const backBtn = document.getElementById("bc-back-to-disciplines");
-    if (backBtn && !backBtn.dataset.bcBound) {
-      backBtn.dataset.bcBound = "true";
-      backBtn.addEventListener("click", () => {
-        detailView.style.display = "none";
-        Array.from(parent.children).forEach(child => {
-          if (child.id !== "bc-cellulaire-detail-view" && child.dataset.bcPrevDisplay) {
-            child.style.display = child.dataset.bcPrevDisplay === "__EMPTY__" ? "" : child.dataset.bcPrevDisplay;
-          }
-        });
-      });
+    if (backBtn) {
+      backBtn.textContent = "← Retour aux sections (Cours / TD / Examens / Quiz)";
+      backBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        showHub();
+      }, true);
     }
 
     document.querySelectorAll(".bc-axe-tab").forEach(tab => {
@@ -1416,9 +1420,131 @@
         }
       });
     }
+  };
+
+  const showCoursView = () => {
+    detailView.innerHTML = buildBiochimieStyleDetailHTML();
+    bindCoursInteractions();
+    detailView.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const subPagesMap = {
+    td: {
+      title: "Travaux Dirigés (TD) — Biologie cellulaire",
+      src: "td-biologie-cellulaire.html"
+    },
+    quiz: {
+      title: "Quiz Interactif (50 Questions) — Biologie cellulaire",
+      src: "quiz-biologie-cellulaire.html"
+    },
+    examens: {
+      title: "Examens — Biologie cellulaire",
+      desc: "Sujets d'examens et corrections détaillées de Biologie cellulaire à compléter ici."
+    }
+  };
+
+  const showSubSection = (sec) => {
+    const info = subPagesMap[sec] || { title: "Section", desc: "" };
+
+    if (info.src) {
+      detailView.innerHTML = `
+        <div class="bc-detail-page" style="padding:16px;max-width:1200px;margin:0 auto;color:#f8fafc;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+            <button type="button" class="bc-back-btn" id="bc-back-to-hub">← Retour aux sections (Cours / TD / Examens / Quiz)</button>
+            <a href="${info.src}" target="_blank" rel="noopener" style="color:#38bdf8;font-size:0.9rem;font-weight:600;text-decoration:none;">Ouvrir en plein écran ↗</a>
+          </div>
+          <div style="background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid rgba(56,189,248,0.35);box-shadow:0 10px 30px rgba(0,0,0,0.35);">
+            <iframe
+              src="${info.src}"
+              title="${info.title}"
+              style="width:100%;height:82vh;min-height:680px;border:0;display:block;"
+              loading="lazy">
+            </iframe>
+          </div>
+        </div>
+      `;
+    } else {
+      detailView.innerHTML = `
+        <div class="bc-detail-page" style="padding:24px;max-width:1000px;margin:0 auto;color:#f8fafc;">
+          <button type="button" class="bc-back-btn" id="bc-back-to-hub">← Retour aux sections</button>
+          <div style="margin-top:24px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.25);border-radius:16px;padding:28px;">
+            <h2 style="margin-top:0;">${info.title}</h2>
+            <p style="color:#cbd5e1;font-size:1rem;line-height:1.6;">${info.desc}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    const backHubBtn = document.getElementById("bc-back-to-hub");
+    if (backHubBtn) {
+      backHubBtn.addEventListener("click", showHub);
+    }
+    detailView.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+
+  const showHub = () => {
+    const branchTitle = typeof BRANCH_TITLE !== "undefined" ? BRANCH_TITLE : "Biologie cellulaire";
+    detailView.innerHTML = `
+      <div class="bc-detail-page" style="padding:24px;max-width:1100px;margin:0 auto;color:#f8fafc;">
+        <button type="button" class="bc-back-btn" id="bc-hub-back-to-disciplines">✕ Retour aux branches</button>
+        <div class="bc-detail-header" style="margin:20px 0 28px;">
+          <h2>${branchTitle}</h2>
+          <p>Choisissez la section souhaitée :</p>
+        </div>
+        <div id="bc-four-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;">
+          <div class="bc-subcard" data-section="cours" style="cursor:pointer;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:16px;padding:22px;">
+            <div style="font-size:12px;letter-spacing:1px;color:#38bdf8;font-weight:700;margin-bottom:8px;">SECTION 01</div>
+            <h3 style="margin:0 0 10px;font-size:1.25rem;">Cours</h3>
+            <p style="margin:0 0 16px;color:#cbd5e1;font-size:0.95rem;line-height:1.5;">Cours complets, chapitres, résumés et simulateurs interactifs.</p>
+            <span style="color:#38bdf8;font-weight:600;">Ouvrir le cours →</span>
+          </div>
+
+          <div class="bc-subcard" data-section="td" style="cursor:pointer;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.2);border-radius:16px;padding:22px;">
+            <div style="font-size:12px;letter-spacing:1px;color:#38bdf8;font-weight:700;margin-bottom:8px;">SECTION 02</div>
+            <h3 style="margin:0 0 10px;font-size:1.25rem;">Travaux Dirigés</h3>
+            <p style="margin:0 0 16px;color:#cbd5e1;font-size:0.95rem;line-height:1.5;">Séries de travaux dirigés et exercices d'application.</p>
+            <span style="color:#38bdf8;font-weight:600;">Ouvrir les TD →</span>
+          </div>
+
+          <div class="bc-subcard" data-section="examens" style="cursor:pointer;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.2);border-radius:16px;padding:22px;">
+            <div style="font-size:12px;letter-spacing:1px;color:#38bdf8;font-weight:700;margin-bottom:8px;">SECTION 03</div>
+            <h3 style="margin:0 0 10px;font-size:1.25rem;">Examens</h3>
+            <p style="margin:0 0 16px;color:#cbd5e1;font-size:0.95rem;line-height:1.5;">Examens et corrigés pour préparer l'évaluation.</p>
+            <span style="color:#38bdf8;font-weight:600;">Ouvrir les examens →</span>
+          </div>
+
+          <div class="bc-subcard" data-section="quiz" style="cursor:pointer;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.2);border-radius:16px;padding:22px;">
+            <div style="font-size:12px;letter-spacing:1px;color:#38bdf8;font-weight:700;margin-bottom:8px;">SECTION 04</div>
+            <h3 style="margin:0 0 10px;font-size:1.25rem;">Quiz</h3>
+            <p style="margin:0 0 16px;color:#cbd5e1;font-size:0.95rem;line-height:1.5;">Quiz interactifs pour tester vos connaissances.</p>
+            <span style="color:#38bdf8;font-weight:600;">Ouvrir le quiz →</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const backToDisciplinesBtn = document.getElementById("bc-hub-back-to-disciplines");
+    if (backToDisciplinesBtn) {
+      backToDisciplinesBtn.addEventListener("click", restoreDisciplinesView);
+    }
+
+    detailView.querySelectorAll(".bc-subcard").forEach(card => {
+      card.addEventListener("click", () => {
+        const sec = card.getAttribute("data-section");
+        if (sec === "cours") {
+          showCoursView();
+        } else {
+          showSubSection(sec);
+        }
+      });
+    });
 
     detailView.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  };
+
+  showHub();
+}
 
   function syncBiologieCellulaire() {
     injectCellStyles();

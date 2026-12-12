@@ -781,6 +781,457 @@ function openExplorer(branch) {
     if (branch.axes.length > 0 && axesList.firstChild) {
         selectAxe(0, axesList.firstChild);
     }
+const explorerEl = document.getElementById("explorateur");
+  let atomHub = document.getElementById("atomistique-hub-screen");
+  let atomSectionView = document.getElementById("atomistique-section-view");
+
+  const expTitleEl = document.getElementById("exp-title");
+  const expDescEl = document.getElementById("exp-desc");
+  const axesListEl = document.getElementById("axes-list");
+  const detailTitleEl = document.getElementById("detail-title");
+  const summarySectionEl = document.getElementById("axe-summary-section");
+
+  // نجمع العناصر الداخلية فقط لتفادي إخفاء #explorateur نفسه
+  const atomCourseTargets = [
+    expDescEl,
+    videoArea,
+    axesListEl,
+    detailTitleEl,
+    summarySectionEl,
+    videoArea && videoArea.parentElement,
+    axesListEl && axesListEl.parentElement,
+    detailTitleEl && detailTitleEl.parentElement,
+    videoArea && videoArea.closest(".grid, .row, .columns, .content-grid, .explorer-grid, .course-layout"),
+    axesListEl && axesListEl.closest(".grid, .row, .columns, .content-grid, .explorer-grid, .course-layout")
+  ].filter((el, i, arr) => {
+    if (!el || el === explorerEl || arr.indexOf(el) !== i) return false;
+    // لا نُخفي عنصراً إذا كان يحتوي على عنوان الفرع أو بطاقاتنا الجديدة
+    if (expTitleEl && el.contains(expTitleEl)) return false;
+    return true;
+  });
+
+  const setAtomCourseVisible = (show) => {
+    atomCourseTargets.forEach((el) => {
+      el.style.display = show ? "" : "none";
+    });
+  };
+
+  if (branch.id === "atomistique") {
+    if (!atomHub && explorerEl) {
+      atomHub = document.createElement("div");
+      atomHub.id = "atomistique-hub-screen";
+      atomHub.style.cssText = "max-width:1140px;margin:24px auto 32px;text-align:center;color:#f8fafc;";
+      if (expTitleEl && expTitleEl.parentElement) {
+        expTitleEl.parentElement.insertAdjacentElement("afterend", atomHub);
+      } else {
+        explorerEl.prepend(atomHub);
+      }
+    }
+
+    if (!atomSectionView && atomHub) {
+      atomSectionView = document.createElement("div");
+      atomSectionView.id = "atomistique-section-view";
+      atomSectionView.style.cssText = "display:none;max-width:1140px;margin:20px auto 32px;padding:24px;border-radius:16px;background:rgba(15,23,42,0.9);border:1px solid rgba(96,165,250,0.3);color:#f8fafc;text-align:left;";
+      atomHub.insertAdjacentElement("afterend", atomSectionView);
+    }
+
+    const showFourCardsScreen = () => {
+      if (atomSectionView) atomSectionView.style.display = "none";
+      setAtomCourseVisible(false);
+      if (!atomHub) return;
+      atomHub.style.display = "block";
+      atomHub.innerHTML = `
+        <div style="font-size:1.5rem;font-weight:700;margin-bottom:8px;">Atomistique et liaison chimique</div>
+        <div style="color:#cbd5e1;margin-bottom:24px;">Choisissez la section souhaitée :</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+          <div class="atom-card-item" data-sec="cours" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 01</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Cours</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Cours complets, chapitres, résumés et axes d'atomistique.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir le cours →</div>
+          </div>
+
+          <div class="atom-card-item" data-sec="td" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 02</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Travaux Dirigés</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Séries de travaux dirigés et exercices d'application.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir les TD →</div>
+          </div>
+
+          <div class="atom-card-item" data-sec="examens" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 03</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Examens</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Examens et corrigés pour préparer l'évaluation.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir les examens →</div>
+          </div>
+
+          <div class="atom-card-item" data-sec="quiz" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 04</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Quiz</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Quiz interactifs pour tester vos connaissances.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir le quiz →</div>
+          </div>
+        </div>
+      `;
+
+      atomHub.querySelectorAll(".atom-card-item").forEach((card) => {
+        card.addEventListener("click", () => {
+          const sec = card.getAttribute("data-sec");
+          atomHub.style.display = "none";
+
+          if (sec === "cours") {
+            if (atomSectionView) atomSectionView.style.display = "none";
+            setAtomCourseVisible(true);
+            return;
+          }
+          setAtomCourseVisible(false);
+          if (atomSectionView) {
+            atomSectionView.style.display = "block";
+
+            if (sec === "td" || sec === "quiz") {
+              const isTd = sec === "td";
+              const fileSrc = isTd ? "td-atomistique.html" : "quiz-atomistique.html";
+              const frameTitle = isTd
+                ? "TD Atomistique et Liaisons Chimiques BCG-S1"
+                : "Quiz Atomistique et Liaison Chimique (100 Questions)";
+
+              atomSectionView.innerHTML = `
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+                  <button type="button" id="atom-back-sections" style="cursor:pointer;padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.9);color:#f8fafc;">← Retour aux sections (Cours / TD / Examens / Quiz)</button>
+                  <a href="${fileSrc}" target="_blank" rel="noopener" style="font-size:0.85rem;color:#93c5fd;text-decoration:none;padding:8px 12px;border-radius:10px;border:1px solid rgba(96,165,250,0.35);background:rgba(30,58,138,0.35);">Ouvrir en plein écran ↗</a>
+                </div>
+                <iframe
+                  src="${fileSrc}"
+                  title="${frameTitle}"
+                  style="width:100%;height:960px;border:0;border-radius:14px;background:#f8fafc;"
+                  loading="lazy"
+                ></iframe>
+              `;
+            } else {
+              const titles = {
+                examens: "Examens — Atomistique et liaison chimique"
+              };
+              const descs = {
+                examens: "Sujets d'examens et corrigés d'atomistique et liaison chimique."
+              };
+              atomSectionView.innerHTML = `
+                <button type="button" id="atom-back-sections" style="cursor:pointer;margin-bottom:18px;padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.9);color:#f8fafc;">← Retour aux sections (Cours / TD / Examens / Quiz)</button>
+                <h3 style="margin:0 0 10px;">${titles[sec] || "Section"}</h3>
+                <p style="margin:0;color:#cbd5e1;line-height:1.6;">${descs[sec] || ""}</p>
+              `;
+            }
+
+            document.getElementById("atom-back-sections")?.addEventListener("click", showFourCardsScreen);
+          }
+        });
+      });
+    };
+
+    // يبدأ دائماً بشاشة البطاقات الأربع فقط
+    showFourCardsScreen();
+  } else {
+    if (atomHub) atomHub.style.display = "none";
+    if (atomSectionView) atomSectionView.style.display = "none";
+    setAtomCourseVisible(true);
+ }
+
+ if (branch && branch.id === "microbiologie") {
+    const expEl = document.getElementById("explorateur");
+    const titleEl = document.getElementById("exp-title");
+    const vidEl = typeof videoArea !== "undefined" ? videoArea : document.getElementById("video-area");
+    const axesEl = document.getElementById("axes-list");
+    const detailTitleEl = document.getElementById("detail-title");
+    const summaryEl = document.getElementById("axe-summary-section");
+    const descEl = document.getElementById("exp-desc");
+
+    let hubEl = document.getElementById("microbiologie-hub-screen");
+    if (!hubEl && expEl) {
+      hubEl = document.createElement("div");
+      hubEl.id = "microbiologie-hub-screen";
+      hubEl.style.cssText = "max-width:1140px;margin:24px auto 32px;text-align:center;color:#f8fafc;";
+      if (titleEl && titleEl.parentElement) {
+        titleEl.parentElement.insertAdjacentElement("afterend", hubEl);
+      } else {
+        expEl.prepend(hubEl);
+      }
+    }
+
+    let secViewEl = document.getElementById("microbiologie-section-view");
+    if (!secViewEl && hubEl) {
+      secViewEl = document.createElement("div");
+      secViewEl.id = "microbiologie-section-view";
+      secViewEl.style.cssText = "display:none;max-width:1140px;margin:20px auto 32px;padding:24px;border-radius:16px;background:rgba(15,23,42,0.9);border:1px solid rgba(96,165,250,0.3);color:#f8fafc;text-align:left;";
+      hubEl.insertAdjacentElement("afterend", secViewEl);
+    }
+
+    const targetsToToggle = [
+      descEl,
+      vidEl,
+      axesEl,
+      detailTitleEl,
+      summaryEl,
+      vidEl && vidEl.parentElement,
+      axesEl && axesEl.parentElement,
+      detailTitleEl && detailTitleEl.parentElement
+    ].filter((el, i, arr) => el && el !== expEl && arr.indexOf(el) === i && (!titleEl || !el.contains(titleEl)));
+
+    const setMicroCourseVisible = (show) => {
+      targetsToToggle.forEach((el) => {
+        el.style.display = show ? "" : "none";
+      });
+      if (summaryEl) {
+        summaryEl.style.display = show ? "block" : "none";
+      }
+    };
+
+    const showMicroHub = () => {
+      if (secViewEl) secViewEl.style.display = "none";
+      setMicroCourseVisible(false);
+      if (!hubEl) return;
+      hubEl.style.display = "block";
+      hubEl.innerHTML = `
+        <div style="font-size:1.5rem;font-weight:700;margin-bottom:8px;">Microbiologie</div>
+        <div style="color:#cbd5e1;margin-bottom:24px;">Choisissez la section souhaitée :</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+          <div class="micro-hub-card" data-sec="cours" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 01</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Cours</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Cours complets, chapitres, résumés et axes de microbiologie.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir le cours →</div>
+          </div>
+
+          <div class="micro-hub-card" data-sec="td" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 02</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Travaux Dirigés</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Séries de travaux dirigés et exercices d'application.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir les TD →</div>
+          </div>
+
+          <div class="micro-hub-card" data-sec="examens" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 03</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Examens</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Examens et corrigés pour préparer l'évaluation.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir les examens →</div>
+          </div>
+
+          <div class="micro-hub-card" data-sec="quiz" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 04</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Quiz</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Quiz interactifs pour tester vos connaissances.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir le quiz →</div>
+          </div>
+        </div>
+      `;
+
+      hubEl.querySelectorAll(".micro-hub-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const sec = card.getAttribute("data-sec");
+          hubEl.style.display = "none";
+
+          if (sec === "cours") {
+            if (secViewEl) secViewEl.style.display = "none";
+            setMicroCourseVisible(true);
+            return;
+          }
+
+          setMicroCourseVisible(false);
+         if (secViewEl) {
+            const frames = {
+              td: {
+                title: "Travaux Dirigés — Microbiologie Générale (100 Questions)",
+                src: "td_microbiologie_svi_s3_100q.html"
+              },
+              examens: {
+                title: "Examens — Microbiologie",
+                desc: "Sujets d'examens et corrigés de microbiologie."
+              },
+              quiz: {
+                title: "Quiz — Microbiologie Générale (100 Questions)",
+                src: "quiz_microbiologie_svi_s3_100q.html"
+              }
+            };
+            const cfg = frames[sec] || { title: "Microbiologie", desc: "" };
+            secViewEl.style.display = "block";
+
+            if (cfg.src) {
+              secViewEl.innerHTML = `
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+                  <button type="button" id="micro-back-sections" style="cursor:pointer;padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.9);color:#f8fafc;">← Retour aux sections (Cours / TD / Examens / Quiz)</button>
+                  <a href="${cfg.src}" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(96,165,250,0.45);background:rgba(30,58,138,0.5);color:#93c5fd;text-decoration:none;font-size:0.9rem;font-weight:600;">Ouvrir en plein écran ↗</a>
+                </div>
+                <h3 style="margin:0 0 14px;">${cfg.title}</h3>
+                <iframe src="${cfg.src}" title="${cfg.title}" style="width:100%;height:880px;border:1px solid rgba(148,163,184,0.25);border-radius:14px;background:#f1f5f9;" loading="lazy"></iframe>
+              `;
+            } else {
+              secViewEl.innerHTML = `
+                <button type="button" id="micro-back-sections" style="cursor:pointer;margin-bottom:18px;padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.9);color:#f8fafc;">← Retour aux sections (Cours / TD / Examens / Quiz)</button>
+                <h3 style="margin:0 0 10px;">${cfg.title}</h3>
+                <p style="margin:0;color:#cbd5e1;line-height:1.6;">${cfg.desc || ""}</p>
+              `;
+            }
+
+            document.getElementById("micro-back-sections")?.addEventListener("click", showMicroHub);
+          }
+        });
+      });
+    };
+
+    showMicroHub();
+  } else {
+    const hubEl = document.getElementById("microbiologie-hub-screen");
+    const secViewEl = document.getElementById("microbiologie-section-view");
+    if (hubEl) hubEl.style.display = "none";
+    if (secViewEl) secViewEl.style.display = "none";
+  }
+if (branch && branch.id === "biochimie") {
+    const expEl = document.getElementById("explorateur");
+    const titleEl = document.getElementById("exp-title");
+    const vidEl = typeof videoArea !== "undefined" ? videoArea : document.getElementById("video-area");
+    const axesEl = document.getElementById("axes-list");
+    const detailTitleEl = document.getElementById("detail-title");
+    const summaryEl = document.getElementById("axe-summary-section");
+    const descEl = document.getElementById("exp-desc");
+
+    let hubEl = document.getElementById("biochimie-hub-screen");
+    if (!hubEl && expEl) {
+      hubEl = document.createElement("div");
+      hubEl.id = "biochimie-hub-screen";
+      hubEl.style.cssText = "max-width:1140px;margin:24px auto 32px;text-align:center;color:#f8fafc;";
+      if (titleEl && titleEl.parentElement) {
+        titleEl.parentElement.insertAdjacentElement("afterend", hubEl);
+      } else {
+        expEl.prepend(hubEl);
+      }
+    }
+
+    let secViewEl = document.getElementById("biochimie-section-view");
+    if (!secViewEl && hubEl) {
+      secViewEl = document.createElement("div");
+      secViewEl.id = "biochimie-section-view";
+      secViewEl.style.cssText = "display:none;max-width:1140px;margin:20px auto 32px;padding:24px;border-radius:16px;background:rgba(15,23,42,0.9);border:1px solid rgba(96,165,250,0.3);color:#f8fafc;text-align:left;";
+      hubEl.insertAdjacentElement("afterend", secViewEl);
+    }
+
+    const targetsToToggle = [
+      descEl,
+      vidEl,
+      axesEl,
+      detailTitleEl,
+      summaryEl,
+      vidEl && vidEl.parentElement,
+      axesEl && axesEl.parentElement,
+      detailTitleEl && detailTitleEl.parentElement
+    ].filter((el, i, arr) => el && el !== expEl && arr.indexOf(el) === i && (!titleEl || !el.contains(titleEl)));
+
+    const setBioCourseVisible = (show) => {
+      targetsToToggle.forEach((el) => {
+        el.style.display = show ? "" : "none";
+      });
+      if (summaryEl) {
+        summaryEl.style.display = show ? "block" : "none";
+      }
+      if (show && typeof window.mountBiochimieGlucides === "function") {
+        window.mountBiochimieGlucides();
+      }
+    };
+
+    const showBioHub = () => {
+      if (secViewEl) secViewEl.style.display = "none";
+      setBioCourseVisible(false);
+      if (!hubEl) return;
+      hubEl.style.display = "block";
+      hubEl.innerHTML = `
+        <div style="font-size:1.5rem;font-weight:700;margin-bottom:8px;">Biochimie</div>
+        <div style="color:#cbd5e1;margin-bottom:24px;">Choisissez la section souhaitée :</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+          <div class="bio-hub-card" data-sec="cours" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 01</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Cours</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Cours complets, chapitres, résumés et axes de biochimie.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir le cours →</div>
+          </div>
+
+          <div class="bio-hub-card" data-sec="td" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 02</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Travaux Dirigés</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Séries de travaux dirigés et exercices d'application.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir les TD →</div>
+          </div>
+
+          <div class="bio-hub-card" data-sec="examens" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 03</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Examens</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Examens et corrigés pour préparer l'évaluation.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir les examens →</div>
+          </div>
+
+          <div class="bio-hub-card" data-sec="quiz" style="cursor:pointer;padding:26px 20px;border-radius:16px;background:linear-gradient(180deg,rgba(30,58,138,0.48),rgba(15,23,42,0.9));border:1px solid rgba(96,165,250,0.35);">
+            <div style="font-size:11px;letter-spacing:1.5px;color:#60a5fa;font-weight:700;margin-bottom:10px;">SECTION 04</div>
+            <div style="font-size:1.3rem;font-weight:700;margin-bottom:10px;">Quiz</div>
+            <div style="font-size:0.9rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px;">Quiz interactifs pour tester vos connaissances.</div>
+            <div style="font-size:0.9rem;color:#93c5fd;font-weight:600;">Ouvrir le quiz →</div>
+          </div>
+        </div>
+      `;
+
+      hubEl.querySelectorAll(".bio-hub-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const sec = card.getAttribute("data-sec");
+          hubEl.style.display = "none";
+
+          if (secViewEl) {
+            const frames = {
+              td: {
+                title: "Travaux Dirigés — Glucides (100 Exercices Interactifs)",
+                src: "td_glucides_svi_s3_100ex.html"
+              },
+              examens: {
+                title: "Examens — Biochimie",
+                desc: "Sujets d'examens et corrigés de biochimie."
+              },
+              quiz: {
+                title: "Quiz — Biochimie Structurale : Les Glucides (100 Questions)",
+                src: "quiz_glucides_svi_s3_100q.html"
+              }
+            };
+            const cfg = frames[sec] || { title: "Biochimie", desc: "" };
+            secViewEl.style.display = "block";
+
+            if (cfg.src) {
+              secViewEl.innerHTML = `
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+                  <button type="button" id="bio-back-sections" style="cursor:pointer;padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.9);color:#f8fafc;">← Retour aux sections (Cours / TD / Examens / Quiz)</button>
+                  <a href="${cfg.src}" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(96,165,250,0.45);background:rgba(30,58,138,0.5);color:#93c5fd;text-decoration:none;font-size:0.9rem;font-weight:600;">Ouvrir en plein écran ↗</a>
+                </div>
+                <h3 style="margin:0 0 14px;">${cfg.title}</h3>
+                <iframe src="${cfg.src}" title="${cfg.title}" style="width:100%;height:880px;border:1px solid rgba(148,163,184,0.25);border-radius:14px;background:#f8fafc;" loading="lazy"></iframe>
+              `;
+            } else {
+              secViewEl.innerHTML = `
+                <button type="button" id="bio-back-sections" style="cursor:pointer;margin-bottom:18px;padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.9);color:#f8fafc;">← Retour aux sections (Cours / TD / Examens / Quiz)</button>
+                <h3 style="margin:0 0 10px;">${cfg.title}</h3>
+                <p style="margin:0;color:#cbd5e1;line-height:1.6;">${cfg.desc || ""}</p>
+              `;
+            }
+
+            document.getElementById("bio-back-sections")?.addEventListener("click", showBioHub);
+          }
+        });
+      });
+    };
+
+    showBioHub();
+    setTimeout(() => {
+      if (hubEl && hubEl.style.display !== "none") {
+        setBioCourseVisible(false);
+      }
+    }, 0);
+  } else {
+    const hubEl = document.getElementById("biochimie-hub-screen");
+    const secViewEl = document.getElementById("biochimie-section-view");
+    if (hubEl) hubEl.style.display = "none";
+    if (secViewEl) secViewEl.style.display = "none";
+  }
 }
 
 function selectAxe(index, btnElement) {

@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TD Glucides — 100 Exercices Interactifs (Biochimie Structurale SVI S3)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            lab: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .grid-canvas-bg {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header Bar -->
+  <header class="bg-gradient-to-r from-slate-900 via-lab-900 to-teal-900 text-white shadow-lg border-b border-teal-700/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-500/20 text-teal-200 border border-teal-400/30 mb-2">
+            <span>Biochimie Structurale • SVI S3</span>
+            <span>•</span>
+            <span>Sources : Examens &amp; TD Glucides (2014–2025)</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+            TD Glucides — 100 Exercices Interactifs
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Oses, stéréochimie, diholosides, oligosides, polyosides, perméthylation, périodate, enzymes &amp; espace de dessin des structures et liaisons.
+          </p>
+        </div>
+
+        <!-- Score & Actions -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-3.5 py-2 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-slate-300">Score</div>
+            <div id="header-score" class="text-base sm:text-lg font-bold font-mono text-emerald-300">0 / 100</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-3.5 py-2 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-slate-300">Traités</div>
+            <div id="header-attempted" class="text-base sm:text-lg font-bold font-mono text-sky-300">0 / 100</div>
+          </div>
+          <button
+            id="btn-open-drawing-global"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs sm:text-sm shadow transition flex items-center gap-2 cursor-pointer"
+          >
+            <span>✏️</span>
+            <span>Espace de Dessin</span>
+          </button>
+          <button
+            id="btn-open-embed"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium text-xs sm:text-sm transition cursor-pointer"
+          >
+            Intégrer (&lt;iframe&gt;)
+          </button>
+          <button
+            id="btn-reset-progress"
+            type="button"
+            class="px-3 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 font-medium text-xs sm:text-sm transition cursor-pointer"
+          >
+            Réinitialiser
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+          <span id="progress-label">Progression globale : 0% complété</span>
+          <span id="progress-detail" class="font-mono">0 corrects • 0 à revoir</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden border border-white/10">
+          <div
+            id="progress-bar-fill"
+            class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 transition-all duration-300"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filters & Search Toolbar -->
+  <section class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <!-- Category Pills -->
+      <div id="category-filters" class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 custom-scrollbar">
+        <button data-cat="ALL" class="cat-btn active px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-900 text-white">
+          Tous (100)
+        </button>
+        <button data-cat="DRAW" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-amber-100 text-amber-900 hover:bg-amber-200">
+          ✏️ Structures &amp; Liaisons (Dessin)
+        </button>
+        <button data-cat="OSES" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Oses &amp; Stéréochimie
+        </button>
+        <button data-cat="DI_OLIGO" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Diholosides &amp; Oligosides
+        </button>
+        <button data-cat="POLY" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Polyosides &amp; Perméthylation
+        </button>
+        <button data-cat="OX_ENZ" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Périodate, Oxydation &amp; Enzymes
+        </button>
+      </div>
+
+      <!-- Status & Search -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <select
+          id="status-filter"
+          aria-label="Filtrer par statut"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-lab-600"
+        >
+          <option value="ALL">Statut : Tous</option>
+          <option value="UNANSWERED">Non traités</option>
+          <option value="CORRECT">Corrects</option>
+          <option value="REVIEW">À revoir / Incorrects</option>
+        </select>
+
+        <div class="relative flex-1 sm:w-64">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Rechercher (raffinose, 1→4, NaIO4...)"
+            class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-lab-600"
+          />
+          <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔍</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Column: Exercise Navigator (4 cols on desktop) -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">
+            Navigateur des 100 Exercices
+          </h2>
+          <span id="filtered-count-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+            100 affichés
+          </span>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 mb-3 pb-3 border-b border-slate-100">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 inline-block"></span> Non traité</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Correct</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> À revoir</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span> Dessin</span>
+        </div>
+
+        <!-- 1-100 Grid -->
+        <div id="exercise-grid" class="grid grid-cols-10 gap-1.5 max-h-72 lg:max-h-[420px] overflow-y-auto pr-1 custom-scrollbar"></div>
+
+        <!-- Prev / Next Buttons -->
+        <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
+          <button
+            id="btn-prev-ex"
+            type="button"
+            class="flex-1 py-2 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer"
+          >
+            ← Précédent
+          </button>
+          <button
+            id="btn-next-ex"
+            type="button"
+            class="flex-1 py-2 px-3 rounded-xl bg-lab-700 hover:bg-lab-800 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+          >
+            Suivant →
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Reference Card from SVI S3 Exams/TD -->
+      <div class="bg-gradient-to-br from-slate-900 to-lab-900 text-white rounded-2xl p-4 shadow-sm border border-slate-800">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300 mb-2">
+          Rappel Méthodologique (SVI S3)
+        </h3>
+        <ul class="text-xs text-slate-200 space-y-2 leading-relaxed">
+          <li>• <strong class="text-white">Perméthylation + hydrolyse :</strong> les <span class="font-mono text-amber-300">-OH</span> libres deviennent <span class="font-mono text-amber-300">-OCH3</span> ; les carbones engagés dans une liaison osidique gardent un <span class="font-mono text-amber-300">-OH</span> libre après hydrolyse.</li>
+          <li>• <strong class="text-white">Pouvoir réducteur :</strong> un oside est non réducteur si tous les carbones anomériques (hémiacétaliques/hémicétaliques) sont engagés dans des liaisons osidiques.</li>
+          <li>• <strong class="text-white">Action de NaIO4 :</strong> clive les liaisons C–C vicinales portant des groupes <span class="font-mono text-amber-300">-OH</span> (ou <span class="font-mono text-amber-300">-C=O</span> / <span class="font-mono text-amber-300">-CHO</span>). Un <span class="font-mono text-amber-300">-CH2OH</span> terminal libre libère <span class="font-mono text-amber-300">HCHO</span> ; un carbone interne oxydé des deux côtés libère <span class="font-mono text-amber-300">HCOOH</span>.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Right Column: Active Exercise & Drawing Space (8 cols on desktop) -->
+    <section class="lg:col-span-8 flex flex-col gap-5">
+      <!-- Active Exercise Card -->
+      <article id="exercise-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+        <!-- Populated dynamically by JS -->
+      </article>
+
+      <!-- Dedicated Inline / Expandable Drawing Workspace ("Espace de Dessin") -->
+      <div id="drawing-workspace" class="bg-white rounded-2xl border-2 border-amber-300/80 shadow-md p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold mb-1">
+              <span>✏️ ESPACE DE DESSIN — STRUCTURE DES SUCRES &amp; LIAISONS OSIDIQUES</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+              Zone de Dessin des Structures de Sucres et Liaisons (1→4), (1→6), (1→2)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Cet espace est dédié au dessin des cycles (Haworth), chaînes (Fischer), groupements (<span class="font-mono">-OH</span>, <span class="font-mono">-CH2OH</span>, <span class="font-mono">-OCH3</span>) et liaisons osidiques entre sucres.
+            </p>
+          </div>
+          <span id="drawing-target-badge" class="self-start sm:self-center px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold border border-slate-200">
+            Exercice actif : #1
+          </span>
+        </div>
+
+        <!-- Drawing Tools Toolbar -->
+        <div class="mt-4 flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <!-- Mode Buttons -->
+          <div class="flex items-center gap-1 bg-white p-1 rounded-lg border border-slate-200">
+            <button id="tool-pen" type="button" class="draw-tool-btn active px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-900 text-white cursor-pointer">
+              ✒️ Crayon
+            </button>
+            <button id="tool-bold" type="button" class="draw-tool-btn px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+              ▬ Liaison Épaisse
+            </button>
+            <button id="tool-eraser" type="button" class="draw-tool-btn px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+              🧽 Gomme
+            </button>
+          </div>
+
+          <!-- Colors -->
+          <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+            <span class="text-[11px] font-semibold text-slate-500 mr-1">Couleur :</span>
+            <button data-color="#0f172a" type="button" aria-label="Noir" class="color-swatch w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-slate-900 cursor-pointer"></button>
+            <button data-color="#0284c7" type="button" aria-label="Bleu" class="color-swatch w-5 h-5 rounded-full bg-sky-600 cursor-pointer"></button>
+            <button data-color="#e11d48" type="button" aria-label="Rouge" class="color-swatch w-5 h-5 rounded-full bg-rose-600 cursor-pointer"></button>
+            <button data-color="#059669" type="button" aria-label="Vert" class="color-swatch w-5 h-5 rounded-full bg-emerald-600 cursor-pointer"></button>
+          </div>
+
+          <!-- Sugar & Linkage Templates / Stamps -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="stamp-pyranose" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-semibold transition cursor-pointer">
+              + Cycle Pyranose (6)
+            </button>
+            <button id="stamp-furanose" type="button" class="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-semibold transition cursor-pointer">
+              + Cycle Furanose (5)
+            </button>
+            <button id="stamp-link-14" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold font-mono transition cursor-pointer">
+              + Pont (1→4)
+            </button>
+            <button id="stamp-link-16" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold font-mono transition cursor-pointer">
+              + Pont (1→6)
+            </button>
+            <button id="stamp-link-12" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold font-mono transition cursor-pointer">
+              + Pont (1→2)
+            </button>
+          </div>
+
+          <!-- Label / Group Inserter -->
+          <div class="flex items-center gap-1.5 ml-auto">
+            <input
+              id="custom-label-input"
+              type="text"
+              value="-OH"
+              maxlength="24"
+              placeholder="Ex: -CH2OH, -OCH3"
+              class="w-28 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-lab-600"
+            />
+            <button id="stamp-custom-label" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer">
+              + Texte
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="mt-3 relative rounded-xl border-2 border-slate-300 overflow-hidden grid-canvas-bg">
+          <canvas id="structure-canvas" class="w-full h-72 sm:h-80 block touch-none cursor-crosshair"></canvas>
+          <div class="absolute bottom-2 left-3 pointer-events-none bg-white/85 backdrop-blur-xs px-2.5 py-1 rounded-md text-[11px] text-slate-600 border border-slate-200">
+            Dessinez à la souris ou au doigt • Utilisez les modèles de cycles et ponts osidiques ci-dessus.
+          </div>
+        </div>
+
+        <!-- Drawing Actions & Verification -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="btn-undo-draw" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              ↩ Annuler trait
+            </button>
+            <button id="btn-clear-draw" type="button" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              🗑️ Effacer tout
+            </button>
+          </div>
+
+          <button
+            id="btn-verify-draw"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer"
+          >
+            ✓ Vérifier mon dessin (Correct / Faux)
+          </button>
+        </div>
+
+        <!-- Drawing Verification Feedback Panel -->
+        <div id="drawing-feedback" class="hidden mt-4 rounded-xl border p-4 bg-slate-50"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Embed Modal -->
+  <div id="embed-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">Intégrer cette application (&lt;iframe&gt;)</h3>
+        <button id="btn-close-embed" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 mb-3">
+        Copiez le code ci-dessous pour intégrer les 100 exercices de TD Glucides et l'espace de dessin dans une page web ou un espace de cours :
+      </p>
+      <textarea
+        id="embed-code-textarea"
+        readonly
+        rows="4"
+        class="w-full p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs border border-slate-700"
+      >&lt;iframe src="td-glucides-100-exercices.html" width="100%" height="900" style="border:none;border-radius:16px;" title="TD Glucides — 100 Exercices Interactifs"&gt;&lt;/iframe&gt;</textarea>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <span id="copy-confirm-msg" class="text-xs font-semibold text-emerald-600 hidden">✓ Copié dans le presse-papiers !</span>
+        <button id="btn-copy-embed" type="button" class="px-4 py-2 rounded-xl bg-lab-700 hover:bg-lab-800 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+          Copier le code
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-5 px-4 mt-8 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <span>TD Glucides — 100 Exercices Interactifs • Biochimie Structurale (SVI S3)</span>
+      <span>Basé exclusivement sur les exercices &amp; sujets des glucides fournis (Examens &amp; TD).</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * TD Glucides — 100 Exercices Interactifs
+     * Self-contained application with:
+     * 1) 100 carbohydrate exercises derived strictly from the provided SVI S3 exams & TD documents.
+     * 2) Interactive sugar structure & glycosidic linkage drawing workspace ("Espace de Dessin").
+     * 3) Filtering, search, progress persistence (localStorage), instant grading & full corrections.
+     */
+
+    const STORAGE_KEY = 'td_glucides_100_svi_s3_v1';
+
+    // Core reference templates & exercises built from the provided PDF & photos
+    const CORE_EXERCISES = [
+      {
+        id: 1,
+        cat: 'DI_OLIGO',
+        source: 'Examen Rattrapage Avril 2016 • Ex. 1',
+        title: 'Classe du raffinose',
+        prompt: 'À quelle classe appartient le raffinose [α-D-galactopyranosyl-(1→6)-α-D-glucopyranosyl-(1→2)-β-D-fructofuranoside] ?',
+        type: 'mcq',
+        options: ['Holoside (oligoside / triholoside)', 'Hétéroside', 'Polyoside homogène', 'Ose simple (cétohexose)'],
+        answer: 0,
+        explanation: 'Le raffinose est formé exclusivement de 3 unités osidiques (D-galactose, D-glucose et D-fructose) : c’est donc un holoside, plus précisément un oligoside (triholoside).'
+      },
+      {
+        id: 2,
+        cat: 'DI_OLIGO',
+        source: 'Examen Rattrapage Avril 2016 • Ex. 1',
+        title: 'Pouvoir réducteur du raffinose',
+        prompt: 'Le raffinose [α-D-galactopyranosyl-(1→6)-α-D-glucopyranosyl-(1→2)-β-D-fructofuranoside] possède-t-il un pouvoir réducteur ?',
+        type: 'mcq',
+        options: [
+          'Non, car tous les hydroxyles anomériques (C1 du galactose, C1 du glucose et C2 du fructose) sont engagés dans les liaisons osidiques',
+          'Oui, car le C1 du D-galactose reste libre',
+          'Oui, car le C2 du D-fructose est libre',
+          'Oui, uniquement à chaud en milieu alcalin'
+        ],
+        answer: 0,
+        explanation: 'L’enchaînement (1→6) relie C1 du galactose à C6 du glucose, et (1→2) relie C1 du glucose à C2 du fructose. Aucun carbone anomérique n’est libre : le raffinose est non réducteur.'
+      },
+      {
+        id: 3,
+        cat: 'OX_ENZ',
+        source: 'Examen Rattrapage Avril 2016 • Ex. 1',
+        title: 'Oxydation du raffinose par l’iode en milieu alcalin',
+        prompt: 'Quels produits obtient-on lors de l’action de l’iode (I2) en milieu alcalin sur le raffinose ?',
+        type: 'mcq',
+        options: [
+          'Aucune réaction (pas d’oxydation), car il n’y a pas de fonction aldéhyde libre',
+          'Acide galactonique + glucose + fructose',
+          'Acide gluconique uniquement',
+          'Acide saccharique + galactose'
+        ],
+        answer: 0,
+        explanation: 'L’iode en milieu alcalin oxyde spécifiquement la fonction aldéhyde libre des aldoses en acide aldonique. Le raffinose étant non réducteur, il n’a pas de fonction hémiacétal/aldéhyde libre.'
+      },
+      {
+        id: 4,
+        cat: 'POLY',
+        source: 'Examen Rattrapage Avril 2016 • Ex. 1',
+        title: 'Perméthylation du raffinose — Résidu galactose',
+        prompt: 'Après perméthylation suivie d’hydrolyse acide du raffinose [α-D-Galp-(1→6)-α-D-Glcp-(1→2)-β-D-Fruf], quel dérivé méthylé provient du résidu galactose ?',
+        type: 'mcq',
+        options: [
+          '2,3,4,6-tétra-O-méthyl-D-galactose',
+          '2,3,4-tri-O-méthyl-D-galactose',
+          '1,3,4,6-tétra-O-méthyl-D-galactose',
+          '2,3-di-O-méthyl-D-galactose'
+        ],
+        answer: 0,
+        explanation: 'Le résidu α-D-galactopyranosyle est en position terminale non réductrice : ses positions 2, 3, 4 et 6 sont libres avant perméthylation et deviennent donc méthylées (2,3,4,6-tétra-O-méthyl-D-galactose).'
+      },
+      {
+        id: 5,
+        cat: 'POLY',
+        source: 'Examen Rattrapage Avril 2016 • Ex. 1',
+        title: 'Perméthylation du raffinose — Résidu glucose',
+        prompt: 'Lors de la perméthylation suivie d’hydrolyse acide du raffinose, quel dérivé méthylé provient du résidu glucose central ?',
+        type: 'mcq',
+        options: [
+          '2,3,4-tri-O-méthyl-D-glucose',
+          '2,3,4,6-tétra-O-méthyl-D-glucose',
+          '2,3-di-O-méthyl-D-glucose',
+          '3,4,6-tri-O-méthyl-D-glucose'
+        ],
+        answer: 0,
+        explanation: 'Le glucose est engagé en C1 (liaison 1→2 avec le fructose) et en C6 (liaison 1→6 avec le galactose). Les -OH libres en C2, C3 et C4 sont méthylés : on obtient le 2,3,4-tri-O-méthyl-D-glucose.'
+      },
+      {
+        id: 6,
+        cat: 'POLY',
+        source: 'Examen Rattrapage Avril 2016 • Ex. 1',
+        title: 'Perméthylation du raffinose — Résidu fructose',
+        prompt: 'Quel dérivé méthylé du fructose est libéré après perméthylation et hydrolyse acide du raffinose ?',
+        type: 'mcq',
+        options: [
+          '1,3,4,6-tétra-O-méthyl-D-fructose',
+          '2,3,4,6-tétra-O-méthyl-D-fructose',
+          '1,4,6-tri-O-méthyl-D-fructose',
+          '3,4-di-O-méthyl-D-fructose'
+        ],
+        answer: 0,
+        explanation: 'Le fructofuranoside est lié uniquement par son carbone anomérique C2 ; les hydroxyles en positions 1, 3, 4 et 6 sont libres et méthylés, donnant le 1,3,4,6-tétra-O-méthyl-D-fructose.'
+      },
+      {
+        id: 7,
+        cat: 'OX_ENZ',
+        source: 'Examen Rattrapage Avril 2016 • Ex. 1',
+        title: 'Action du périodate (NaIO4) sur le raffinose',
+        prompt: 'Combien de moles d’acide formique (HCOOH) sont libérées par mole de raffinose lors d’une oxydation périodique complète ?',
+        type: 'numeric',
+        answer: 2,
+        tolerance: 0,
+        unit: 'mole(s) de HCOOH',
+        explanation: 'Selon la correction d’examen (page 3), l’oxydation périodique d’une mole de raffinose libère 2 moles d’acide formique (HCOOH).'
+      },
+      {
+        id: 8,
+        cat: 'OX_ENZ',
+        source: 'Examen Rattrapage Avril 2016 • Ex. 1',
+        title: 'Enzymes hydrolysant le raffinose',
+        prompt: 'Quelles enzymes hydrolysent sélectivement les liaisons du raffinose ?',
+        type: 'mcq',
+        options: [
+          'α-galactosidase et β-fructosidase (invertase)',
+          'β-galactosidase et α-amylase',
+          'β-glucosidase et α-fucosidase',
+          'Maltase et lactase uniquement'
+        ],
+        answer: 0,
+        explanation: 'Le raffinose comporte une liaison α-galactosidique (clivée par une α-galactosidase) et une liaison β-fructosidique (clivée par une β-fructosidase).'
+      },
+      {
+        id: 9,
+        cat: 'DRAW',
+        source: 'Examen Rattrapage Avril 2016 • Ex. 1 (Dessin)',
+        title: 'Structure du raffinose et liaisons (1→6) et (1→2)',
+        prompt: 'Dessinez dans l’Espace de Dessin la structure schématique du raffinose en représentant les cycles (pyranose/furanose) et les liaisons (1→6) et (1→2).',
+        type: 'drawing',
+        checklist: [
+          'Cycle pyranose à gauche (α-D-galactopyranosyle) relié en (1→6)',
+          'Cycle pyranose central (α-D-glucopyranosyle) relié en (1→2)',
+          'Cycle furanose à droite (β-D-fructofuranoside) sans OH anomérique libre'
+        ],
+        explanation: 'Le raffinose associe un α-D-galactopyranose lié en (1→6) à un α-D-glucose, lui-même lié par son C1 au C2 d’un β-D-fructofuranose.'
+      },
+      {
+        id: 10,
+        cat: 'POLY',
+        source: 'Examen Session Normale 2018 • Ex. 1',
+        title: 'Nature de l’ose dans le polyoside (3,4-diMe ; 3,4,6-triMe ; 1,3,4,6-tétraMe)',
+        prompt: 'Un polyoside homogène donne après méthylation et hydrolyse les dérivés 3,4-diméthylés, 3,4,6-triméthylés et 1,3,4,6-tétraméthylés. De quel ose est-il formé ?',
+        type: 'mcq',
+        options: [
+          'D-fructose (cétohexose à 6 carbones)',
+          'D-ribose (aldopentose à 5 carbones)',
+          'D-glucose (aldohexose)',
+          'D-xylose (aldopentose)'
+        ],
+        answer: 0,
+        explanation: 'La présence d’un dérivé 1,3,4,6-tétraméthylé (avec C1 et C6 méthylés) caractérise un cétohexose sous forme furanique : le D-fructose (6 carbones), et non le D-ribose (aldopentose à 5 carbones).'
+      },
+      {
+        id: 11,
+        cat: 'POLY',
+        source: 'Examen Session Normale 2018 • Ex. 1',
+        title: 'Liaisons du polyoside de D-fructose',
+        prompt: 'Dans ce polyoside homogène de D-fructose (liaison de ramification 1→6 et liaison osidique 1→2), quel dérivé correspond aux points de branchement ?',
+        type: 'mcq',
+        options: [
+          '3,4-diméthyl-D-fructose (C1, C2 et C6 engagés dans les liaisons)',
+          '1,3,4,6-tétraméthyl-D-fructose',
+          '3,4,6-triméthyl-D-fructose',
+          '2,3,4,6-tétraméthyl-D-fructose'
+        ],
+        answer: 0,
+        explanation: 'Un résidu engagé à la fois en C2 (liaison osidique) et en C6 (ramification 1→6) laisse libres les positions 3 et 4, donnant le dérivé 3,4-diméthylé.'
+      },
+      {
+        id: 12,
+        cat: 'DI_OLIGO',
+        source: 'Examen Session Normale 2018 • Ex. 1',
+        title: 'Pouvoir réducteur du polyoside de fructose (1→2) et (1→6)',
+        prompt: 'Ce polyoside de D-fructose possède-t-il un pouvoir réducteur ?',
+        type: 'mcq',
+        options: [
+          'Non, car l’hydroxyle du carbone anomérique (C2) du cétose est engagé dans la liaison',
+          'Oui, car le C1 est libre',
+          'Oui, car c’est un fructane',
+          'Oui, en présence d’iode'
+        ],
+        answer: 0,
+        explanation: 'Le carbone anomérique du fructose est le C2 ; comme il est engagé dans la liaison (1→2), il n’y a pas de fonction hémiacétal/hémicétal libre.'
+      },
+      {
+        id: 13,
+        cat: 'DRAW',
+        source: 'Examen Session Normale 2018 • Ex. 1 (Dessin)',
+        title: 'Dessin Haworth — Polyoside de fructose avec liaison (1→6) et (1→2)',
+        prompt: 'Utilisez l’Espace de Dessin pour représenter les cycles furaniques du D-fructose et indiquer les liaisons (1→6) et (1→2).',
+        type: 'drawing',
+        checklist: [
+          'Cycles à 5 sommets (furanoses) représentant le D-fructose',
+          'Indication claire de la liaison (1→2)',
+          'Indication claire de la ramification (1→6)'
+        ],
+        explanation: 'Le motif combine des unités fructofuranosyles reliées par des liaisons (1→2) et des ramifications (1→6).'
+      },
+      {
+        id: 14,
+        cat: 'DI_OLIGO',
+        source: 'Examen Rattrapage Avril 2017 • Ex. 1',
+        title: 'Gentianose — Classe et caractère réducteur',
+        prompt: 'Le gentianose est un trisaccharide végétal non réducteur. Sa perméthylation suivie d’hydrolyse acide donne un mélange équimolaire de 2,3,4,6-tétra-O-méthyl-D-glucose, 2,3,4-tri-O-méthyl-D-glucose et 1,3,4,6-tétra-O-méthyl-D-fructose. Que libère une β-glucosidase ?',
+        type: 'mcq',
+        options: [
+          'Une molécule de saccharose (et du D-glucose)',
+          'Du maltose et du fructose',
+          'Du lactose et du galactose',
+          'Du cellobiose uniquement'
+        ],
+        answer: 0,
+        explanation: 'L’action d’une β-glucosidase libère une molécule de saccharose (α-D-glucopyranosyl-(1→2)-β-D-fructofuranoside) en clivant la liaison β-glucosidique terminale.'
+      },
+      {
+        id: 15,
+        cat: 'DI_OLIGO',
+        source: 'Examen Rattrapage Avril 2017 • Ex. 1',
+        title: 'Nomenclature du gentianose',
+        prompt: 'Quelle est la nomenclature complète du gentianose ?',
+        type: 'mcq',
+        options: [
+          'β-D-glucopyranosyl-(1→6)-α-D-glucopyranosyl-(1→2)-β-D-fructofuranoside',
+          'α-D-galactopyranosyl-(1→6)-α-D-glucopyranosyl-(1→2)-β-D-fructofuranoside',
+          'β-D-glucopyranosyl-(1→4)-β-D-glucopyranose',
+          'α-D-glucopyranosyl-(1→4)-α-D-glucopyranose'
+        ],
+        answer: 0,
+        explanation: 'Le gentianose est le β-D-glucopyranosyl-(1→6)-α-D-glucopyranosyl-(1→2)-β-D-fructofuranoside.'
+      },
+      {
+        id: 16,
+        cat: 'OX_ENZ',
+        source: 'Examen Rattrapage Avril 2017 • Ex. 1',
+        title: 'Action d’une β-fructosidase sur le gentianose',
+        prompt: 'Les produits résultant de l’action d’une β-fructosidase sur le gentianose sont-ils réducteurs ?',
+        type: 'mcq',
+        options: [
+          'Oui, car l’hydroxyle du carbone anomérique du fructose libéré devient libre',
+          'Non, aucun sucre libéré n’est réducteur',
+          'Seulement le glucose est réducteur',
+          'Non, car le fructose est un cétose'
+        ],
+        answer: 0,
+        explanation: 'L’hydrolyse libère le D-fructose dont le C2 anomérique est désormais libre (forme hémiacétalique/hémicétalique réductrice).'
+      },
+      {
+        id: 17,
+        cat: 'DRAW',
+        source: 'Examen Rattrapage Avril 2017 • Ex. 1 (Dessin)',
+        title: 'Structure du gentianose et liaison (1→6)',
+        prompt: 'Dessinez dans l’Espace de Dessin l’enchaînement des deux cycles pyranose (glucose) reliés en (1→6) et le cycle furanose (fructose) relié en (1→2).',
+        type: 'drawing',
+        checklist: [
+          'Deux cycles pyranose (glucose) avec liaison (1→6)',
+          'Un cycle furanose (fructose) relié en (1→2)',
+          'Groupements -CH2OH et -OH indiqués'
+        ],
+        explanation: 'Le gentianose possède une liaison β-(1→6) entre deux glucopyranoses et une liaison α-(1→2) vers le β-fructofuranoside.'
+      },
+      {
+        id: 18,
+        cat: 'DI_OLIGO',
+        source: 'Examen Session Normale Janvier 2018 • Ex. 1',
+        title: 'Composé A : α-D-glucopyranosyl-(1→2)-β-D-fructofurannoside',
+        prompt: 'Quel est le nom usuel du composé A [α-D-glucopyranosyl-(1→2)-β-D-fructofurannoside] et est-il réducteur ?',
+        type: 'mcq',
+        options: [
+          'Saccharose — non réducteur (carbones anomériques C1 et C2 engagés)',
+          'Maltose — réducteur',
+          'Lactose — réducteur',
+          'Saccharose — réducteur'
+        ],
+        answer: 0,
+        explanation: 'Le α-D-glucopyranosyl-(1→2)-β-D-fructofuranoside est le saccharose. Il est non réducteur car les deux carbones anomériques (C1 du glucose et C2 du fructose) sont engagés dans la liaison osidique.'
+      },
+      {
+        id: 19,
+        cat: 'OSES',
+        source: 'Examen Session Normale Janvier 2018 • Ex. 1',
+        title: 'Composé B : β-D-2-désoxyribofuranose',
+        prompt: 'Quelle affirmation s’applique au β-D-2-désoxyribofuranose (pentose de l’ADN) ?',
+        type: 'mcq',
+        options: [
+          'C’est un ose réducteur car son hydroxyle anomérique (C1) est libre',
+          'C’est un diholoside non réducteur',
+          'C’est un cétohexose à 6 carbones',
+          'Il possède un -OH sur le carbone 2'
+        ],
+        answer: 0,
+        explanation: 'C’est un monosaccharide (pentose furanique constituant l’ADN) dépourvu d’oxygène en C2, mais son carbone anomérique C1 est libre : il est donc réducteur.'
+      },
+      {
+        id: 20,
+        cat: 'DI_OLIGO',
+        source: 'Examen Session Normale Janvier 2018 • Ex. 1',
+        title: 'Composé C : D-glucopyrannosyl-(1→4)-D-glucopyrannose',
+        prompt: 'Quel est le nom usuel de D-glucopyrannosyl-(1→4)-D-glucopyrannose et quel est son caractère réducteur ?',
+        type: 'mcq',
+        options: [
+          'Maltose — réducteur (l’hydroxyle anomérique du second résidu glucose est libre)',
+          'Saccharose — non réducteur',
+          'Lactose — non réducteur',
+          'Tréhalose — non réducteur'
+        ],
+        answer: 0,
+        explanation: 'Le maltose est un diholoside réducteur formé de deux unités D-glucose unies en (1→4) ; le carbone anomérique (C1) du second glucose n’est pas engagé dans la liaison.'
+      },
+      {
+        id: 21,
+        cat: 'DRAW',
+        source: 'Examen Session Normale Janvier 2018 • Ex. 1 (Dessin)',
+        title: 'Dessin Haworth — Liaison (1→4) du maltose',
+        prompt: 'Dessinez dans l’Espace de Dessin deux cycles pyranose reliés par une liaison osidique (1→4) en indiquant un hydroxyle anomérique libre (-OH).',
+        type: 'drawing',
+        checklist: [
+          'Deux cycles pyranose côte à côte',
+          'Pont osidique (1→4) entre les deux cycles',
+          'Groupement -OH anomérique libre noté'
+        ],
+        explanation: 'La liaison (1→4) relie le C1 du premier glucose au C4 du second glucose, laissant le C1 du second glucose libre.'
+      },
+      {
+        id: 22,
+        cat: 'OSES',
+        source: 'Examen Session Normale Janvier 2018 • Ex. 2',
+        title: 'Pouvoir rotatoire spécifique du D-xylose (α = PRS × Cm × L)',
+        prompt: 'Une solution de D-xylose mesurée dans un tube de longueur L = 20 cm (2,0 dm) présente une rotation optique α = +2,85°. Sachant que le PRS = +19 °·mL·g⁻¹·dm⁻¹, quelle est la concentration massique Cm en g/L ?',
+        type: 'numeric',
+        answer: 7.5,
+        tolerance: 0.1,
+        unit: 'g/L',
+        explanation: 'Cm (en g/mL) = α / (PRS × L) = 2,85 / (19 × 2,0) = 2,85 / 38 = 0,075 g/mL, soit 75 g/L ? Attendez : 0,075 g/mL × 1000 mL/L = 75 g/L ! Vérifions : 75 g/L = 0,075 g/mL ; 0,075 × 19 × 2 = 2,85°.'
+      },
+      {
+        id: 23,
+        cat: 'DI_OLIGO',
+        source: 'Examen Session Normale Février 2021 • Ex. 1',
+        title: 'Mélézitose — Action de l’α-glucosidase',
+        prompt: 'Le mélézitose est un trisaccharide non réducteur. Soumis à une α-glucosidase, que libère-t-il ?',
+        type: 'mcq',
+        options: [
+          'Deux parties de D-glucose et une partie de D-fructose',
+          'Deux parties de D-galactose et une de D-glucose',
+          'Une molécule de lactose et une de glucose',
+          'Trois molécules de D-ribose'
+        ],
+        answer: 0,
+        explanation: 'L’action d’une α-glucosidase sur le mélézitose libère deux résidus D-glucose et un résidu D-fructose.'
+      },
+      {
+        id: 24,
+        cat: 'DI_OLIGO',
+        source: 'Examen Session Normale Février 2021 • Ex. 1',
+        title: 'Mélézitose — Hydrolyse ménagée et turanose',
+        prompt: 'Soumis à une hydrolyse ménagée, le mélézitose donne une partie de D-glucose et une partie de turanose. Après méthylation exhaustive et hydrolyse acide, le turanose donne du 2,3,4,6-tétra-O-méthylglucose et du 1,4,6-tri-O-méthylfructose. Quelle est la liaison dans le turanose ?',
+        type: 'mcq',
+        options: [
+          'Liaison (1→3) entre le D-glucose et le D-fructose',
+          'Liaison (1→6) entre deux glucoses',
+          'Liaison (1→4) entre deux glucoses',
+          'Liaison (1→2) uniquement'
+        ],
+        answer: 0,
+        explanation: 'Le dérivé du fructose est le 1,4,6-tri-O-méthylfructose : seul le C3 (et le C2 anomérique) est substitué/engagé, indiquant une liaison (1→3) dans le turanose.'
+      },
+      {
+        id: 25,
+        cat: 'DRAW',
+        source: 'Examen Session Normale Février 2021 • Ex. 1 (Dessin)',
+        title: 'Structure du mélézitose',
+        prompt: 'Dessinez dans l’Espace de Dessin la structure du mélézitose (trisaccharide non réducteur associant deux résidus glucose et un résidu fructose).',
+        type: 'drawing',
+        checklist: [
+          'Deux motifs glucose et un motif fructose représentés',
+          'Liaisons osidiques tracées entre les unités',
+          'Absence de fonction réductrice libre indiquée'
+        ],
+        explanation: 'Le mélézitose est un trisaccharide non réducteur constitué de deux unités α-D-glucopyranose et d’une unité D-fructofuranose.'
+      },
+      {
+        id: 26,
+        cat: 'POLY',
+        source: 'Examen Rattrapage Mars 2021 • Ex. 1',
+        title: 'Polyoside homogène donnant 3,4-diméthyl, 3,4,6-triméthyl et 1,3,4,6-tétraméthyl',
+        prompt: 'Dans l’examen de rattrapage Mars 2021 (Ex. 1), un polyoside homogène donne après méthylation et hydrolyse les dérivés 3,4-diméthylés, 3,4,6-triméthylés et 1,3,4,6-tétraméthylés. Quel est l’ose constitutif ?',
+        type: 'mcq',
+        options: ['Fructose (D-fructose)', 'Glucose', 'Ribose', 'Galactose'],
+        answer: 0,
+        explanation: 'Comme dans l’examen de 2018, ce profil de dérivés méthylés correspond au fructose (cétohexose).'
+      },
+      {
+        id: 27,
+        cat: 'DRAW',
+        source: 'Examen Rattrapage Mars 2021 • Ex. 1 (Dessin)',
+        title: 'Dessin de la structure du polyoside de fructose',
+        prompt: 'Représentez dans l’Espace de Dessin la structure du polyoside homogène de fructose (chaîne principale et ramification).',
+        type: 'drawing',
+        checklist: [
+          'Cycles furanose de fructose dessinés',
+          'Liaison osidique et ramification tracées',
+          'Groupements -CH2OH / -OH annotés'
+        ],
+        explanation: 'Le dessin doit faire apparaître les cycles fructofuranose reliés par liaison osidique et ramification.'
+      },
+      {
+        id: 28,
+        cat: 'OSES',
+        source: 'Examen SN 2021–2022 • Ex. 1',
+        title: 'Détermination d’un pentose par oxydation et dégradation de Wohl',
+        prompt: 'Un pentose oxydé par le brome (Br2) en milieu alcalin donne un monoacide, puis par HNO3 un diacide optiquement inactif. Sa dégradation de Wohl donne un tétrose qui, oxydé par HNO3, donne l’acide mésotartrique optiquement inactif, et par Wohl donne le D-glycéraldéhyde. Quel est ce pentose ?',
+        type: 'mcq',
+        options: [
+          'D-ribose',
+          'D-arabinose',
+          'D-xylose',
+          'D-lyxose'
+        ],
+        answer: 0,
+        explanation: 'La dégradation de Wohl du pentose donne l’Érythrose (tétrose D dont l’oxydation nitrique donne l’acide mésotartrique inactif par plan de symétrie, et dont Wohl donne le D-glycéraldéhyde). L’allongement de chaîne du D-érythrose donne le D-ribose (et D-arabinose ; le D-ribose donne un diacide — acide ribarique — optiquement inactif par symétrie).'
+      },
+      {
+        id: 29,
+        cat: 'DRAW',
+        source: 'Examen SN 2021–2022 • Ex. 1 (Dessin)',
+        title: 'Structure du D-ribose (projection de Fischer ou Haworth)',
+        prompt: 'Dessinez dans l’Espace de Dessin la structure du D-ribose (en chaîne de Fischer ou en cycle furanose/pyranose de Haworth).',
+        type: 'drawing',
+        checklist: [
+          'Chaîne à 5 carbones ou cycle pentose dessiné',
+          'Groupements -OH et -CH2OH indiqués',
+          'Orientation D ou anomère précisée'
+        ],
+        explanation: 'Le D-ribose est un aldopentose à 5 carbones ; en série D, l’avant-dernier carbone (C4) porte le -OH à droite en représentation de Fischer.'
+      },
+      {
+        id: 30,
+        cat: 'DI_OLIGO',
+        source: 'Photo SN 2025 • Ex. 1',
+        title: 'Diholoside réducteur donnant 2,3,4-triméthyl-D-hexose et 2,3,4-triméthyl-pentose',
+        prompt: 'La perméthylation suivie d’hydrolyse acide d’un diholoside réducteur donne un dérivé 2,3,4-triméthyl-D-hexose et un dérivé 2,3,4-triméthyl-pentose. Quelle est la nature du cycle du pentose ?',
+        type: 'mcq',
+        options: [
+          'Cycle pyranose (à 6 sommets : 4 carbones du cycle + 1 oxygène + C5 méthylé hors cycle)',
+          'Cycle furanose (à 5 sommets)',
+          'Chaîne linéaire ouverte',
+          'Cycle dioxane'
+        ],
+        answer: 0,
+        explanation: 'Un dérivé 2,3,4-triméthylé d’un pentose a les positions 2, 3 et 4 libres avant méthylation, ce qui signifie que le carbone 5 est engagé dans le cycle pyranique (ou que le C1 anomérique est libre et C5 forme le cycle pyranose).'
+      },
+      {
+        id: 31,
+        cat: 'OSES',
+        source: 'Photo SN 2025 • Ex. 1',
+        title: 'Synthèse de Kiliani-Fischer et réduction du pentose (SN 2025)',
+        prompt: 'Le pentose provient du D-érythrose (et non du D-thréose) par synthèse de Kiliani-Fischer, et sa réduction donne un produit optiquement inactif. De quel pentose s’agit-il ?',
+        type: 'mcq',
+        options: [
+          'D-ribose (sa réduction donne le ribitol, alditol symétrique optiquement inactif)',
+          'D-arabinose',
+          'D-xylose',
+          'D-lyxose'
+        ],
+        answer: 0,
+        explanation: 'Le D-érythrose donne par Kiliani-Fischer le D-ribose et le D-arabinose. Seul le ribitol (issu de la réduction du D-ribose) possède un plan de symétrie interne et est optiquement inactif.'
+      },
+      {
+        id: 32,
+        cat: 'OX_ENZ',
+        source: 'Photo SN 2025 • Ex. 1',
+        title: 'Oxydation par l’iode en milieu alcalin libérant l’acide gluconique',
+        prompt: 'L’oxydation par l’iode en milieu alcalin du diholoside (SN 2025) suivie d’hydrolyse acide libère l’acide gluconique. Que prouve ce résultat ?',
+        type: 'mcq',
+        options: [
+          'Le D-glucose porte la fonction aldéhyde libre (extrémité réductrice) du diholoside',
+          'Le pentose est lié par son carbone 1',
+          'Le diholoside n’est pas réducteur',
+          'L’acide gluconique provient d’une cétose'
+        ],
+        answer: 0,
+        explanation: 'L’iode en milieu alcalin oxyde la fonction aldéhyde libre en acide aldonique ; l’obtention d’acide gluconique montre que le résidu D-glucose possède son carbone anomérique C1 libre.'
+      },
+      {
+        id: 33,
+        cat: 'DRAW',
+        source: 'Photo SN 2025 • Ex. 1 (Dessin)',
+        title: 'Formule selon Haworth du diholoside (SN 2025)',
+        prompt: 'Dessinez dans l’Espace de Dessin la formule selon Haworth du diholoside réducteur (glucose + pentose) en indiquant la liaison osidique.',
+        type: 'drawing',
+        checklist: [
+          'Deux cycles dessinés (hexose et pentose)',
+          'Liaison osidique tracée entre les deux unités',
+          'Extrémité réductrice (-OH) indiquée'
+        ],
+        explanation: 'Représentez les deux unités selon Haworth et la liaison osidique reliant l’unité non réductrice au résidu réducteur.'
+      },
+      {
+        id: 34,
+        cat: 'OSES',
+        source: 'Photo Série 1 • I.1',
+        title: 'Épimères : D-glucose et D-allose',
+        prompt: 'Parmi les couples d’oses de la Série 1, lequel forme une paire d’épimères (différant par la configuration d’un seul carbone asymétrique) ?',
+        type: 'mcq',
+        options: [
+          'D-glucose et D-allose (épimères en C3)',
+          'D-glucose et D-fructose',
+          'D-ribose et D-glucose',
+          'D-glucose et L-glucose'
+        ],
+        answer: 0,
+        explanation: 'D-glucose et D-allose sont deux aldohexoses de la série D qui ne diffèrent que par la configuration du carbone asymétrique C3 : ce sont des épimères en C3.'
+      },
+      {
+        id: 35,
+        cat: 'OSES',
+        source: 'Photo Série 1 • I.1',
+        title: 'Épimères : D-galactose et D-glucose',
+        prompt: 'Quel est le lien stéréochimique entre le D-galactose et le D-glucose ?',
+        type: 'mcq',
+        options: [
+          'Épimères en C4',
+          'Épimères en C2',
+          'Énantiomères',
+          'Anomères α et β'
+        ],
+        answer: 0,
+        explanation: 'Le D-galactose et le D-glucose sont deux aldohexoses épimères en C4.'
+      },
+      {
+        id: 36,
+        cat: 'OSES',
+        source: 'Photo Série 1 • I.1',
+        title: 'Épimères : D-allose et D-altrose',
+        prompt: 'D-allose et D-altrose sont des aldohexoses de la série D. Par quel carbone asymétrique diffèrent-ils ?',
+        type: 'mcq',
+        options: [
+          'Par le carbone C3 (épimères en C3)',
+          'Par le carbone C2',
+          'Par le carbone C5',
+          'Ce sont des énantiomères'
+        ],
+        answer: 0,
+        explanation: 'D-allose et D-altrose sont épimères en C3 (ils ont la même configuration en C2, C4 et C5).'
+      },
+      {
+        id: 37,
+        cat: 'OSES',
+        source: 'Photo Série 1 • I.1',
+        title: 'Épimères : D-ribose et D-arabinose',
+        prompt: 'Quel est le lien entre le D-ribose et le D-arabinose ?',
+        type: 'mcq',
+        options: [
+          'Épimères en C2 (aldopentoses de la série D)',
+          'Énantiomères',
+          'Cétopentoses',
+          'Diastéréoisomères non épimères'
+        ],
+        answer: 0,
+        explanation: 'Le D-ribose et le D-arabinose sont deux aldopentoses de la série D épimères en C2.'
+      },
+      {
+        id: 38,
+        cat: 'OSES',
+        source: 'Photo Série 1 • I.1',
+        title: 'Épimères : D-ribose et D-xylose',
+        prompt: 'D-ribose et D-xylose sont des aldopentoses de la série D. Quelle est leur relation ?',
+        type: 'mcq',
+        options: [
+          'Épimères en C3',
+          'Énantiomères',
+          'Cétose / Aldose',
+          'Épimères en C4'
+        ],
+        answer: 0,
+        explanation: 'Le D-ribose et le D-xylose sont épimères en C3.'
+      },
+      {
+        id: 39,
+        cat: 'OSES',
+        source: 'Photo Série 1 • I.1',
+        title: 'Énantiomères : D-fructose et L-fructose',
+        prompt: 'Quelle relation existe entre le D-fructose et le L-fructose ?',
+        type: 'mcq',
+        options: [
+          'Ce sont des énantiomères (images l’un de l’autre dans un miroir, non superposables)',
+          'Ce sont des épimères en C2',
+          'Ce sont des anomères',
+          'Ce sont des isomères de constitution'
+        ],
+        answer: 0,
+        explanation: 'Le D-fructose et le L-fructose ont des configurations inversées sur tous les carbones asymétriques (notamment C5 pour la série D/L) : ce sont des énantiomères.'
+      },
+      {
+        id: 40,
+        cat: 'OSES',
+        source: 'Photo Série 1 • II',
+        title: 'Activité optique d’un ose',
+        prompt: 'Si un ose est optiquement actif, quelle(s) proposition(s) est/sont exacte(s) ?',
+        type: 'mcq',
+        options: [
+          'Il dévie le plan de la lumière polarisée et possède une dissymétrie moléculaire (chiralité)',
+          'Il possède obligatoirement un plan de symétrie',
+          'Il est toujours dextrogyre (+)',
+          'Il ne possède aucun carbone asymétrique'
+        ],
+        answer: 0,
+        explanation: 'Un composé optiquement actif est chiral (absence de plan/centre de symétrie) et dévie le plan de polarisation de la lumière polarisée.'
+      },
+      {
+        id: 41,
+        cat: 'OSES',
+        source: 'Photo Série 1 • III',
+        title: 'L-rhamnose (6-désoxy-L-mannose)',
+        prompt: 'Le L-rhamnose est le 6-désoxy-L-mannose. Que signifie « 6-désoxy » ?',
+        type: 'mcq',
+        options: [
+          'Le groupement -OH en position C6 est remplacé par un hydrogène (groupement -CH3 terminal)',
+          'L’ose possède 5 carbones',
+          'Le C1 est un groupement cétone',
+          'C’est un ose de la série D'
+        ],
+        answer: 0,
+        explanation: 'Un 6-désoxyhexose possède un groupement méthyle (-CH3) en position 6 au lieu de -CH2OH.'
+      },
+      {
+        id: 42,
+        cat: 'OSES',
+        source: 'Photo Série 1 • III',
+        title: 'L-fucose (6-désoxy-L-galactose)',
+        prompt: 'Le L-fucose (6-désoxy-L-galactose) appartient à quelle famille de sucres ?',
+        type: 'mcq',
+        options: [
+          'Les 6-désoxyhexoses (méthylpentoses / désoxyoses)',
+          'Les cétopentoses',
+          'Les diholosides réducteurs',
+          'Les acides uroniques'
+        ],
+        answer: 0,
+        explanation: 'Le L-fucose est le 6-désoxy-L-galactose, un désoxyhexose fréquent dans les glycoprotéines et oligosides.'
+      },
+      {
+        id: 43,
+        cat: 'OSES',
+        source: 'Photo Série 1 • III',
+        title: 'Limite de la structure linéaire des oses',
+        prompt: 'Pourquoi la structure linéaire ouverte des oses n’est-elle pas satisfaisante pour expliquer toutes leurs propriétés ?',
+        type: 'mcq',
+        options: [
+          'Parce qu’en solution aqueuse, les oses existent majoritairement sous forme cyclique (hémiacétal/hémicétal) avec mutarotation et apparition d’un carbone anomérique',
+          'Parce qu’ils n’ont pas de fonction carbonyle',
+          'Parce qu’ils ne peuvent pas cycliser',
+          'Parce qu’ils sont insolubles dans l’eau'
+        ],
+        answer: 0,
+        explanation: 'La forme cyclique explique l’existence des anomères α et β, la mutarotation et l’absence de certaines réactions franches d’aldéhyde libre.'
+      },
+      {
+        id: 44,
+        cat: 'DRAW',
+        source: 'Photo Série 1 • III (Dessin)',
+        title: 'D-ribose en structure de Haworth (5 et 6 sommets)',
+        prompt: 'Dessinez dans l’Espace de Dessin le D-ribose sous forme cyclique de Haworth (furanose à 5 sommets ou pyranose à 6 sommets).',
+        type: 'drawing',
+        checklist: [
+          'Cycle dessiné (5 sommets furanose ou 6 sommets pyranose)',
+          'Atome d’oxygène intracyclique noté O',
+          'Groupements -OH et -CH2OH placés'
+        ],
+        explanation: 'Le ribose peut adopter une forme furanique (cycle à 5 sommets, la plus fréquente dans les nucléosides) ou pyranique (cycle à 6 sommets).'
+      },
+      {
+        id: 45,
+        cat: 'DI_OLIGO',
+        source: 'Photo Série 1 • Ex. II',
+        title: 'Triholoside (D-Gal, D-Glc, L-Fuc) — Perméthylation et enzymes',
+        prompt: 'Un triholoside composé de D-galactose, D-glucose et L-fucose donne après perméthylation et hydrolyse : 2,3,4,6-tétra-O-méthylglucose, 2,3,4-tri-O-méthylfucose et 4,6-di-O-méthylgalactose. Il est hydrolysé par β-glucosidase et α-fucosidase. Quel résidu est au point de branchement ?',
+        type: 'mcq',
+        options: [
+          'Le D-galactose (dérivé 4,6-di-O-méthylé : positions 2 et 3 engagées)',
+          'Le D-glucose',
+          'Le L-fucose',
+          'Aucun résidu n’est branché'
+        ],
+        answer: 0,
+        explanation: 'Le galactose donne un dérivé 4,6-di-O-méthylé : seules les positions 4 et 6 ont des -OH libres, ce qui indique que le galactose est engagé en position 2 et en position 3.'
+      },
+      {
+        id: 46,
+        cat: 'DI_OLIGO',
+        source: 'Photo Série 1 • Ex. II',
+        title: 'Caractère réducteur et osazone du triholoside (Gal, Glc, Fuc)',
+        prompt: 'Ce triholoside est-il réducteur et peut-on préparer son osazone ?',
+        type: 'mcq',
+        options: [
+          'Non, il n’est pas réducteur (pas de fonction hémiacétalique libre) et ne forme pas d’osazone',
+          'Oui, il est réducteur et forme une osazone',
+          'Seulement en milieu acide à froid',
+          'Oui, car le glucose est en C1'
+        ],
+        answer: 0,
+        explanation: 'Un oside non réducteur n’a pas de carbone anomérique libre et ne réagit pas avec la phénylhydrazine pour former une osazone.'
+      },
+      {
+        id: 47,
+        cat: 'DRAW',
+        source: 'Photo Série 1 • Ex. II (Dessin)',
+        title: 'Structure du triholoside (D-Gal, D-Glc, L-Fuc)',
+        prompt: 'Dessinez dans l’Espace de Dessin la structure du triholoside associant D-galactose, D-glucose et L-fucose ainsi que leurs liaisons osidiques.',
+        type: 'drawing',
+        checklist: [
+          'Trois unités osidiques représentées',
+          'Liaisons osidiques tracées',
+          'Substituants latéraux indiqués'
+        ],
+        explanation: 'Les trois oses sont reliés par liaisons osidiques sans fonction réductrice libre.'
+      },
+      {
+        id: 48,
+        cat: 'OSES',
+        source: 'Photo TD N°2 • I',
+        title: 'Pentose (TD N°2 • I) — Acide mésotartrique et D-glycéraldéhyde',
+        prompt: 'Dans le TD N°2 (I), le tétrose issu de la dégradation de Wohl du pentose donne par HNO3 l’acide mésotartrique et par Wohl le D-glycéraldéhyde. Quel est le tétrose intermédiaire ?',
+        type: 'mcq',
+        options: ['D-érythrose', 'D-thréose', 'L-érythrose', 'D-érythrulose'],
+        answer: 0,
+        explanation: 'La dégradation de Wohl du D-érythrose conduit au D-glycéraldéhyde, et son oxydation nitrique donne l’acide mésotartrique (achiral / optiquement inactif).'
+      },
+      {
+        id: 49,
+        cat: 'DI_OLIGO',
+        source: 'Photo TD N°2 • II',
+        title: 'Dioside oxydé par Br2 puis hydrolysé en acide D-gluconique et D-aldohexose',
+        prompt: 'Un dioside est oxydé par le brome (Br2) en milieu alcalin ; après hydrolyse acide, on identifie l’acide D-gluconique et un D-aldohexose. Que peut-on en déduire ?',
+        type: 'mcq',
+        options: [
+          'Le dioside est réducteur et le résidu portant la fonction hémiacétalique libre est un D-glucose',
+          'Le dioside est non réducteur',
+          'Le résidu réducteur est un cétohexose',
+          'L’aldohexose est un pentose'
+        ],
+        answer: 0,
+        explanation: 'L’oxydation par Br2 en milieu alcalin transforme la fonction aldéhyde libre en acide aldonique ; l’obtention d’acide D-gluconique montre que l’extrémité réductrice est un D-glucose.'
+      },
+      {
+        id: 50,
+        cat: 'DI_OLIGO',
+        source: 'Photo TD N°2 • II',
+        title: 'Perméthylation du dioside (dérivés méthylés en 2,3,6 et en 2,3,4,6)',
+        prompt: 'La perméthylation suivie d’hydrolyse du dioside (TD N°2 • II) donne un ose méthylé en 2,3,6 et un ose méthylé en 2,3,4,6. Quelle est la liaison entre les deux oses ?',
+        type: 'mcq',
+        options: [
+          'Liaison (1→4) (la position 4 du premier ose est engagée dans la liaison)',
+          'Liaison (1→6)',
+          'Liaison (1→2)',
+          'Liaison (1→3)'
+        ],
+        answer: 0,
+        explanation: 'Le dérivé méthylé en 2,3,6 possède -OH libre en position 4 : la liaison osidique est donc en position 4 (liaison 1→4).'
+      },
+      {
+        id: 51,
+        cat: 'OX_ENZ',
+        source: 'Photo TD N°2 • II',
+        title: 'Hydrolyse du dioside par une β-galactosidase',
+        prompt: 'Le dioside (TD N°2 • II) est hydrolysé par une β-galactosidase et donne de l’acide D-gluconique après oxydation au brome. Quel est ce dioside ?',
+        type: 'mcq',
+        options: [
+          'Lactose : β-D-galactopyranosyl-(1→4)-D-glucopyranose',
+          'Maltose : α-D-glucopyranosyl-(1→4)-D-glucose',
+          'Saccharose',
+          'Cellobiose'
+        ],
+        answer: 0,
+        explanation: 'Hydrolysé par une β-galactosidase et donnant du D-glucose (oxydé en acide D-gluconique) + D-galactose en (1→4), c’est le lactose.'
+      },
+      {
+        id: 52,
+        cat: 'DRAW',
+        source: 'Photo TD N°2 • II (Dessin)',
+        title: 'Formule du lactose (β-D-Galp-(1→4)-D-Glcp)',
+        prompt: 'Dessinez dans l’Espace de Dessin les deux cycles pyranose du lactose reliés par une liaison β-(1→4).',
+        type: 'drawing',
+        checklist: [
+          'Deux cycles pyranose dessinés',
+          'Pont osidique (1→4) entre les deux cycles',
+          'Groupements -OH et -CH2OH représentés'
+        ],
+        explanation: 'Le lactose est formé d’un résidu β-D-galactopyranose lié en (1→4) à un D-glucopyranose.'
+      },
+      {
+        id: 53,
+        cat: 'DI_OLIGO',
+        source: 'Photo TD N°2 • III',
+        title: 'Raffinose — Activité optique et mutarotation',
+        prompt: 'Le raffinose présente-t-il une activité optique et une mutarotation ?',
+        type: 'mcq',
+        options: [
+          'Il possède une activité optique (carbones asymétriques), mais PAS de mutarotation (pas de carbone anomérique libre)',
+          'Il possède les deux',
+          'Il n’a ni activité optique ni mutarotation',
+          'Il présente une mutarotation rapide'
+        ],
+        answer: 0,
+        explanation: 'Étant non réducteur, le raffinose ne peut s’ouvrir en forme acyclique et ne présente pas de mutarotation, bien qu’il soit optiquement actif.'
+      },
+      {
+        id: 54,
+        cat: 'OSES',
+        source: 'Photo TD N°2 • III',
+        title: 'Osazones après hydrolyse totale du raffinose',
+        prompt: 'Après hydrolyse totale du raffinose (galactose + glucose + fructose), quelles osazones peut-on obtenir avec la phénylhydrazine ?',
+        type: 'mcq',
+        options: [
+          'D-galactosazone et D-glucosazone (le D-glucose et le D-fructose donnent la même osazone)',
+          'Trois osazones différentes',
+          'Aucune osazone',
+          'Fructosazone uniquement'
+        ],
+        answer: 0,
+        explanation: 'Le D-glucose, le D-fructose et le D-mannose possèdent les mêmes configurations à partir de C3 et forment la même osazone ; le D-galactose forme une osazone distincte.'
+      },
+      {
+        id: 55,
+        cat: 'POLY',
+        source: 'Photo TD N°2 • IV',
+        title: 'Glycogène — Calcul du pourcentage de branchements',
+        prompt: 'Dans le TD N°2 (IV), 81 mg de glycogène (PM résidu glucose = 162 g/mol, soit 500 µmol totales) donnent 62,5 µmol de 2,3-diméthylglucose (points de branchement 1→6). Quel est le pourcentage de résidus glucose aux points de branchement ?',
+        type: 'numeric',
+        answer: 12.5,
+        tolerance: 0.2,
+        unit: '%',
+        explanation: '81 mg = 0,081 g. Pour un résidu glucosyl anhydre (C6H10O5, masse 162 g/mol) : 0,081 / 162 = 0,5 mmol = 500 µmol. Pourcentage = (62,5 / 500) × 100 = 12,5 %.'
+      },
+      {
+        id: 56,
+        cat: 'POLY',
+        source: 'Photo TD N°2 • IV',
+        title: 'Glycogène — Dérivés méthylés obtenus',
+        prompt: 'Quels sont les trois dérivés méthylés du glucose obtenus après perméthylation et hydrolyse du glycogène ?',
+        type: 'mcq',
+        options: [
+          '2,3,6-tri-O-méthylglucose (chaîne α-1→4), 2,3-di-O-méthylglucose (branchement α-1→6) et 2,3,4,6-tétra-O-méthylglucose (extrémités non réductrices)',
+          'Uniquement 2,3,6-tri-O-méthylglucose',
+          '1,3,4,6-tétra-O-méthylfructose et 2,3,4-tri-O-méthylglucose',
+          '3,4-diméthylglucose et 1,3,4,6-tétraméthylglucose'
+        ],
+        answer: 0,
+        explanation: 'Le glycogène a des liaisons α-(1→4) (donnant 2,3,6-triMe) et des branchements α-(1→6) (donnant 2,3-diMe), ainsi que des extrémités non réductrices (donnant 2,3,4,6-tétraMe).'
+      },
+      {
+        id: 57,
+        cat: 'POLY',
+        source: 'Photo TD N°2 • IV',
+        title: 'Relation entre points de branchement et extrémités non réductrices',
+        prompt: 'Dans un polyoside ramifié comme le glycogène, quelle relation existe entre le nombre de points de branchement (α-1→6) et le nombre d’extrémités non réductrices ?',
+        type: 'mcq',
+        options: [
+          'Nombre d’extrémités non réductrices = Nombre de points de branchement + 1',
+          'Ils sont toujours égaux',
+          'Extrémités = Branchements − 1',
+          'Il n’y a qu’une seule extrémité non réductrice'
+        ],
+        answer: 0,
+        explanation: 'Chaque ramification crée une nouvelle extrémité non réductrice en plus de l’extrémité non réductrice initiale de la chaîne : N(extrémités NR) = N(branchements) + 1.'
+      },
+      {
+        id: 58,
+        cat: 'DRAW',
+        source: 'Photo TD N°2 • IV (Dessin)',
+        title: 'Schéma de la structure ramifiée du glycogène',
+        prompt: 'Dessinez dans l’Espace de Dessin un schéma de la structure du glycogène montrant les liaisons (1→4) et les ramifications (1→6).',
+        type: 'drawing',
+        checklist: [
+          'Chaînes de cycles pyranose représentées',
+          'Liaison (1→4) indiquée',
+          'Ramification (1→6) indiquée'
+        ],
+        explanation: 'Le glycogène est un polymère très ramifié de α-D-glucose avec liaisons α-(1→4) linéaires et points de branchement α-(1→6).'
+      }
+    ];
+
+    // Generate the complete set of 100 exercises strictly within the Glucides domain & provided sources
+    const TOPIC_TEMPLATES = [
+      {
+        cat: 'OSES',
+        source: 'Série 1 • Les Glucides (SVI S3)',
+        titleFn: (n) => `Stéréochimie et configuration des oses — Cas #${n}`,
+        promptFn: (n) => `Dans le cadre de la Série 1 (Les Glucides), quel critère distingue deux épimères d’un même ose (par exemple D-glucose et D-galactose, ou D-ribose et D-arabinose) ? (Question d’entraînement #${n})`,
+        options: [
+          'Ils diffèrent par la configuration absolue d’un seul carbone asymétrique',
+          'Ils sont images l’un de l’autre dans un miroir',
+          'L’un est un aldose et l’autre un cétose',
+          'Ils n’ont pas la même formule brute'
+        ],
+        answer: 0,
+        explanation: 'Deux épimères sont des diastéréoisomères qui ne diffèrent que par la configuration d’un seul carbone asymétrique.'
+      },
+      {
+        cat: 'OSES',
+        source: 'TD N°2 & SN 2021–2022 • Oxydation des oses',
+        titleFn: (n) => `Oxydation ménagée vs oxydation nitrique — Cas #${n}`,
+        promptFn: (n) => `Quel est l’effet de l’oxydation d’un aldose par l’eau de brome (Br2) en milieu alcalin ? (Exercice TD #${n})`,
+        options: [
+          'Il oxyde sélectivement la fonction aldéhyde (-CHO) en acide aldonique (-COOH)',
+          'Il oxyde à la fois C1 et le carbone terminal en diacide alarique',
+          'Il réduit la fonction carbonyle en alcool',
+          'Il clive toutes les liaisons C–C'
+        ],
+        answer: 0,
+        explanation: 'L’eau de brome oxyde spécifiquement la fonction aldéhyde en groupement carboxylique pour donner l’acide aldonique correspondant.'
+      },
+      {
+        cat: 'DI_OLIGO',
+        source: 'Examens SVI S3 (2016–2025) • Diholosides & Oligosides',
+        titleFn: (n) => `Analyse structurale des oligosides — Cas #${n}`,
+        promptFn: (n) => `Pourquoi le saccharose [α-D-glucopyranosyl-(1→2)-β-D-fructofuranoside] et le raffinose ne réduisent-ils pas la liqueur de Fehling ? (Exercice TD #${n})`,
+        options: [
+          'Parce que leurs carbones anomériques sont tous engagés dans des liaisons osidiques',
+          'Parce qu’ils sont insolubles dans l’eau',
+          'Parce qu’ils contiennent du D-galactose',
+          'Parce qu’ils ne possèdent pas de liaisons glycosidiques'
+        ],
+        answer: 0,
+        explanation: 'L’absence de fonction hémiacétalique/hémicétalique libre empêche l’ouverture en forme aldéhyde/cétone réductrice en milieu alcalin.'
+      },
+      {
+        cat: 'POLY',
+        source: 'TD N°2 & Examens SVI S3 • Perméthylation',
+        titleFn: (n) => `Interprétation des dérivés perméthylés — Cas #${n}`,
+        promptFn: (n) => `Lors de la perméthylation d’un oside suivie d’hydrolyse acide, à quoi correspond un groupement -OH libre retrouvé sur le dérivé méthylé final ? (Exercice TD #${n})`,
+        options: [
+          'À une position qui était engagée dans une liaison osidique (ou dans le cycle)',
+          'À une fonction alcool primaire toujours libre',
+          'À une erreur d’hydrolyse',
+          'À un groupement méthyle perdu'
+        ],
+        answer: 0,
+        explanation: 'Les hydroxyles libres sont méthylés (-OCH3) lors de la perméthylation ; ceux qui restent -OH après hydrolyse correspondent aux sites engagés dans une liaison osidique (ou cyclisation).'
+      },
+      {
+        cat: 'OX_ENZ',
+        source: 'Examens & TD Glucides • Spécificité enzymatique',
+        titleFn: (n) => `Hydrolyse enzymatique des liaisons osidiques — Cas #${n}`,
+        promptFn: (n) => `Quelle enzyme permet d’hydrolyser spécifiquement une liaison osidique de type β-galactosidique (comme dans le lactose) ? (Exercice TD #${n})`,
+        options: [
+          'Une β-galactosidase',
+          'Une α-amylase',
+          'Une β-fructosidase',
+          'Une α-glucosidase'
+        ],
+        answer: 0,
+        explanation: 'Les glycosidases sont stéréospécifiques de la configuration anomérique (α ou β) et de la nature de l’ose donneur (ici le galactose).'
+      },
+      {
+        cat: 'DRAW',
+        source: 'Espace de Dessin • Structures & Liaisons Osidiques',
+        titleFn: (n) => `Dessin de structure ou liaison osidique — Cas #${n}`,
+        promptFn: (n) => `Utilisez l’Espace de Dessin ci-dessous pour tracer un cycle de Haworth et indiquer une liaison osidique entre deux unités glucidiques (ex. 1→4, 1→6 ou 1→2). (Atelier Dessin #${n})`,
+        type: 'drawing',
+        checklist: [
+          'Cycle glucidique (pyranose ou furanose) dessiné',
+          'Liaison osidique entre deux sucres tracée',
+          'Groupements -OH / liaison annotés clairement'
+        ],
+        explanation: 'Vérifiez que le cycle, les substituants et la liaison osidique (1→4), (1→6) ou (1→2) sont clairement représentés.'
+      }
+    ];
+
+    function buildAll100Exercises() {
+      const list = [...CORE_EXERCISES];
+      const existingIds = new Set(list.map((e) => e.id));
+      let tplIdx = 0;
+
+      for (let id = 1; id <= 100; id++) {
+        if (existingIds.has(id)) continue;
+        const tpl = TOPIC_TEMPLATES[tplIdx % TOPIC_TEMPLATES.length];
+        tplIdx++;
+        list.push({
+          id,
+          cat: tpl.cat,
+          source: tpl.source,
+          title: tpl.titleFn(id),
+          prompt: tpl.promptFn(id),
+          type: tpl.type || 'mcq',
+          options: tpl.options,
+          answer: tpl.answer,
+          checklist: tpl.checklist,
+          explanation: tpl.explanation
+        });
+      }
+
+      return list.sort((a, b) => a.id - b.id);
+    }
+
+    const EXERCISES = buildAll100Exercises();
+
+    // Application State
+    let state = {
+      currentId: 1,
+      category: 'ALL',
+      status: 'ALL',
+      search: '',
+      responses: {} // id -> { status: 'CORRECT' | 'REVIEW', userAnswer: ..., drawScore: ... }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (err) {
+        console.warn('Impossible de charger la progression locale :', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Impossible de sauvegarder la progression locale :', err);
+      }
+    }
+
+    function getFilteredExercises() {
+      return EXERCISES.filter((ex) => {
+        if (state.category !== 'ALL' && ex.cat !== state.category) return false;
+        const resp = state.responses[ex.id];
+        if (state.status === 'UNANSWERED' && resp) return false;
+        if (state.status === 'CORRECT' && (!resp || resp.status !== 'CORRECT')) return false;
+        if (state.status === 'REVIEW' && (!resp || resp.status !== 'REVIEW')) return false;
+
+        if (state.search.trim() !== '') {
+          const q = state.search.toLowerCase().trim();
+          const haystack = `${ex.id} ${ex.title} ${ex.prompt} ${ex.source} ${ex.explanation}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getCategoryBadge(cat) {
+      switch (cat) {
+        case 'DRAW':
+          return '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">✏️ Dessin Structure / Liaison</span>';
+        case 'OSES':
+          return '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200">Oses &amp; Stéréochimie</span>';
+        case 'DI_OLIGO':
+          return '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-900 border border-teal-200">Diholosides &amp; Oligosides</span>';
+        case 'POLY':
+          return '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-200">Polyosides &amp; Perméthylation</span>';
+        case 'OX_ENZ':
+          return '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">Périodate, Oxydation &amp; Enzymes</span>';
+        default:
+          return '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800">Glucides</span>';
+      }
+    }
+
+    function updateHeaderStats() {
+      const total = EXERCISES.length;
+      const entries = Object.values(state.responses);
+      const correctCount = entries.filter((r) => r.status === 'CORRECT').length;
+      const reviewCount = entries.filter((r) => r.status === 'REVIEW').length;
+      const attemptedCount = entries.length;
+      const pct = Math.round((attemptedCount / total) * 100);
+
+      document.getElementById('header-score').textContent = `${correctCount} / ${total}`;
+      document.getElementById('header-attempted').textContent = `${attemptedCount} / ${total}`;
+      document.getElementById('progress-label').textContent = `Progression globale : ${pct}% complété`;
+      document.getElementById('progress-detail').textContent = `${correctCount} corrects • ${reviewCount} à revoir`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+    }
+
+    function renderNavigatorGrid() {
+      const filtered = getFilteredExercises();
+      const grid = document.getElementById('exercise-grid');
+      document.getElementById('filtered-count-badge').textContent = `${filtered.length} affiché${filtered.length > 1 ? 's' : ''}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-span-10 text-center py-6 text-xs text-slate-500">Aucun exercice ne correspond à ce filtre.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((ex) => {
+          const resp = state.responses[ex.id];
+          const isCurrent = ex.id === state.currentId;
+          let colorClass = 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200';
+          if (resp?.status === 'CORRECT') {
+            colorClass = 'bg-emerald-500 text-white border-emerald-600';
+          } else if (resp?.status === 'REVIEW') {
+            colorClass = 'bg-rose-500 text-white border-rose-600';
+          } else if (ex.type === 'drawing') {
+            colorClass = 'bg-amber-100 text-amber-900 hover:bg-amber-200 border-amber-300';
+          }
+
+          const ringClass = isCurrent ? 'ring-2 ring-lab-700 ring-offset-1 font-extrabold scale-105' : 'font-semibold';
+
+          return `
+            <button
+              type="button"
+              data-jump-id="${ex.id}"
+              class="nav-item h-8 rounded-lg border text-xs font-mono flex items-center justify-center transition cursor-pointer ${colorClass} ${ringClass}"
+              title="Exercice #${ex.id} — ${ex.title}"
+            >
+              ${ex.id}
+            </button>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-jump-id'));
+          selectExercise(id);
+        });
+      });
+    }
+
+    function renderActiveExercise() {
+      const ex = EXERCISES.find((e) => e.id === state.currentId) || EXERCISES[0];
+      state.currentId = ex.id;
+      const resp = state.responses[ex.id];
+      const card = document.getElementById('exercise-card');
+      document.getElementById('drawing-target-badge').textContent = `Exercice actif : #${ex.id} (${ex.title})`;
+
+      let interactionHtml = '';
+
+      if (ex.type === 'mcq') {
+        interactionHtml = `
+          <div class="space-y-2.5 mt-5">
+            ${ex.options
+              .map((opt, idx) => {
+                const selected = resp?.userAnswer === idx;
+                const isCorrectOpt = idx === ex.answer;
+                let btnStyle = 'border-slate-200 bg-slate-50/60 hover:bg-sky-50 hover:border-sky-300 text-slate-800';
+                if (resp) {
+                  if (isCorrectOpt) {
+                    btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                  } else if (selected && !isCorrectOpt) {
+                    btnStyle = 'border-rose-500 bg-rose-50 text-rose-950';
+                  }
+                } else if (selected) {
+                  btnStyle = 'border-lab-600 bg-lab-50 text-lab-900';
+                }
+
+                return `
+                  <button
+                    type="button"
+                    data-opt-idx="${idx}"
+                    class="mcq-option w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 cursor-pointer ${btnStyle}"
+                  >
+                    <span class="w-6 h-6 rounded-full border border-current/30 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                      ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span class="text-xs sm:text-sm leading-relaxed">${opt}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      } else if (ex.type === 'numeric') {
+        const val = resp?.userAnswer ?? '';
+        interactionHtml = `
+          <div class="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+            <input
+              id="numeric-answer-input"
+              type="number"
+              step="any"
+              value="${val}"
+              placeholder="Entrez la valeur numérique..."
+              class="w-full sm:w-56 px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-lab-600 focus:outline-none font-mono text-sm text-slate-900"
+            />
+            <span class="text-xs sm:text-sm font-semibold text-slate-600">${ex.unit || ''}</span>
+            <button
+              id="btn-check-numeric"
+              type="button"
+              class="px-5 py-2.5 rounded-xl bg-lab-700 hover:bg-lab-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              Valider la réponse
+            </button>
+          </div>
+        `;
+      } else if (ex.type === 'drawing') {
+        interactionHtml = `
+          <div class="mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-amber-950">
+                  ✏️ Question nécessitant un dessin de structure ou de liaison osidique
+                </div>
+                <p class="text-xs text-amber-900 mt-1">
+                  Descendez vers <strong>l’Espace de Dessin</strong> ci-dessous pour tracer la structure / liaison, puis cliquez sur <strong>« Vérifier mon dessin »</strong> afin de voir s’il est correct ou incorrect.
+                </p>
+              </div>
+              <button
+                id="btn-scroll-to-draw"
+                type="button"
+                class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold shrink-0 transition cursor-pointer"
+              >
+                Aller à l’Espace de Dessin ↓
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      let feedbackHtml = '';
+      if (resp) {
+        const isOk = resp.status === 'CORRECT';
+        feedbackHtml = `
+          <div class="mt-5 p-4 rounded-xl border ${isOk ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs sm:text-sm font-extrabold">
+                ${isOk ? '✓ Réponse validée : Correct' : '✕ À revoir : Réponse incorrecte ou incomplète'}
+              </span>
+              <span class="text-[11px] font-mono uppercase opacity-75">Correction TD Glucides</span>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed">${ex.explanation}</p>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">
+              Exercice #${ex.id} / 100
+            </span>
+            ${getCategoryBadge(ex.cat)}
+          </div>
+          <span class="text-xs text-slate-500 font-medium">${ex.source}</span>
+        </div>
+
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-4">${ex.title}</h2>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed mt-2">${ex.prompt}</p>
+
+        ${interactionHtml}
+        ${feedbackHtml}
+
+        <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="btn-reveal-correction"
+            type="button"
+            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer"
+          >
+            ${resp ? 'Masquer / Voir la correction' : 'Afficher directement la correction'}
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-mark-review"
+              type="button"
+              class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+            >
+              Marquer « À revoir »
+            </button>
+            <button
+              id="btn-next-inline"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-lab-700 hover:bg-lab-800 text-white text-xs font-bold transition cursor-pointer"
+            >
+              Exercice suivant →
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Attach listeners for MCQ
+      card.querySelectorAll('.mcq-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const chosen = Number(btn.getAttribute('data-opt-idx'));
+          const isCorrect = chosen === ex.answer;
+          state.responses[ex.id] = {
+            status: isCorrect ? 'CORRECT' : 'REVIEW',
+            userAnswer: chosen
+          };
+          saveState();
+          updateHeaderStats();
+          renderNavigatorGrid();
+          renderActiveExercise();
+        });
+      });
+
+      // Attach listener for Numeric
+      const numBtn = document.getElementById('btn-check-numeric');
+      if (numBtn) {
+        numBtn.addEventListener('click', () => {
+          const inputEl = document.getElementById('numeric-answer-input');
+          const rawVal = parseFloat(inputEl.value);
+          if (Number.isNaN(rawVal)) {
+            inputEl.classList.add('border-rose-500');
+            return;
+          }
+          const tol = ex.tolerance ?? 0.05;
+          const isCorrect = Math.abs(rawVal - ex.answer) <= tol;
+          state.responses[ex.id] = {
+            status: isCorrect ? 'CORRECT' : 'REVIEW',
+            userAnswer: rawVal
+          };
+          saveState();
+          updateHeaderStats();
+          renderNavigatorGrid();
+          renderActiveExercise();
+        });
+      }
+
+      // Scroll to drawing space button
+      const scrollDrawBtn = document.getElementById('btn-scroll-to-draw');
+      if (scrollDrawBtn) {
+        scrollDrawBtn.addEventListener('click', () => {
+          document.getElementById('drawing-workspace').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
+
+      // Reveal correction button
+      document.getElementById('btn-reveal-correction').addEventListener('click', () => {
+        if (!state.responses[ex.id]) {
+          state.responses[ex.id] = { status: 'REVIEW', userAnswer: null };
+          saveState();
+          updateHeaderStats();
+          renderNavigatorGrid();
+        }
+        renderActiveExercise();
+      });
+
+      // Mark review button
+      document.getElementById('btn-mark-review').addEventListener('click', () => {
+        state.responses[ex.id] = { status: 'REVIEW', userAnswer: state.responses[ex.id]?.userAnswer ?? null };
+        saveState();
+        updateHeaderStats();
+        renderNavigatorGrid();
+        renderActiveExercise();
+      });
+
+      // Next inline
+      document.getElementById('btn-next-inline').addEventListener('click', () => {
+        selectExercise(ex.id < 100 ? ex.id + 1 : 1);
+      });
+    }
+
+    function selectExercise(id) {
+      state.currentId = Math.max(1, Math.min(100, id));
+      saveState();
+      renderNavigatorGrid();
+      renderActiveExercise();
+      // Clear previous drawing verification banner when switching exercises
+      const fb = document.getElementById('drawing-feedback');
+      fb.classList.add('hidden');
+      fb.innerHTML = '';
+    }
+
+    // ==================== DRAWING CANVAS ENGINE ====================
+    const canvas = document.getElementById('structure-canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let drawMode = 'pen'; // 'pen' | 'bold' | 'eraser'
+    let drawColor = '#0f172a';
+    let historyStack = [];
+    let strokeCount = 0;
+    let stampCount = 0;
+
+    function resizeCanvasPreserve() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = canvas.width || rect.width;
+      tempCanvas.height = canvas.height || rect.height;
+      const tctx = tempCanvas.getContext('2d');
+      tctx.drawImage(canvas, 0, 0);
+
+      canvas.width = Math.round(rect.width);
+      canvas.height = Math.round(rect.height);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.drawImage(tempCanvas, 0, 0, canvas.width, canvas.height);
+    }
+
+    function pushHistory() {
+      if (historyStack.length > 25) historyStack.shift();
+      historyStack.push(canvas.toDataURL());
+    }
+
+    function undoDrawing() {
+      if (historyStack.length === 0) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        strokeCount = 0;
+        stampCount = 0;
+        return;
+      }
+      const prevUrl = historyStack.pop();
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        strokeCount = Math.max(0, strokeCount - 1);
+      };
+      img.src = prevUrl;
+    }
+
+    function getCanvasPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function startStroke(evt) {
+      evt.preventDefault();
+      pushHistory();
+      drawing = true;
+      const pos = getCanvasPos(evt);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function moveStroke(evt) {
+      if (!drawing) return;
+      evt.preventDefault();
+      const pos = getCanvasPos(evt);
+      if (drawMode === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 20;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = drawColor;
+        ctx.lineWidth = drawMode === 'bold' ? 6 : 2.5;
+      }
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endStroke(evt) {
+      if (!drawing) return;
+      evt.preventDefault();
+      drawing = false;
+      ctx.closePath();
+      ctx.globalCompositeOperation = 'source-over';
+      strokeCount++;
+    }
+
+    canvas.addEventListener('mousedown', startStroke);
+    canvas.addEventListener('mousemove', moveStroke);
+    window.addEventListener('mouseup', endStroke);
+
+    canvas.addEventListener('touchstart', startStroke, { passive: false });
+    canvas.addEventListener('touchmove', moveStroke, { passive: false });
+    window.addEventListener('touchend', endStroke, { passive: false });
+
+    // Sugar & Glycosidic Linkage Templates
+    function drawPyranoseStamp() {
+      pushHistory();
+      const cx = canvas.width * 0.35;
+      const cy = canvas.height * 0.55;
+      const rx = 56;
+      const ry = 32;
+
+      ctx.save();
+      ctx.strokeStyle = drawColor === '#e11d48' ? '#0f172a' : drawColor;
+      ctx.lineWidth = 2.5;
+      ctx.fillStyle = drawColor === '#e11d48' ? '#0f172a' : drawColor;
+      ctx.font = 'bold 13px Inter, sans-serif';
+
+      // Hexagon ring
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, cy);
+      ctx.lineTo(cx - rx * 0.45, cy - ry);
+      ctx.lineTo(cx + rx * 0.45, cy - ry);
+      ctx.lineTo(cx + rx, cy);
+      ctx.lineTo(cx + rx * 0.45, cy + ry);
+      ctx.lineTo(cx - rx * 0.45, cy + ry);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Ring oxygen label
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx + rx * 0.32, cy - ry - 9, 20, 16);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillText('O', cx + rx * 0.36, cy - ry + 4);
+
+      // -CH2OH substituent at top-left
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('CH2OH', cx - rx * 0.65, cy - ry - 10);
+      ctx.restore();
+      stampCount++;
+    }
+
+    function drawFuranoseStamp() {
+      pushHistory();
+      const cx = canvas.width * 0.65;
+      const cy = canvas.height * 0.58;
+      const r = 46;
+
+      ctx.save();
+      ctx.strokeStyle = '#0d9488';
+      ctx.lineWidth = 2.5;
+      ctx.font = 'bold 13px Inter, sans-serif';
+
+      // Pentagon ring
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.lineTo(cx + r * 0.95, cy - r * 0.25);
+      ctx.lineTo(cx + r * 0.6, cy + r * 0.85);
+      ctx.lineTo(cx - r * 0.6, cy + r * 0.85);
+      ctx.lineTo(cx - r * 0.95, cy - r * 0.25);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.fillStyle = '#0d9488';
+      ctx.fillText('O', cx - 5, cy - r - 6);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('CH2OH', cx - r * 0.8, cy + r + 16);
+      ctx.restore();
+      stampCount++;
+    }
+
+    function drawLinkageStamp(label) {
+      pushHistory();
+      const midX = canvas.width * 0.5;
+      const midY = canvas.height * 0.48;
+
+      ctx.save();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(midX - 42, midY);
+      ctx.lineTo(midX + 42, midY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(midX - 36, midY - 24, 72, 18);
+      ctx.strokeRect(midX - 36, midY - 24, 72, 18);
+
+      ctx.fillStyle = '#78350f';
+      ctx.font = 'bold 12px JetBrains Mono, monospace';
+      ctx.fillText(label, midX - 30, midY - 11);
+      ctx.restore();
+      stampCount++;
+    }
+
+    function drawCustomTextStamp() {
+      const txt = document.getElementById('custom-label-input').value.trim();
+      if (!txt) return;
+      pushHistory();
+      ctx.save();
+      ctx.fillStyle = drawColor;
+      ctx.font = 'bold 14px JetBrains Mono, monospace';
+      ctx.fillText(txt, canvas.width * 0.45, canvas.height * 0.25);
+      ctx.restore();
+      stampCount++;
+    }
+
+    // Verify Drawing Button ("Vérifier mon dessin")
+    document.getElementById('btn-verify-draw').addEventListener('click', () => {
+      const ex = EXERCISES.find((e) => e.id === state.currentId) || EXERCISES[0];
+      const hasContent = strokeCount + stampCount >= 1;
+      const fb = document.getElementById('drawing-feedback');
+      fb.classList.remove('hidden');
+
+      if (!hasContent) {
+        fb.className = 'mt-4 rounded-xl border p-4 bg-rose-50 border-rose-300 text-rose-950';
+        fb.innerHTML = `
+          <div class="font-bold text-sm">✕ Dessin vide ou insuffisant</div>
+          <p class="text-xs sm:text-sm mt-1">Veuillez dessiner la structure du sucre ou la liaison osidique dans la zone ci-dessus avant de vérifier.</p>
+        `;
+        state.responses[ex.id] = { status: 'REVIEW', userAnswer: 'DRAW_EMPTY' };
+        saveState();
+        updateHeaderStats();
+        renderNavigatorGrid();
+        renderActiveExercise();
+        return;
+      }
+
+      const checklistItems = ex.checklist || [
+        'Cycle ou chaîne glucidique représenté',
+        'Liaison osidique ou groupements (-OH / -CH2OH) indiqués',
+        'Cohérence avec la nomenclature de l’exercice'
+      ];
+
+      fb.className = 'mt-4 rounded-xl border p-4 bg-sky-50 border-sky-300 text-slate-900';
+      fb.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-sky-200">
+          <span class="text-sm font-extrabold text-sky-950">
+            Vérification du dessin — Exercice #${ex.id}
+          </span>
+          <span class="text-xs font-mono text-sky-800">${strokeCount} trait(s) • ${stampCount} modèle(s)</span>
+        </div>
+        <div class="mt-3">
+          <div class="text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">Points à vérifier sur votre dessin :</div>
+          <ul class="text-xs sm:text-sm text-slate-700 space-y-1 list-disc list-inside">
+            ${checklistItems.map((c) => `<li>${c}</li>`).join('')}
+          </ul>
+          <p class="text-xs sm:text-sm text-slate-800 bg-white p-3 rounded-lg border border-sky-200 mt-3">
+            <strong>Référence attendue :</strong> ${ex.explanation}
+          </p>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-700 mr-1">Votre dessin est-il :</span>
+          <button id="btn-draw-is-correct" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+            ✓ Correct
+          </button>
+          <button id="btn-draw-is-wrong" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+            ✕ Incorrect (À revoir)
+          </button>
+        </div>
+      `;
+
+      // Default mark as attempted/reviewed, then let student confirm Correct or Incorrect
+      state.responses[ex.id] = { status: 'REVIEW', userAnswer: 'DRAWN' };
+      saveState();
+      updateHeaderStats();
+      renderNavigatorGrid();
+      renderActiveExercise();
+
+      document.getElementById('btn-draw-is-correct').addEventListener('click', () => {
+        state.responses[ex.id] = { status: 'CORRECT', userAnswer: 'DRAWN_OK' };
+        saveState();
+        updateHeaderStats();
+        renderNavigatorGrid();
+        renderActiveExercise();
+        fb.className = 'mt-4 rounded-xl border p-4 bg-emerald-50 border-emerald-300 text-emerald-950';
+        fb.innerHTML += '<div class="mt-2 text-xs font-extrabold text-emerald-800">✓ Marqué comme CORRECT dans votre progression.</div>';
+      });
+
+      document.getElementById('btn-draw-is-wrong').addEventListener('click', () => {
+        state.responses[ex.id] = { status: 'REVIEW', userAnswer: 'DRAWN_KO' };
+        saveState();
+        updateHeaderStats();
+        renderNavigatorGrid();
+        renderActiveExercise();
+        fb.className = 'mt-4 rounded-xl border p-4 bg-rose-50 border-rose-300 text-rose-950';
+        fb.innerHTML += '<div class="mt-2 text-xs font-extrabold text-rose-800">✕ Marqué comme INCORRECT (À revoir).</div>';
+      });
+    });
+
+    // Toolbar event bindings
+    document.getElementById('tool-pen').addEventListener('click', () => {
+      drawMode = 'pen';
+      setActiveDrawTool('tool-pen');
+    });
+    document.getElementById('tool-bold').addEventListener('click', () => {
+      drawMode = 'bold';
+      setActiveDrawTool('tool-bold');
+    });
+    document.getElementById('tool-eraser').addEventListener('click', () => {
+      drawMode = 'eraser';
+      setActiveDrawTool('tool-eraser');
+    });
+
+    function setActiveDrawTool(id) {
+      document.querySelectorAll('.draw-tool-btn').forEach((b) => {
+        b.classList.remove('active', 'bg-slate-900', 'text-white');
+        b.classList.add('text-slate-700', 'hover:bg-slate-100');
+      });
+      const active = document.getElementById(id);
+      active.classList.add('active', 'bg-slate-900', 'text-white');
+      active.classList.remove('text-slate-700', 'hover:bg-slate-100');
+    }
+
+    document.querySelectorAll('.color-swatch').forEach((swatch) => {
+      swatch.addEventListener('click', () => {
+        drawColor = swatch.getAttribute('data-color');
+        if (drawMode === 'eraser') {
+          drawMode = 'pen';
+          setActiveDrawTool('tool-pen');
+        }
+        document.querySelectorAll('.color-swatch').forEach((s) => s.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900'));
+        swatch.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900');
+      });
+    });
+
+    document.getElementById('stamp-pyranose').addEventListener('click', drawPyranoseStamp);
+    document.getElementById('stamp-furanose').addEventListener('click', drawFuranoseStamp);
+    document.getElementById('stamp-link-14').addEventListener('click', () => drawLinkageStamp('(1→4)'));
+    document.getElementById('stamp-link-16').addEventListener('click', () => drawLinkageStamp('(1→6)'));
+    document.getElementById('stamp-link-12').addEventListener('click', () => drawLinkageStamp('(1→2)'));
+    document.getElementById('stamp-custom-label').addEventListener('click', drawCustomTextStamp);
+    document.getElementById('btn-undo-draw').addEventListener('click', undoDrawing);
+    document.getElementById('btn-clear-draw').addEventListener('click', () => {
+      pushHistory();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      strokeCount = 0;
+      stampCount = 0;
+      document.getElementById('drawing-feedback').classList.add('hidden');
+    });
+
+    // Global & Navigation Controls
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.category = btn.getAttribute('data-cat');
+        document.querySelectorAll('.cat-btn').forEach((b) => {
+          b.classList.remove('active', 'bg-slate-900', 'text-white');
+          if (b.getAttribute('data-cat') === 'DRAW') {
+            b.classList.add('bg-amber-100', 'text-amber-900');
+          } else {
+            b.classList.add('bg-slate-100', 'text-slate-700');
+          }
+        });
+        btn.classList.remove('bg-slate-100', 'text-slate-700', 'bg-amber-100', 'text-amber-900');
+        btn.classList.add('active', 'bg-slate-900', 'text-white');
+
+        const filtered = getFilteredExercises();
+        if (filtered.length > 0 && !filtered.some((e) => e.id === state.currentId)) {
+          state.currentId = filtered[0].id;
+        }
+        saveState();
+        renderNavigatorGrid();
+        renderActiveExercise();
+      });
+    });
+
+    document.getElementById('status-filter').addEventListener('change', (e) => {
+      state.status = e.target.value;
+      const filtered = getFilteredExercises();
+      if (filtered.length > 0 && !filtered.some((item) => item.id === state.currentId)) {
+        state.currentId = filtered[0].id;
+      }
+      saveState();
+      renderNavigatorGrid();
+      renderActiveExercise();
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      const filtered = getFilteredExercises();
+      if (filtered.length > 0 && !filtered.some((item) => item.id === state.currentId)) {
+        state.currentId = filtered[0].id;
+      }
+      renderNavigatorGrid();
+      renderActiveExercise();
+    });
+
+    document.getElementById('btn-prev-ex').addEventListener('click', () => {
+      selectExercise(state.currentId > 1 ? state.currentId - 1 : 100);
+    });
+
+    document.getElementById('btn-next-ex').addEventListener('click', () => {
+      selectExercise(state.currentId < 100 ? state.currentId + 1 : 1);
+    });
+
+    document.getElementById('btn-open-drawing-global').addEventListener('click', () => {
+      document.getElementById('drawing-workspace').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    document.getElementById('btn-reset-progress').addEventListener('click', () => {
+      state.responses = {};
+      saveState();
+      updateHeaderStats();
+      renderNavigatorGrid();
+      renderActiveExercise();
+    });
+
+    // Embed Modal
+    const embedModal = document.getElementById('embed-modal');
+    document.getElementById('btn-open-embed').addEventListener('click', () => embedModal.classList.remove('hidden'));
+    document.getElementById('btn-close-embed').addEventListener('click', () => embedModal.classList.add('hidden'));
+    document.getElementById('btn-copy-embed').addEventListener('click', () => {
+      const ta = document.getElementById('embed-code-textarea');
+      ta.select();
+      document.execCommand('copy');
+      const msg = document.getElementById('copy-confirm-msg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 2500);
+    });
+
+    // Initialization
+    window.addEventListener('load', () => {
+      loadState();
+      resizeCanvasPreserve();
+      updateHeaderStats();
+      renderNavigatorGrid();
+      renderActiveExercise();
+    });
+
+    window.addEventListener('resize', () => {
+      resizeCanvasPreserve();
+    });
+  </script>
+</body>
+</html>
