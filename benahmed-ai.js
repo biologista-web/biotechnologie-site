@@ -901,6 +901,174 @@
         flex-wrap: wrap;
         gap: 6px;
       }
+
+      @media (max-width: 768px) {
+        .bai-backdrop {
+          padding: 2px;
+        }
+        .bai-window {
+          width: 100%;
+          max-width: 100%;
+          height: 96vh;
+          height: 96dvh;
+          max-height: 96dvh;
+          min-height: 0;
+          border-radius: 14px;
+        }
+        .bai-topbar {
+          flex: 0 0 auto;
+          gap: 6px;
+          padding: 9px 10px;
+        }
+        .bai-identity {
+          min-width: 0;
+          gap: 8px;
+        }
+        .bai-logo {
+          width: 36px;
+          height: 36px;
+          flex: 0 0 36px;
+          border-radius: 11px;
+        }
+        .bai-name {
+          font-size: 0.92rem;
+          overflow-wrap: anywhere;
+        }
+        .bai-creator {
+          font-size: 0.68rem;
+        }
+        .bai-status {
+          padding: 4px 7px;
+          font-size: 0.65rem;
+          white-space: nowrap;
+        }
+        .bai-btn-close {
+          flex: 0 0 34px;
+          width: 34px;
+          height: 34px;
+        }
+        .bai-main {
+          display: flex;
+          flex: 1 1 auto;
+          flex-direction: column;
+          min-width: 0;
+          min-height: 0;
+          overflow: hidden;
+        }
+        .bai-aside {
+          display: flex;
+          flex: 0 0 auto;
+          flex-direction: row;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+          max-width: 100%;
+          max-height: 70px;
+          min-width: 0;
+          padding: 7px 9px;
+          overflow-x: auto;
+          overflow-y: hidden;
+          border-right: 0;
+          border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+          -webkit-overflow-scrolling: touch;
+        }
+        .bai-section-label {
+          flex: 0 0 auto;
+          white-space: nowrap;
+          font-size: 0.62rem;
+        }
+        .bai-topic-list {
+          display: flex;
+          flex: 0 0 auto;
+          flex-direction: row;
+          width: max-content;
+          gap: 6px;
+        }
+        .bai-topic-btn {
+          flex: 0 0 auto;
+          max-width: 170px;
+          padding: 7px 9px;
+          white-space: nowrap;
+          font-size: 0.72rem;
+        }
+        .bai-sim-box {
+          display: none;
+        }
+        .bai-conversation {
+          flex: 1 1 auto;
+          min-width: 0;
+          min-height: 0;
+          overflow: hidden;
+        }
+        .bai-stream {
+          min-width: 0;
+          padding: 10px;
+          gap: 10px;
+        }
+        .bai-row {
+          max-width: 100%;
+          min-width: 0;
+          gap: 7px;
+        }
+        .bai-bubble {
+          max-width: 100%;
+          min-width: 0;
+          padding: 10px 12px;
+          overflow-wrap: anywhere;
+        }
+        .bai-footer {
+          flex: 0 0 auto;
+          padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
+        }
+        .bai-bar {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 7px;
+        }
+        .bai-input {
+          order: 0;
+          flex: 0 0 100%;
+          width: 100%;
+          min-width: 0;
+          min-height: 42px;
+          max-height: 96px;
+          padding: 9px 11px;
+          resize: vertical;
+        }
+        .bai-icon-btn {
+          order: 1;
+          width: 38px;
+          height: 38px;
+          flex: 0 0 38px;
+        }
+        .bai-send {
+          order: 2;
+          height: 38px;
+          margin-left: auto;
+          padding: 0 16px;
+        }
+        .bai-hint {
+          font-size: 0.67rem;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .bai-status,
+        .bai-creator {
+          display: none;
+        }
+        .bai-topbar {
+          padding: 7px 8px;
+        }
+        .bai-name {
+          font-size: 0.84rem;
+        }
+        .bai-aside {
+          max-height: 62px;
+          padding: 5px 7px;
+        }
+      }
     `;
     document.head.appendChild(style);
   }
