@@ -749,26 +749,202 @@
         TP 1 : Initiation au Microscope Optique &amp; TP 2 : Observation des Différents Types de Cellules.</p>
 
         <h4>TP 1 : Initiation à l’Utilisation du Microscope Optique</h4>
-        <p>Le microscope optique permet d'observer des structures biologiques grâce à un système de lentilles offrant un grossissement compris généralement entre <strong>40× et 1000×</strong>.</p>
+        <h4>1. Définition, But et Principe de Fonctionnement</h4>
+        <p><strong>But du TP :</strong> Comprendre le fonctionnement du microscope optique, maîtriser les techniques de préparation des échantillons, développer des compétences d’observation scientifique et appliquer les notions théoriques à la pratique.</p>
+        <p><strong>Définition :</strong> Le microscope optique est un instrument d’optique permettant d’observer des structures biologiques invisibles à l’œil nu grâce à un système de lentilles offrant un grossissement compris généralement entre <strong>40× et 1000×</strong>.</p>
+        <p><strong>Principe de fonctionnement (trajet de la lumière) :</strong></p>
+        <ol>
+          <li><strong>Source de lumière :</strong> Une ampoule située dans le pied émet un faisceau de lumière blanche visible.</li>
+          <li><strong>Condenseur et diaphragme :</strong> Situés sous la platine, ils concentrent la lumière en un cône lumineux sur l’échantillon et régulent son intensité.</li>
+          <li><strong>Objectif :</strong> Lentille située près de l’échantillon (4×, 10×, 40×, 100×) qui collecte la lumière transmise et produit une première image agrandie.</li>
+          <li><strong>Oculaire :</strong> Lentille supérieure (généralement 10×) où l’observateur place son œil, assurant un second niveau d’agrandissement.</li>
+          <li><strong>Observation :</strong> Directement à l’œil nu à travers l’oculaire ou via une caméra numérique connectée.</li>
+        </ol>
+
+        <h4>2. Anatomie du Microscope Optique (Partie Optique et Partie Mécanique)</h4>
+        <p>Le microscope optique se compose de deux ensembles complémentaires : la partie optique (qui produit et éclaire l’image) et la partie mécanique ou statif (qui soutient et permet les réglages).</p>
         ${getFigure1MicroscopeSVG()}
 
-        <div class="om-tp-formula">G_total = G_objectif × G_oculaire</div>
-        <div class="om-tp-formula">Diamètre du champ (mm) = Indice de champ de l'oculaire / G_objectif</div>
+        <div class="om-tp-table-wrap">
+          <table class="om-tp-table">
+            <thead>
+              <tr><th>Ensemble</th><th>Élément</th><th>Rôle et Caractéristiques</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td rowspan="4"><strong>Partie Optique</strong></td>
+                <td><strong>Système d’éclairage</strong></td>
+                <td>Lampe intégrée au pied émettant une lumière blanche dont l’intensité est réglable via une molette selon l’épaisseur de la préparation.</td>
+              </tr>
+              <tr>
+                <td><strong>Condenseur &amp; Diaphragme</strong></td>
+                <td>Concentre le faisceau lumineux sur l’objet. On distingue le diaphragme d’ouverture et le diaphragme de champ qui contrôlent la quantité de lumière.</td>
+              </tr>
+              <tr>
+                <td><strong>Objectifs</strong></td>
+                <td>Lentilles agrandissant l’image. Deux types : objectifs à sec (lentille dans l’air : 4×, 10×, 40×) et objectif à immersion (trempé dans l’huile : 100×).</td>
+              </tr>
+              <tr>
+                <td><strong>Oculaires</strong></td>
+                <td>Lentilles supérieures (10×) où se place l’œil pour observer l’image agrandie par l’objectif.</td>
+              </tr>
+              <tr>
+                <td rowspan="5"><strong>Partie Mécanique (Statif)</strong></td>
+                <td><strong>Pied &amp; Potence</strong></td>
+                <td>Le pied assure la stabilité ; la potence rigide relie le pied au tube optique et porte les vis de réglage.</td>
+              </tr>
+              <tr>
+                <td><strong>Tube optique &amp; Tourelle</strong></td>
+                <td>Le tube porte l’oculaire en haut et la tourelle (revolver) en bas, permettant de changer d’objectif par rotation.</td>
+              </tr>
+              <tr>
+                <td><strong>Platine, Chariot &amp; Valets</strong></td>
+                <td>La platine percée en son centre reçoit la lame ; les valets (pinces) fixent la lame et le chariot mobile la déplace grâce à une double molette.</td>
+              </tr>
+              <tr>
+                <td><strong>Vis macrométrique</strong></td>
+                <td>Déplace verticalement la platine pour effectuer une mise au point grossière de la netteté.</td>
+              </tr>
+              <tr>
+                <td><strong>Vis micrométrique</strong></td>
+                <td>Permet le réglage fin et précis de la netteté de l’image.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Mode d’Emploi et Précautions d’Utilisation</h4>
+        <p><strong>Règle de sécurité fondamentale :</strong> Le microscope est un instrument fragile. Pour le transporter, il faut impérativement le tenir à deux mains : une main sous le pied et l’autre sur la potence.</p>
+        <ol>
+          <li><strong>Préparation :</strong> Brancher le microscope, nettoyer délicatement l’oculaire et les objectifs avec du papier à lentille spécial, puis allumer la lampe.</li>
+          <li><strong>Installation de la lame :</strong> Baisser la platine au maximum avec la vis macrométrique. Ouvrir les valets, poser la lame au centre de la platine et refermer les valets.</li>
+          <li><strong>Mise au point initiale :</strong> Placer le plus petit objectif (4×) dans l’axe optique à l’aide de la tourelle. En regardant dans l’oculaire, remonter lentement la platine avec la vis macrométrique jusqu’à l’apparition de l’image.</li>
+          <li><strong>Affinage et changement de grossissement :</strong> Parfaire la netteté avec la vis micrométrique. Pour observer plus en détail, tourner la tourelle vers un objectif supérieur (10× puis 40×) et ajuster uniquement avec la vis micrométrique.</li>
+          <li><strong>Fin d’observation et rangement :</strong> Dessiner l’observation, nettoyer les lentilles au papier optique, replacer le plus petit objectif (4×), éteindre et débrancher l’appareil.</li>
+        </ol>
+
+        <h4>4. Notions Théoriques Fondamentales et Manipulation (TP 1)</h4>
+        <p><strong>1. Grossissement total (G<sub>total</sub>) :</strong> Produit du grossissement de l’objectif par celui de l’oculaire.</p>
+        <div class="om-tp-formula">G<sub>total</sub> = G<sub>objectif</sub> × G<sub>oculaire</sub></div>
+        <p><em>Exemples :</em> Avec un oculaire 10× et un objectif 40× → G<sub>total</sub> = 400×. Avec l’objectif 100× → G<sub>total</sub> = 1000×.</p>
+
+        <p><strong>2. Champ microscopique (Diamètre d’observation) :</strong> Surface circulaire visible à travers l’oculaire, exprimée en millimètres (mm). Il est inversement proportionnel au grossissement.</p>
+        <div class="om-tp-formula">Diamètre du champ (mm) = Indice de champ de l’oculaire / G<sub>objectif</sub></div>
+        <p><em>Exemple :</em> Pour un oculaire d’indice de champ 16 mm et un objectif 4× → Diamètre = 16 / 4 = 4 mm.</p>
+
+        <p><strong>3. Pouvoir séparateur (Résolution) :</strong> Distance minimale permettant de distinguer deux points voisins comme deux entités séparées. En microscopie optique, la résolution maximale est de <strong>0,2 µm</strong> (en dessous de ce seuil, deux points apparaissent confondus en un seul).</p>
+
+        <div class="om-tp-table-wrap">
+          <table class="om-tp-table">
+            <thead>
+              <tr><th>Type de Grossissement</th><th>Oculaire</th><th>Objectif</th><th>Grossissement Total</th><th>Diamètre du Champ (mm)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Faible grossissement</strong></td><td>10×</td><td>4×</td><td>40×</td><td>n (ex. : 4 mm si indice = 16)</td></tr>
+              <tr><td><strong>Moyen grossissement</strong></td><td>10×</td><td>10×</td><td>100×</td><td>(40 / 100) × n = 0,4 × n</td></tr>
+              <tr><td><strong>Fort grossissement</strong></td><td>10×</td><td>40×</td><td>400×</td><td>(40 / 400) × n = 0,1 × n</td></tr>
+            </tbody>
+          </table>
+        </div>
 
         <h4>TP 2 : Observation des Différents Types de Cellules</h4>
+        <h4>1. Généralités : Procaryotes vs Eucaryotes</h4>
+        <p>La cytologie est l’étude microscopique de la morphologie, de la physiologie et des fonctions de la cellule vivante. La cellule est l’unité structurale, fonctionnelle et reproductrice de tout être vivant (à l’exception des virus). Elle est délimitée par une membrane plasmique renfermant le cytoplasme et le matériel génétique.</p>
         ${getFigure2ProkEukSVG()}
+
+        <div class="om-tp-table-wrap">
+          <table class="om-tp-table">
+            <thead>
+              <tr><th>Critères</th><th>Cellules Procaryotes (« Noyau primitif »)</th><th>Cellules Eucaryotes (« Noyau vrai »)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Organismes</strong></td><td>Eubactéries, Archéobactéries</td><td>Protistes, Champignons, Plantes, Animaux</td></tr>
+              <tr><td><strong>Organisation &amp; Taille</strong></td><td>Généralement unicellulaires ; petite taille (1 à 10 µm)</td><td>Unicellulaires ou pluricellulaires ; grande taille (10 à 100 µm)</td></tr>
+              <tr><td><strong>Information génétique</strong></td><td>Nucléoïde bactérien (ADN circulaire libre dans le hyaloplasme) + plasmides</td><td>Noyau entouré d’une enveloppe nucléaire (ADN + protéines = chromatine) + ADN mitochondrial (et chloroplastique)</td></tr>
+              <tr><td><strong>Cytoplasme &amp; Organites</strong></td><td>Absence de compartiments intracellulaires et de cytosquelette développé</td><td>Présence de compartiments endomembranaires (RE, Golgi, mitochondries...) et d’un cytosquelette</td></tr>
+              <tr><td><strong>Synthèse protéique</strong></td><td>Ribosomes et polysomes</td><td>Ribosomes et polysomes</td></tr>
+              <tr><td><strong>Gestion de l’énergie</strong></td><td>Au niveau de la membrane plasmique</td><td>Au niveau des mitochondries (et chloroplastes)</td></tr>
+              <tr><td><strong>Division cellulaire</strong></td><td>Scissiparité</td><td>Mitose (et méiose)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>2. Comparaison des Cellules Eucaryotes : Végétale, Animale et Fongique</h4>
         ${getFigure3ThreeEukSVG()}
 
         <div class="om-tp-table-wrap">
           <table class="om-tp-table">
             <thead>
-              <tr><th>Échantillon observé</th><th>Type de cellule</th><th>Colorant utilisé</th><th>Observation principale</th></tr>
+              <tr><th>Constituants / Aspects</th><th>Cellule Animale</th><th>Cellule Végétale</th><th>Cellule de Champignon</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>1. Épiderme d'oignon</strong></td><td>Eucaryote végétale</td><td>Rouge neutre (3 min)</td><td>Cellules allongées jointives, paroi épaisse, cytoplasme et noyau.</td></tr>
-              <tr><td><strong>2. Épithélium buccal</strong></td><td>Eucaryote animale</td><td>Bleu de méthylène</td><td>Cellules isolées irrégulières, membrane fine, noyau bleu foncé.</td></tr>
-              <tr><td><strong>3. Levure (<em>Saccharomyces cerevisiae</em>)</strong></td><td>Eucaryote fongique</td><td>Bleu de méthylène</td><td>Cellules ovoïdes et figures de bourgeonnement.</td></tr>
-              <tr><td><strong>4. Bactéries lactiques</strong></td><td>Procaryote (Bactéries)</td><td>Bleu de méthylène</td><td>Streptocoques et bacilles à fort grossissement.</td></tr>
+              <tr><td><strong>Forme générale</strong></td><td>Irrégulière et arrondie</td><td>Fixe et rectangulaire / polygonale</td><td>Ovoïde (avec cicatrice de bourgeonnement)</td></tr>
+              <tr><td><strong>Paroi cellulaire</strong></td><td><strong>Absente (Non)</strong></td><td><strong>Présente</strong> (en cellulose)</td><td><strong>Présente</strong> (paroi fongique)</td></tr>
+              <tr><td><strong>Membrane plasmique</strong></td><td>Oui (avec cholestérol)</td><td>Oui (sans cholestérol)</td><td>Oui</td></tr>
+              <tr><td><strong>Noyau &amp; Cytoplasme</strong></td><td>Présents (noyau central)</td><td>Présents (noyau refoulé en périphérie)</td><td>Présents (noyau + réticulum + Golgi)</td></tr>
+              <tr><td><strong>Vacuoles</strong></td><td>Une ou plusieurs, petites</td><td>Une seule, grande et centrale</td><td>Une ou plusieurs vacuoles moyennes</td></tr>
+              <tr><td><strong>Chloroplastes</strong></td><td>Non</td><td>Oui (photosynthèse)</td><td>Non</td></tr>
+              <tr><td><strong>Structures spécifiques</strong></td><td>Centrioles présents</td><td>Plasmodesmes et Glyoxysomes</td><td>Bourgeonnement (levures)</td></tr>
+              <tr><td><strong>Réserve énergétique &amp; Nutrition</strong></td><td>Glycogène — Hétérotrophe</td><td>Amidon — Autotrophe</td><td>Glycogène — Hétérotrophe</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>3. Synthèse des Manipulations Expérimentales (TP 2)</h4>
+        <div class="om-tp-table-wrap">
+          <table class="om-tp-table">
+            <thead>
+              <tr><th>Échantillon observé</th><th>Type de cellule</th><th>Colorant utilisé</th><th>Protocole et Structures observables</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Épiderme d’oignon</strong></td>
+                <td>Eucaryote végétale</td>
+                <td><strong>Rouge neutre</strong> (3 min dans verre de montre)</td>
+                <td>Prélever un fin fragment d’épiderme, colorer au rouge neutre, monter entre lame et lamelle sans bulles d’air. <em>Observation (400×) :</em> cellules allongées jointives, paroi épaisse, membrane plasmique, cytoplasme et noyau.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Épithélium buccal</strong></td>
+                <td>Eucaryote animale</td>
+                <td><strong>Bleu de méthylène</strong> (+ goutte d’eau distillée)</td>
+                <td>Rincer la bouche, racler doucement la face interne de la joue avec un coton-tige, frotter sur la lame, ajouter eau et bleu de méthylène. <em>Observation (400×) :</em> cellules isolées irrégulières, membrane fine, noyau bleu foncé, cytoplasme avec granulations.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Levure de boulanger (<em>Saccharomyces cerevisiae</em>)</strong></td>
+                <td>Eucaryote fongique (Champignon)</td>
+                <td><strong>Bleu de méthylène</strong></td>
+                <td>Délayer un peu de levure dans l’eau (10–15 min en boîte de Pétri), déposer une goutte sur lame + colorant. <em>Observation (100× puis 400×) :</em> cellules ovoïdes montrant membrane, cytoplasme, noyau et figures de bourgeonnement.</td>
+              </tr>
+              <tr>
+                <td><strong>4. Bactéries lactiques (Yaourt nature)</strong></td>
+                <td>Procaryote (Bactéries)</td>
+                <td><strong>Bleu de méthylène</strong> (repos 3 min)</td>
+                <td>Prélever une goutte de yaourt au scalpel, étaler sur lame, ajouter le bleu de méthylène, couvrir d’une lamelle. <em>Observation (fort grossissement) :</em> deux morphologies distinctes : streptocoques (sphériques en chapelet) et bacilles (en bâtonnet).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4. Méthodologie du Dessin d’Observation Scientifique &amp; Synthèse Globale</h4>
+        <p><strong>Règles d’un dessin d’observation réussi :</strong></p>
+        <ul>
+          <li>Tracer au crayon la forme générale au centre de la feuille en respectant strictement les proportions observées.</li>
+          <li>Représenter fidèlement les détails d’une zone représentative (sans surcharger toute la page).</li>
+          <li>Placer les légendes à droite sur une même ligne verticale imaginaire, reliées par des traits horizontaux tirés à la règle qui ne se croisent jamais.</li>
+          <li>Inscrire en bas un titre précis et souligné accompagné du grossissement total (ex. : <em>Grossissement : 400×</em>).</li>
+        </ul>
+
+        <p><strong>Tableau récapitulatif final (Comparaison des 4 types cellulaires du TP 2) :</strong></p>
+        <div class="om-tp-table-wrap">
+          <table class="om-tp-table">
+            <thead>
+              <tr><th>Types de Cellules</th><th>Noyau</th><th>Cytoplasme</th><th>Membrane plasmique</th><th>Paroi &amp; Vacuole</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Cellule végétale</strong></td><td>Oui (enveloppe nucléaire)</td><td>Oui (avec chloroplastes)</td><td>Oui (sans cholestérol)</td><td><strong>Paroi :</strong> Oui (cellulose)<br/><strong>Vacuole :</strong> Oui (1 grande)</td></tr>
+              <tr><td><strong>Cellule animale</strong></td><td>Oui (enveloppe nucléaire)</td><td>Oui (avec centrioles)</td><td>Oui (avec cholestérol)</td><td><strong>Paroi :</strong> Non<br/><strong>Vacuole :</strong> Oui (petites)</td></tr>
+              <tr><td><strong>Cellule de champignon</strong></td><td>Oui (enveloppe nucléaire)</td><td>Oui (avec organites)</td><td>Oui</td><td><strong>Paroi :</strong> Oui<br/><strong>Vacuole :</strong> Oui</td></tr>
+              <tr><td><strong>Cellule bactérienne</strong></td><td>Non (Nucléoïde libre)</td><td>Oui (sans organites)</td><td>Oui</td><td><strong>Paroi :</strong> Oui (+ capsule)<br/><strong>Vacuole :</strong> Non</td></tr>
             </tbody>
           </table>
         </div>

@@ -1906,6 +1906,127 @@
     `;
   }
 
+  function buildSubbranchHubHTML(subjectKey) {
+    const isThermo = subjectKey === "thermo";
+    const subjectTitle = isThermo ? "Thermodynamique" : "Mécanique Classique";
+    const subjectLower = isThermo ? "Thermodynamique" : "Mécanique";
+    const sectionPrefix = "tm-" + subjectKey;
+    const cardPrefix = "tm-open-" + subjectKey;
+    const subbranches = [
+      {
+        id: cardPrefix + "-course",
+        badge: isThermo ? "COURS COMPLET • PARTIES 1 À 4" : "COURS COMPLET • PARTIES 1 & 2",
+        title: "Cours",
+        description: `Accédez au cours complet actuel de ${subjectTitle}, à ses chapitres, exercices corrigés et simulations interactives.`,
+        link: "Ouvrir le cours →"
+      },
+      {
+        id: cardPrefix + "-td",
+        badge: "TRAVAUX DIRIGÉS",
+        title: "TD",
+        description: `Retrouvez dans cette section les travaux dirigés de ${subjectLower} et leurs exercices.`,
+        link: "Ouvrir les TD →"
+      },
+      {
+        id: cardPrefix + "-exams",
+        badge: "EXAMENS & ANNALES",
+        title: "Examens",
+        description: `Retrouvez dans cette section les examens et annales de ${subjectLower}.`,
+        link: "Ouvrir les examens →"
+      },
+      {
+        id: cardPrefix + "-video",
+        badge: "VIDÉO EXPLICATIVE",
+        title: "Vidéo explicative",
+        description: `Accédez à l’espace dédié à la vidéo explicative de ${subjectLower}.`,
+        link: "Ouvrir la vidéo explicative →"
+      }
+    ];
+
+    return `
+      <div class="tm-choice-page" id="${sectionPrefix}-subbranch-hub">
+        <div class="tm-nav-row">
+          <button type="button" class="tm-back-btn" id="${sectionPrefix}-back-to-branches">← Retour aux branches</button>
+          <button type="button" class="tm-back-btn" id="${sectionPrefix}-back-to-choice">✕ Retour au choix des disciplines</button>
+        </div>
+
+        <div class="tm-detail-header">
+          <h2>${subjectTitle}</h2>
+          <p>Choisissez une sous-branche pour accéder au cours, aux TD, aux examens ou à la vidéo explicative.</p>
+        </div>
+
+        <div class="tm-subbranch-grid">
+          ${subbranches.map(item => `
+            <div class="tm-subcard tm-resource-card" id="${item.id}" role="button" tabindex="0">
+              <div class="tm-subcard-body">
+                <span class="tm-badge tm-badge-thermo">${item.badge}</span>
+                <h3>${item.title}</h3>
+                <p>${item.description}</p>
+                <span class="tm-enter-link">${item.link}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function buildSubjectResourceHTML(subjectKey, section) {
+    const subjectTitle = subjectKey === "thermo" ? "Thermodynamique" : "Mécanique";
+    const content = {
+      td: {
+        title: `TD de ${subjectTitle}`,
+        description: `Cette section est dédiée aux travaux dirigés de ${subjectTitle}.`,
+        message: subjectKey === "thermo" ? "Les travaux dirigés seront regroupés ici." : `Les travaux dirigés de ${subjectTitle} seront regroupés ici.`,
+        document: subjectKey === "thermo"
+          ? "td_100_exercices_thermodynamique_etapes.html"
+          : "td_100_exercices_mecanique_etapes.html"
+      },
+      exams: {
+        title: `Examens et annales de ${subjectTitle}`,
+        description: `Cette section est dédiée aux examens et annales de ${subjectTitle}.`,
+        message: subjectKey === "thermo" ? "Les examens et annales seront regroupés ici." : `Les examens et annales de ${subjectTitle} seront regroupés ici.`
+      },
+      video: {
+        title: `Vidéo explicative de ${subjectTitle}`,
+        description: `Cette section est dédiée à la vidéo explicative de ${subjectTitle}.`,
+        message: subjectKey === "thermo" ? "L’espace vidéo est prêt à accueillir la vidéo explicative." : `L’espace vidéo est prêt à accueillir la vidéo explicative de ${subjectTitle}.`
+      }
+    }[section];
+
+    return `
+      <div class="tm-course-view tm-subject-resource-view">
+        <div class="tm-nav-row">
+          <button type="button" class="tm-back-btn" id="tm-resource-back-to-subbranches">← Retour aux sous-branches</button>
+          <button type="button" class="tm-back-btn" id="tm-resource-back-to-branches">✕ Retour aux branches</button>
+        </div>
+        <div class="tm-detail-header">
+          <h2>${content.title}</h2>
+          <p>${content.description}</p>
+        </div>
+        <section class="tm-box tm-resource-placeholder">
+          <h3>${content.title}</h3>
+          <p>${content.message}</p>
+          ${section === "td" ? `
+            <div class="tm-td-embed">
+              <a class="tm-enter-link tm-td-embed-link" href="${content.document}" target="_blank" rel="noopener">
+                Ouvrir le TD dans un nouvel onglet ↗
+              </a>
+              <iframe
+                class="tm-td-iframe"
+                src="${content.document}"
+                title="${content.title} — 100 exercices interactifs"
+                loading="lazy"
+                allow="fullscreen"
+                allowfullscreen
+              ></iframe>
+            </div>
+          ` : ""}
+        </section>
+      </div>
+    `;
+  }
+
   function buildSubjectCourseHTML(subjectKey) {
     const isThermo = subjectKey === "thermo";
     const title = isThermo ? "Thermodynamique" : "Mécanique Classique";
@@ -1929,7 +2050,7 @@
     return `
       <div class="tm-course-view" data-subject="${subjectKey}">
         <div class="tm-nav-row">
-          <button type="button" class="tm-back-btn" id="tm-back-to-choice">← Choisir Thermodynamique ou Mécanique</button>
+          <button type="button" class="tm-back-btn" id="tm-back-to-choice">${isThermo ? "← Retour aux sous-branches Thermodynamique" : "← Retour aux sous-branches Mécanique Classique"}</button>
           <button type="button" class="tm-back-btn" id="tm-course-back-branches">✕ Retour aux branches</button>
         </div>
 
@@ -2064,6 +2185,43 @@
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         gap: 20px;
         margin-top: 10px;
+      }
+      .tm-resource-card {
+        min-height: 190px;
+      }
+      .tm-resource-placeholder {
+        margin-top: 12px;
+      }
+      .tm-resource-placeholder h3 {
+        margin: 0 0 8px;
+        color: #ffffff;
+      }
+      .tm-resource-placeholder p {
+        margin: 0;
+        color: #cbd5e1;
+      }
+      .tm-td-embed {
+        margin-top: 14px;
+      }
+      .tm-td-embed-link {
+        display: inline-block;
+        margin-bottom: 10px;
+      }
+      .tm-td-iframe {
+        display: block;
+        width: 100%;
+        height: 78vh;
+        min-height: 620px;
+        max-height: 1100px;
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        border-radius: 10px;
+        background: #070d19;
+      }
+      @media (max-width: 640px) {
+        .tm-td-iframe {
+          height: 75vh;
+          min-height: 500px;
+        }
       }
       .tm-subcard {
         display: flex;
@@ -2763,7 +2921,7 @@
     if (backToChoiceBtn) {
       backToChoiceBtn.addEventListener("click", () => {
         runSimCleanups();
-        renderChoiceHub(container, parent);
+        renderSubbranchHub(container, parent, subjectKey);
       });
     }
 
@@ -2851,7 +3009,7 @@
       const openThermo = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        renderSubjectCourse(container, parent, "thermo");
+        renderSubbranchHub(container, parent, "thermo");
       };
       thermoCard.addEventListener("click", openThermo);
       thermoCard.addEventListener("keydown", (e) => {
@@ -2864,13 +3022,78 @@
       const openMeca = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        renderSubjectCourse(container, parent, "meca");
+        renderSubbranchHub(container, parent, "meca");
       };
       mecaCard.addEventListener("click", openMeca);
       mecaCard.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") openMeca(e);
       });
     }
+
+    container.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderSubjectResource(container, parent, subjectKey, section) {
+    runSimCleanups();
+    container.innerHTML = buildSubjectResourceHTML(subjectKey, section);
+
+    const backToSubbranchesBtn = container.querySelector("#tm-resource-back-to-subbranches");
+    if (backToSubbranchesBtn) {
+      backToSubbranchesBtn.addEventListener("click", () => {
+        renderSubbranchHub(container, parent, subjectKey);
+      });
+    }
+
+    const backToBranchesBtn = container.querySelector("#tm-resource-back-to-branches");
+    if (backToBranchesBtn) {
+      backToBranchesBtn.addEventListener("click", () => {
+        restoreMainPage(container, parent);
+      });
+    }
+
+    container.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderSubbranchHub(container, parent, subjectKey) {
+    runSimCleanups();
+    const sectionPrefix = "tm-" + subjectKey;
+    const cardPrefix = "tm-open-" + subjectKey;
+    container.innerHTML = buildSubbranchHubHTML(subjectKey);
+
+    const backToBranchesBtn = container.querySelector("#" + sectionPrefix + "-back-to-branches");
+    if (backToBranchesBtn) {
+      backToBranchesBtn.addEventListener("click", () => {
+        restoreMainPage(container, parent);
+      });
+    }
+
+    const backToChoiceBtn = container.querySelector("#" + sectionPrefix + "-back-to-choice");
+    if (backToChoiceBtn) {
+      backToChoiceBtn.addEventListener("click", () => {
+        renderChoiceHub(container, parent);
+      });
+    }
+
+    const subbranches = [
+      { id: cardPrefix + "-course", open: () => renderSubjectCourse(container, parent, subjectKey) },
+      { id: cardPrefix + "-td", open: () => renderSubjectResource(container, parent, subjectKey, "td") },
+      { id: cardPrefix + "-exams", open: () => renderSubjectResource(container, parent, subjectKey, "exams") },
+      { id: cardPrefix + "-video", open: () => renderSubjectResource(container, parent, subjectKey, "video") }
+    ];
+
+    subbranches.forEach(item => {
+      const card = container.querySelector("#" + item.id);
+      if (!card) return;
+      const open = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        item.open();
+      };
+      card.addEventListener("click", open);
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") open(event);
+      });
+    });
 
     container.scrollIntoView({ behavior: "smooth", block: "start" });
   }

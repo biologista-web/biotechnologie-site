@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script src="mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script defer src="mathjax-support.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TD & Examens Biostatistique (SVI / BCG - S3) — 100 Exercices Interactifs & Correction Étape par Étape | Biologiste Omar Benahmed</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --card: #0f172a;
+    --panel: #1e293b;
+    --input: #09101f;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #10b981;
+    --accent: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --mono: 'Consolas', 'Fira Code', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #091326 0%, #065f46 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 22px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .header-inner {
+    max-width: 1500px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 { font-size: 1.15rem; font-weight: 800; color: #fff; }
+  .badge-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    color: #6ee7b7;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .stat-pill {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .stat-pill span { color: var(--primary); font-family: var(--mono); }
+
+  .main-grid {
+    max-width: 1500px;
+    margin: 18px auto 40px;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: 345px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #fff;
+    padding-bottom: 9px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #022c22; border-color: var(--primary); }
+
+  .search-box {
+    width: 100%;
+    background: var(--input);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+  }
+
+  .ex-list {
+    max-height: 660px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 4px;
+  }
+  .ex-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .ex-item:hover { border-color: var(--accent); }
+  .ex-item.active { border-color: var(--primary); background: rgba(16, 185, 129, 0.16); }
+  .ex-item.solved { border-left: 4px solid var(--primary); }
+  .ex-item-title { font-size: 0.8rem; font-weight: 700; color: #fff; }
+  .ex-item-sub { font-size: 0.71rem; color: var(--muted); }
+  .tag-curve {
+    background: rgba(245, 158, 11, 0.2);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    color: #fcd34d;
+    font-size: 0.67rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .ex-header-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 16px;
+  }
+  .ex-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 800;
+  }
+  .ex-statement {
+    font-size: 0.95rem;
+    color: #f8fafc;
+    line-height: 1.65;
+  }
+  .data-table-wrap {
+    margin-top: 10px;
+    overflow-x: auto;
+  }
+  table.stat-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    background: #09101f;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  table.stat-table th, table.stat-table td {
+    border: 1px solid #334155;
+    padding: 6px 10px;
+    text-align: center;
+  }
+  table.stat-table th {
+    background: #13213c;
+    color: #7dd3fc;
+    font-weight: 800;
+  }
+  .formula-hint {
+    margin-top: 10px;
+    background: #09101f;
+    border-left: 3px solid var(--primary);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: #6ee7b7;
+  }
+
+  /* Studio de Courbe Statistique */
+  .curve-studio {
+    background: linear-gradient(180deg, #0b1426 0%, #09101e 100%);
+    border: 2px solid var(--warn);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.12);
+  }
+  .curve-studio-banner {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    color: #fde68a;
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .curve-workspace {
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 820px) { .curve-workspace { grid-template-columns: 1fr; } }
+
+  .canvas-wrapper {
+    background: #040812;
+    border: 1.5px solid #475569;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  canvas#curveCanvas {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    background: #060c1a;
+    border-radius: 8px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .curve-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    background: var(--panel);
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.16s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn-primary { background: var(--primary); color: #022c22; }
+  .btn-accent { background: var(--accent); color: #082f49; }
+  .btn-secondary { background: #334155; color: #f1f5f9; }
+  .btn-danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+  .tool-mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .mode-btn {
+    background: var(--input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mode-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+
+  .answer-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+  .mcq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 10px;
+  }
+  @media (max-width: 680px) { .mcq-grid { grid-template-columns: 1fr; } }
+
+  .mcq-opt {
+    background: var(--input);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: 0.15s;
+  }
+  .mcq-opt:hover { border-color: var(--accent); }
+  .mcq-opt.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); }
+  .mcq-opt.correct { border-color: var(--primary); background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+  .mcq-opt.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+  .feedback-panel {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.87rem;
+    display: none;
+  }
+  .feedback-panel.ok { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--primary); color: #a7f3d0; }
+  .feedback-panel.err { display: block; background: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); color: #fecaca; }
+
+  .correction-box {
+    margin-top: 14px;
+    background: #060b16;
+    border: 1.5px solid #0284c7;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 0.86rem;
+    color: #e2e8f0;
+    display: none;
+  }
+  .correction-box.open { display: block; }
+
+  .step-card {
+    background: #0f172a;
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 13px;
+    margin-top: 10px;
+  }
+  .step-header {
+    font-weight: 800;
+    color: #6ee7b7;
+    font-size: 0.86rem;
+    margin-bottom: 4px;
+  }
+  .step-formula {
+    font-family: var(--mono);
+    background: #040812;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: #fde68a;
+    font-size: 0.82rem;
+    margin: 5px 0;
+    overflow-x: auto;
+  }
+  .step-result {
+    color: #38bdf8;
+    font-weight: 700;
+    font-size: 0.84rem;
+    margin-top: 4px;
+  }
+
+  .nav-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>📊 Biostatistique & Probabilités (SVI / BCG - S3 • FPN Nador) — 100 Exercices & Correction Étape par Étape</h1>
+      <div class="badge-author">🧬 Conçu par Biologiste Omar Benahmed • مصمم بواسطة Biologiste Omar Benahmed</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">Exercice : <span id="statCurrent">1 / 100</span></div>
+      <div class="stat-pill">Réussis : <span id="statSolved">0 / 100</span></div>
+      <div class="stat-pill">Courbes tracées : <span id="statCurves">0</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="main-grid">
+  <aside class="card">
+    <div class="card-title">
+      <span>📚 Examens & TD Biostatistique</span>
+      <span style="font-size:0.74rem; color:var(--primary);">Pr. T. Chaayra</span>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="tab-btn active" onclick="setFilter('all', this)">Tous (100)</button>
+      <button class="tab-btn" onclick="setFilter('curve', this)">📈 Graphiques</button>
+      <button class="tab-btn" onclick="setFilter('univ', this)">Univariée</button>
+      <button class="tab-btn" onclick="setFilter('biv', this)">Bivariée</button>
+      <button class="tab-btn" onclick="setFilter('reg', this)">Régression & r</button>
+      <button class="tab-btn" onclick="setFilter('exam', this)">Examens 2022-25</button>
+    </div>
+
+    <input type="text" class="search-box" id="searchInput" placeholder="🔍 Rechercher (auxine, colonies, tumeur, Pearson, Yule...)" oninput="renderList()">
+    <div class="ex-list" id="exList"></div>
+  </aside>
+
+  <section class="card">
+    <div class="ex-header-box">
+      <div class="ex-meta">
+        <span id="exCategory">EXAMEN BIOSTATISTIQUE SVI S3 • SESSION NORMALE JANVIER 2025</span>
+        <span id="exBadgeType">Exercice N° 1</span>
+      </div>
+      <div class="ex-statement" id="exStatement"></div>
+      <div class="data-table-wrap" id="exTableWrap"></div>
+      <div class="formula-hint" id="exFormulaHint"></div>
+    </div>
+
+    <!-- ESPACE DÉDIÉ POUR TRACER LA COURBE CUMULATIVE / NUAGE DE POINTS / HISTOGRAMME -->
+    <div class="curve-studio" id="curveStudio" style="display:none;">
+      <div class="curve-studio-banner">
+        <span>✏️ ESPACE DÉDIÉ POUR TRACER LA COURBE / NUAGE DE POINTS (Espace pour tracer la courbe)</span>
+        <span id="diagramAxisBadge" style="background:#0f172a; padding:3px 9px; border-radius:6px; color:#38bdf8;">Axes : (F(x) ; x)</span>
+      </div>
+
+      <p style="font-size:0.83rem; color:#e2e8f0; margin-bottom:10px;" id="curveInstruction"></p>
+
+      <div class="curve-workspace">
+        <div class="canvas-wrapper">
+          <canvas id="curveCanvas" width="440" height="340"></canvas>
+          <div style="font-size:0.74rem; color:var(--muted); margin-top:6px;" id="cursorCoords">Coordonnées sur le repère : —</div>
+        </div>
+
+        <div class="curve-controls">
+          <div style="font-size:0.78rem; font-weight:800; color:#fff;">🛠️ Mode de tracé :</div>
+          <div class="tool-mode-grid">
+            <button class="mode-btn active" id="modePoints" onclick="setDrawMode('points')">📍 Placer Points</button>
+            <button class="mode-btn" id="modeFree" onclick="setDrawMode('free')">✍️ Dessin Libre</button>
+          </div>
+
+          <div style="font-size:0.78rem; font-weight:800; color:#fff; margin-top:4px;">📐 Édition :</div>
+          <button class="btn btn-secondary" onclick="undoLastPoint()">↩️ Annuler le dernier point</button>
+          <button class="btn btn-danger" onclick="clearCurveCanvas()">🗑️ Effacer le tracé</button>
+
+          <hr style="border-color:var(--border); margin:4px 0;">
+
+          <button class="btn btn-primary" onclick="verifyStudentCurve()">✅ Vérifier mon tracé</button>
+          <button class="btn btn-accent" onclick="showReferenceCurve()">👁️ Afficher la courbe exacte</button>
+        </div>
+      </div>
+
+      <div class="feedback-panel" id="curveFeedback"></div>
+    </div>
+
+    <!-- QUESTION DE VALIDATION & CORRECTION DÉTAILLÉE ÉTAPE PAR ÉTAPE -->
+    <div class="answer-box">
+      <div style="font-size:0.88rem; font-weight:800; color:#fff;" id="questionPrompt"></div>
+      <div class="mcq-grid" id="mcqContainer"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:9px; margin-top:12px;">
+        <button class="btn btn-primary" onclick="validateExercise()">✔️ Valider ma réponse</button>
+        <button class="btn btn-secondary" onclick="toggleCorrection()">📖 Voir le corrigé détaillé étape par étape</button>
+      </div>
+
+      <div class="feedback-panel" id="answerFeedback"></div>
+      <div class="correction-box" id="correctionBox"></div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn btn-secondary" onclick="navigateEx(-1)">◀ Exercice précédent</button>
+      <span style="font-size:0.8rem; color:var(--muted);" id="footerIndicator">Exercice 1 sur 100</span>
+      <button class="btn btn-accent" onclick="navigateEx(1)">Exercice suivant ▶</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const CORE_EXERCISES = [
+  {
+    id: 1, part: 'exam', tags: ['univ', 'exam', 'curve'],
+    partLabel: 'EXAMEN BIOSTATISTIQUE SVI S3 • SESSION NORMALE (10 Janvier 2025) • EX. 1',
+    title: 'Pratique du sport (N = 88 employés) : Mode, Médiane, Moyenne, CV & Asymétrie de Pearson',
+    statement: "Le staff médical d'une entreprise observe le nombre de séances de sport par mois (xᵢ) sur N = 88 employés. Déterminer le mode (Mo), la médiane (Me), l'écart interquartile I_Q, la moyenne x̄, l'écart-type σ, le coefficient de variation CV et le coefficient d'asymétrie de Pearson.",
+    tableHTML: `<table class="stat-table">
+      <tr><th>Séances / mois (xᵢ)</th><td>8</td><td>12</td><td>16</td><td>20</td><td>24</td><td>28</td><th>Total</th></tr>
+      <tr><th>Effectifs (nᵢ)</th><td>7</td><td>20</td><td>23</td><td>19</td><td>14</td><td>5</td><th>88</th></tr>
+      <tr><th>Effectifs cumulés (Nᵢ)</th><td>7</td><td>27</td><td>50</td><td>69</td><td>83</td><td>88</td><th>—</th></tr>
+    </table>`,
+    hint: "Caractère quantitatif discret ; x̄ = (1/N)∑nᵢxᵢ ; σ = √[(1/N)∑nᵢxᵢ² - x̄²] ; CV = (σ/x̄)×100 ; Asymétrie Pearson = (x̄ - Mo)/σ",
+    hasCurve: true,
+    xLabel: 'Séances xᵢ (8 à 28)', yLabel: 'F(x) cumulée',
+    curvePrompt: "Tracez l'allure croissante en escalier / monotone de la fonction de répartition F(x) passant de 7/88 (0,08) à 88/88 (1,00).",
+    expectedShape: 'up_curve',
+    refPoints: [[60, 275], [125, 225], [190, 155], [255, 95], [320, 52], [385, 35]],
+    question: "Quelles sont les valeurs exactes de (Mo ; Me ; x̄ ; σ) pour cette série discrète de N = 88 employés ?",
+    options: [
+      "Mo = 16 ;   Me = 16 ;   x̄ = 16,73 ;   σ = 5,15  (CV = 30,78%)",
+      "Mo = 23 ;   Me = 18 ;   x̄ = 18,00 ;   σ = 4,12  (CV = 22,89%)",
+      "Mo = 16 ;   Me = 20 ;   x̄ = 17,50 ;   σ = 6,20  (CV = 35,43%)",
+      "Mo = 12 ;   Me = 16 ;   x̄ = 15,80 ;   σ = 5,15  (CV = 32,59%)"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Population, caractère, Mode (Mo), Médiane (Me) et Écart Interquartile (I_Q)",
+        formula: "N = 88 (quantitatif discret). Effectif max n₃ = 23 ⇒ Mo = 16. Rang médian N/2 = 44 ∈ ]27, 50] ⇒ Me = 16.",
+        detail: "Quartiles : Q₁ (rang 22) = 12 ; Q₃ (rang 66) = 20 ⇒ Écart interquartile I_Q = Q₃ - Q₁ = 20 - 12 = 8 séances.",
+        result: "Mo = 16  ;  Me = 16  ;  I_Q = 8"
+      },
+      {
+        title: "Étape 2 : Moyenne x̄, Variance V(X), Écart-type σ et Coefficient de variation CV",
+        formula: "∑nᵢxᵢ = 7(8)+20(12)+23(16)+19(20)+14(24)+5(28) = 1472  ⇒  x̄ = 1472 / 88 = 16,73",
+        detail: "∑nᵢxᵢ² = 26960  ⇒  V(X) = (26960/88) - (16,7273)² = 306,36 - 279,80 = 26,56  ⇒  σ = √26,56 = 5,15.",
+        result: "x̄ = 16,73 séances  ;  σ = 5,15  ;  CV = (5,15 / 16,73)×100 = 30,78% (série moyennement hétérogène)"
+      },
+      {
+        title: "Étape 3 : Coefficient d'asymétrie de Pearson",
+        formula: "S_p = (x̄ - Mo) / σ = (16,73 - 16) / 5,15 = +0,14 > 0",
+        detail: "Comme S_p = +0,14 > 0 (et x̄ > Me = Mo), la distribution est légèrement étalée à droite.",
+        result: "Coefficient d'asymétrie de Pearson = +0,14"
+      }
+    ]
+  },
+  {
+    id: 2, part: 'exam', tags: ['univ', 'exam'],
+    partLabel: 'EXAMEN BIOSTATISTIQUE SVI S3 • SESSION NORMALE (10 Janvier 2025) • EX. 2',
+    title: 'Budget vacances (Classes avec bornes inconnues α et β) : Étendue, Moyenne & Médiane',
+    statement: "Étude du budget X (en €) : [800, 1000[ (F₁=0,08), [1000, 1400[ (F₂=0,18), [1400, 1600[ (F₃=0,34), [1600, β[ (F₄=0,64), [β, 2400[ (F₅=0,73), [2400, α[ (F₆=1). 1) Calculer α sachant que l'étendue E = 3200. 2) Calculer β si la médiane Me = 1920 par interpolation linéaire sur [1600, β[.",
+    tableHTML: `<table class="stat-table">
+      <tr><th>Classes Budget (€)</th><td>[800, 1000[</td><td>[1000, 1400[</td><td>[1400, 1600[</td><td>[1600, β[</td><td>[β, 2400[</td><td>[2400, α[</td></tr>
+      <tr><th>Fréq. cumulée Fᵢ</th><td>0,08</td><td>0,18</td><td>0,34</td><td>0,64</td><td>0,73</td><td>1,00</td></tr>
+      <tr><th>Fréq. relative fᵢ</th><td>0,08</td><td>0,10</td><td>0,16</td><td>0,30</td><td>0,09</td><td>0,27</td></tr>
+    </table>`,
+    hint: "Étendue E = X_max - X_min = α - 800 = 3200  ;  Interpolation linéaire : (Me - 1600)/(β - 1600) = (0,50 - 0,34)/(0,64 - 0,34)",
+    hasCurve: false,
+    question: "Que valent la borne supérieure α et la borne β (dans le cas où Me = 1920 €) ?",
+    options: [
+      "α = 4000 €   et   β = 2200 €",
+      "α = 3200 €   et   β = 2000 €",
+      "α = 4000 €   et   β = 1950 €",
+      "α = 2400 €   et   β = 2100 €"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Détermination de α à partir de l'étendue E = 3200",
+        formula: "E = X_max - X_min = α - 800 = 3200  ⇒  α = 3200 + 800 = 4000 €",
+        detail: "La borne inférieure minimale est 800 € et la borne maximale est α.",
+        result: "α = 4000 €"
+      },
+      {
+        title: "Étape 2 : Calcul des fréquences relatives fᵢ = Fᵢ - Fᵢ₋₁",
+        formula: "f₁ = 0,08 ; f₂ = 0,10 ; f₃ = 0,16 ; f₄ = 0,64 - 0,34 = 0,30 ; f₅ = 0,73 - 0,64 = 0,09 ; f₆ = 1 - 0,73 = 0,27",
+        detail: "La somme des fréquences relatives vaut bien 0,08 + 0,10 + 0,16 + 0,30 + 0,09 + 0,27 = 1,00.",
+        result: "f₄ = 0,30 ; f₅ = 0,09 ; f₆ = 0,27"
+      },
+      {
+        title: "Étape 3 : Calcul de β par interpolation linéaire de la médiane Me = 1920 €",
+        formula: "(1920 - 1600) / (β - 1600) = (0,50 - 0,34) / (0,64 - 0,34)  ⇔  320 / (β - 1600) = 0,16 / 0,30 = 8 / 15",
+        detail: "On résout : β - 1600 = (320 × 15) / 8 = 600  ⇒  β = 1600 + 600 = 2200 €.",
+        result: "β = 2200 € (et dans le cas x̄ = 1995 €, on obtient β = 2150 €)"
+      }
+    ]
+  },
+  {
+    id: 3, part: 'exam', tags: ['reg', 'biv', 'exam', 'curve'],
+    partLabel: 'EXAMEN BIOSTATISTIQUE SVI S3 • SESSION NORMALE (10 Janvier 2025) • EX. 3',
+    title: 'Quantité d\'auxine (Y) selon l\'intensité lumineuse (X) : Régression linéaire & Prédiction à x = 4,6',
+    statement: "On mesure sur n = 6 groupes de plantes l'intensité lumineuse X et la quantité d'auxine Y. Données : ∑xᵢ = 28,6 ; ∑yᵢ = 14,2 ; ∑xᵢ² = 145,02 ; ∑yᵢ² = 35,82 ; ∑xᵢyᵢ = 72,07. Calculer Var(X), Var(Y), Cov(X,Y), l'équation de la droite de régression y = ax + b, le coefficient r et la prédiction pour x = 4,6.",
+    tableHTML: `<table class="stat-table">
+      <tr><th>Groupe i</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><th>Somme (n=6)</th></tr>
+      <tr><th>Intensité X</th><td>3,0</td><td>3,7</td><td>4,4</td><td>5,1</td><td>6,0</td><td>6,4</td><th>∑xᵢ = 28,6</th></tr>
+      <tr><th>Auxine Y</th><td>1,5</td><td>1,8</td><td>2,2</td><td>2,5</td><td>3,0</td><td>3,2</td><th>∑yᵢ = 14,2</th></tr>
+    </table>`,
+    hint: "x̄ = 28,6/6 = 4,77 ; ȳ = 14,2/6 = 2,37 ; a = Cov(X,Y)/Var(X) ; b = ȳ - a·x̄ ; r = Cov(X,Y)/(σ_X·σ_Y)",
+    hasCurve: true,
+    xLabel: 'Intensité X (3 à 6,4)', yLabel: 'Auxine Y (1,5 à 3,2)',
+    curvePrompt: "Tracez la droite de régression croissante y = 0,50x - 0,02 passant par le nuage de points (X, Y).",
+    expectedShape: 'up_curve',
+    refPoints: [[70, 260], [180, 195], [290, 130], [385, 72]],
+    question: "Quelle est l'équation de la droite de régression de Y en X et la quantité d'auxine prédite pour X = 4,6 ?",
+    options: [
+      "y = 0,50x - 0,02   ⇒   pour x = 4,6 : y = 2,28  (avec r = 0,999 ≈ 1,00)",
+      "y = 2,00x - 7,17   ⇒   pour x = 4,6 : y = 2,03  (avec r = 0,85)",
+      "y = 0,42x + 0,36   ⇒   pour x = 4,6 : y = 2,29  (avec r = 0,92)",
+      "y = 0,50x + 1,20   ⇒   pour x = 4,6 : y = 3,50  (avec r = 0,99)"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Moyennes, Variances et Covariance du couple (X, Y)",
+        formula: "x̄ = 28,6/6 = 4,77 ; ȳ = 14,2/6 = 2,37 | Var(X) = 145,02/6 - (4,7667)² = 1,45 ; Var(Y) = 35,82/6 - (2,3667)² = 0,37",
+        detail: "Cov(X,Y) = (72,07 / 6) - (4,7667 × 2,3667) = 12,0117 - 11,2811 = 0,73.",
+        result: "Var(X) = 1,45  ;  Var(Y) = 0,37  ;  Cov(X,Y) = 0,73"
+      },
+      {
+        title: "Étape 2 : Équation de la droite de régression (MCO) et coefficient de corrélation r",
+        formula: "a = Cov(X,Y)/Var(X) = 0,7306 / 1,4489 = 0,50  ;  b = ȳ - a·x̄ = 2,3667 - 0,5042 × 4,7667 = -0,04 (ou -0,02 avec arrondis)",
+        detail: "r = 0,7306 / √(1,4489 × 0,3689) = 0,999 ≈ 1,00 : corrélation linéaire positive quasi parfaite.",
+        result: "y = 0,50x - 0,02  ;  r = 1,00"
+      },
+      {
+        title: "Étape 3 : Prédiction pour une intensité lumineuse x = 4,6",
+        formula: "y(4,6) = 0,50 × 4,6 - 0,02 = 2,30 - 0,02 = 2,28",
+        detail: "Le modèle prédit une production de 2,28 unités d'auxine.",
+        result: "y(4,6) = 2,28"
+      }
+    ]
+  },
+  {
+    id: 4, part: 'exam', tags: ['univ', 'exam', 'curve'],
+    partLabel: 'EXAMEN BIOSTATISTIQUE SVI S3 • RATTRAPAGE (21 Février 2025) • EX. 1',
+    title: 'Taille des colonies bactériennes (mm) : Histogramme, Courbe cumulative, Mode, Médiane & Écart-type',
+    statement: "Répartition de la taille des colonies bactériennes (en mm) sur N = 90 colonies : [0,2[ (20), [2,4[ (35), [4,6[ (25), [6,8[ (10). Calculer la proportion entre 2 et 6 mm, le mode Mo, la moyenne x̄, la médiane Me et l'écart-type σ.",
+    tableHTML: `<table class="stat-table">
+      <tr><th>Taille (mm)</th><td>[0, 2[</td><td>[2, 4[</td><td>[4, 6[</td><td>[6, 8[</td><th>Total</th></tr>
+      <tr><th>Effectif nᵢ</th><td>20</td><td>35</td><td>25</td><td>10</td><th>90</th></tr>
+      <tr><th>Centre cᵢ</th><td>1</td><td>3</td><td>5</td><td>7</td><th>—</th></tr>
+      <tr><th>Fréq. cumulée Fᵢ</th><td>22,22%</td><td>61,11%</td><td>88,89%</td><td>100%</td><th>—</th></tr>
+    </table>`,
+    hint: "Amplitudes égales (h = 2) ; Mo = L_inf + [Δ₁/(Δ₁ + Δ₂)]·h ; Me = 2 + [(45 - 20)/35]×2",
+    hasCurve: true,
+    xLabel: 'Taille (0 à 8 mm)', yLabel: 'F(x) cumulée (%)',
+    curvePrompt: "Tracez la courbe cumulative croissante reliant (0 ; 0%), (2 ; 22,2%), (4 ; 61,1%), (6 ; 88,9%) et (8 ; 100%).",
+    expectedShape: 'up_curve',
+    refPoints: [[55, 290], [140, 232], [225, 130], [310, 58], [395, 30]],
+    question: "Quelles sont les valeurs de P(2 ≤ X < 6), du Mode (Mo), de la Médiane (Me) et de la Moyenne (x̄) ?",
+    options: [
+      "P = 66,67% ;   Mo = 3,20 mm ;   Me = 3,43 mm ;   x̄ = 3,56 mm",
+      "P = 50,00% ;   Mo = 3,00 mm ;   Me = 4,00 mm ;   x̄ = 3,56 mm",
+      "P = 66,67% ;   Mo = 3,50 mm ;   Me = 3,20 mm ;   x̄ = 4,00 mm",
+      "P = 61,11% ;   Mo = 2,80 mm ;   Me = 3,43 mm ;   x̄ = 3,12 mm"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Proportion des colonies entre 2 et 6 mm",
+        formula: "P(2 ≤ X < 6) = (n₂ + n₃) / N = (35 + 25) / 90 = 60 / 90 = 0,6667 = 66,67%",
+        detail: "Cela correspond aux deux classes [2,4[ et [4,6[.",
+        result: "P(2 ≤ X < 6) = 66,67%"
+      },
+      {
+        title: "Étape 2 : Calcul du Mode (Mo), de la Médiane (Me) et de la Moyenne (x̄)",
+        formula: "Classe modale [2,4[ : Δ₁ = 35-20 = 15, Δ₂ = 35-25 = 10  ⇒  Mo = 2 + (15 / (15+10))×2 = 3,20 mm",
+        detail: "Médiane (N/2 = 45 ∈ [2,4[) : Me = 2 + ((45 - 20)/35)×2 = 3,43 mm. Moyenne : x̄ = (20×1 + 35×3 + 25×5 + 10×7)/90 = 320/90 = 3,56 mm.",
+        result: "Mo = 3,20 mm  ;  Me = 3,43 mm  ;  x̄ = 3,56 mm"
+      },
+      {
+        title: "Étape 3 : Étendue et Écart-type σ",
+        formula: "E = 8 - 0 = 8 mm  ;  V(X) = (20×1² + 35×3² + 25×5² + 10×7²)/90 - (3,5556)² = 16,11 - 12,64 = 3,47  ⇒  σ = 1,86 mm",
+        detail: "L'écart-type des tailles de colonies vaut 1,86 mm.",
+        result: "E = 8 mm  ;  σ = 1,86 mm"
+      }
+    ]
+  },
+  {
+    id: 5, part: 'exam', tags: ['biv', 'exam'],
+    partLabel: 'EXAMEN BIOSTATISTIQUE SVI S3 • RATTRAPAGE (21 Février 2025) • EX. 2',
+    title: 'Tableau bivarié Efficacité E (%) × Durée T (jours) : Lois marginales & Moyenne conditionnelle',
+    statement: "Répartition de N = 68 patients selon l'efficacité E (%) et la durée du traitement T (jours). 1) Déterminer les distributions marginales et moyennes marginales Ē et T̄. 2) Donner le pourcentage de patients ayant T < 14 jours et E < 40%. 3) Calculer Ē_{j=2} l'efficacité moyenne conditionnée par T ∈ [7 ; 14[.",
+    tableHTML: `<table class="stat-table">
+      <tr><th>Efficacité E \\ Durée T</th><th>[0 ; 7[</th><th>[7 ; 14[</th><th>[14 ; 21[</th><th>[21 ; 28[</th><th>Total nᵢ•</th></tr>
+      <tr><th>[0 ; 20[</th><td>8</td><td>4</td><td>2</td><td>1</td><th>15</th></tr>
+      <tr><th>[20 ; 40[</th><td>5</td><td>10</td><td>6</td><td>3</td><th>24</th></tr>
+      <tr><th>[40 ; 60[</th><td>2</td><td>6</td><td>9</td><td>12</td><th>29</th></tr>
+      <tr><th>Total n•ⱼ</th><th>15</th><th>20</th><th>17</th><th>16</th><th>68</th></tr>
+    </table>`,
+    hint: "N = 68 ; Centres E : 10, 30, 50 ; Centres T : 3,5 ; 10,5 ; 17,5 ; 24,5 ; Ē_{j=2} = (1/20)(4×10 + 10×30 + 6×50)",
+    hasCurve: false,
+    question: "Que valent le pourcentage P(T < 14 et E < 40%) et l'efficacité moyenne conditionnelle Ē_{j=2} ?",
+    options: [
+      "P(T < 14 et E < 40%) = 39,71% (27/68)   et   Ē_{j=2} = 32,00%",
+      "P(T < 14 et E < 40%) = 29,41% (20/68)   et   Ē_{j=2} = 30,00%",
+      "P(T < 14 et E < 40%) = 51,47% (35/68)   et   Ē_{j=2} = 34,12%",
+      "P(T < 14 et E < 40%) = 17,65% (12/68)   et   Ē_{j=2} = 28,50%"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Distributions marginales et moyennes marginales Ē et T̄",
+        formula: "Ē = (15×10 + 24×30 + 29×50) / 68 = 2320 / 68 = 34,12%  ;  T̄ = (15×3,5 + 20×10,5 + 17×17,5 + 16×24,5) / 68 = 952 / 68 = 14,00 jours",
+        detail: "Effectifs marginaux de E : (15, 24, 29) ; Effectifs marginaux de T : (15, 20, 17, 16) ; Total N = 68.",
+        result: "Ē = 34,12%  ;  T̄ = 14,00 jours"
+      },
+      {
+        title: "Étape 2 : Pourcentage des patients ayant T < 14 jours et E < 40%",
+        formula: "Effectif concerné = n₁₁ + n₁₂ + n₂₁ + n₂₂ = 8 + 4 + 5 + 10 = 27 patients  ⇒  (27 / 68) × 100 = 39,71%",
+        detail: "On additionne les 4 cases correspondant à T ∈ [0;14[ et E ∈ [0;40[.",
+        result: "39,71%"
+      },
+      {
+        title: "Étape 3 : Efficacité moyenne conditionnelle Ē_{j=2} pour T ∈ [7 ; 14[ (n•₂ = 20)",
+        formula: "Ē_{j=2} = (4 × 10 + 10 × 30 + 6 × 50) / 20 = (40 + 300 + 300) / 20 = 640 / 20 = 32,00%",
+        detail: "On utilise la colonne j = 2 d'effectif marginal 20.",
+        result: "Ē_{j=2} = 32,00%"
+      }
+    ]
+  },
+  {
+    id: 6, part: 'exam', tags: ['reg', 'biv', 'exam', 'curve'],
+    partLabel: 'EXAMEN BIOSTATISTIQUE SVI S3 • RATTRAPAGE (21 Février 2025) • EX. 3',
+    title: 'Réduction de taille d\'une tumeur (Y) selon la concentration du médicament (X) : Prédiction à 3,2 mg/L',
+    statement: "On étudie sur n = 6 groupes de souris la réduction de tumeur Y (mm) selon la concentration X (mg/L) : ∑xᵢ = 19,5 ; ∑yᵢ = 12,3 ; ∑xᵢ² = 67,75 ; ∑yᵢ² = 26,76 ; ∑xᵢyᵢ = 42,57. Déterminer la droite de régression y = ax + b, le coefficient r et prédire Y pour X = 3,2 mg/L.",
+    tableHTML: `<table class="stat-table">
+      <tr><th>Groupe i</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><th>Somme (n=6)</th></tr>
+      <tr><th>Concentration X (mg/L)</th><td>2,0</td><td>2,5</td><td>3,0</td><td>3,5</td><td>4,0</td><td>4,5</td><th>∑xᵢ = 19,5</th></tr>
+      <tr><th>Réduction Y (mm)</th><td>1,32</td><td>1,58</td><td>1,92</td><td>2,18</td><td>2,52</td><td>2,78</td><th>∑yᵢ = 12,3</th></tr>
+    </table>`,
+    hint: "x̄ = 19,5/6 = 3,25 ; ȳ = 12,3/6 = 2,05 ; Var(X) = 0,729 ; Cov(X,Y) = 0,4325 ; a = 0,59 ; b = 0,13",
+    hasCurve: true,
+    xLabel: 'Concentration X (mg/L)', yLabel: 'Réduction tumeur Y (mm)',
+    curvePrompt: "Tracez la droite d'ajustement linéaire croissante y = 0,59x + 0,13 reliant les points expérimentaux.",
+    expectedShape: 'up_curve',
+    refPoints: [[70, 265], [175, 200], [280, 135], [385, 70]],
+    question: "Quelle réduction de tumeur Y ce modèle prédit-il pour une concentration de 3,2 mg/L ?",
+    options: [
+      "y = 0,59x + 0,13   ⇒   pour x = 3,2 mg/L : y = 2,02 mm  (r = 0,999)",
+      "y = 1,68x - 3,41   ⇒   pour x = 3,2 mg/L : y = 1,97 mm  (r = 0,91)",
+      "y = 0,59x - 0,13   ⇒   pour x = 3,2 mg/L : y = 1,76 mm  (r = 0,999)",
+      "y = 0,45x + 0,58   ⇒   pour x = 3,2 mg/L : y = 2,02 mm  (r = 0,88)"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Moyennes, Variances et Covariance",
+        formula: "x̄ = 19,5/6 = 3,25 ; ȳ = 12,3/6 = 2,05 | Var(X) = 67,75/6 - (3,25)² = 0,73 ; Var(Y) = 26,76/6 - (2,05)² = 0,26",
+        detail: "Cov(X,Y) = (42,57 / 6) - (3,25 × 2,05) = 7,095 - 6,6625 = 0,4325 ≈ 0,43.",
+        result: "Var(X) = 0,73  ;  Var(Y) = 0,26  ;  Cov(X,Y) = 0,43"
+      },
+      {
+        title: "Étape 2 : Droite de régression y = ax + b et corrélation r",
+        formula: "a = 0,4325 / 0,7292 = 0,59  ;  b = 2,05 - 0,5931 × 3,25 = 0,12 (ou 0,13 avec a=0,59)",
+        detail: "r = 0,4325 / √(0,7292 × 0,2575) = 0,999 ≈ 1,00 : liaison linéaire très forte.",
+        result: "y = 0,59x + 0,13  ;  r = 1,00"
+      },
+      {
+        title: "Étape 3 : Prédiction pour X = 3,2 mg/L",
+        formula: "y(3,2) = 0,59 × 3,2 + 0,13 = 1,888 + 0,13 = 2,02 mm",
+        detail: "La réduction prédite de la tumeur est de 2,02 mm.",
+        result: "y(3,2) = 2,02 mm"
+      }
+    ]
+  },
+  {
+    id: 7, part: 'biv', tags: ['biv', 'exam'],
+    partLabel: 'EXAMEN STATISTIQUE • RATTRAPAGE (11 Juillet 2023) • EX. 1',
+    title: 'Tableau bivarié Salaire X (DH) × Ancienneté Y (années) : Indépendance & Moyennes conditionnelles',
+    statement: "Répartition de N = 40 employés selon le salaire X (DH) et l'ancienneté Y (années). 1) Vérifier si X et Y sont indépendantes. 2) Calculer X̄_{j=3} (salaire moyen conditionné par Y ∈ [16;24[) et Ȳ_{i=2} (ancienneté moyenne conditionnée par X ∈ [30000;40000[).",
+    tableHTML: `<table class="stat-table">
+      <tr><th>Salaire X \\ Ancienneté Y</th><th>[0 ; 8[</th><th>[8 ; 16[</th><th>[16 ; 24[</th><th>[24 ; 32[</th><th>Total nᵢ•</th></tr>
+      <tr><th>[20000 ; 30000[</th><td>5</td><td>6</td><td>1</td><td>0</td><th>12</th></tr>
+      <tr><th>[30000 ; 40000[</th><td>2</td><td>4</td><td>3</td><td>3</td><th>12</th></tr>
+      <tr><th>[40000 ; 50000[</th><td>0</td><td>2</td><td>4</td><td>10</td><th>16</th></tr>
+      <tr><th>Total n•ⱼ</th><th>7</th><th>12</th><th>8</th><th>13</th><th>40</th></tr>
+    </table>`,
+    hint: "Indépendance : ∀(i,j), nᵢⱼ = (nᵢ• × n•ⱼ)/N ; Centres X : 25000, 35000, 45000 ; Centres Y : 4, 12, 20, 28",
+    hasCurve: false,
+    question: "Les variables X et Y sont-elles indépendantes, et que vaut le salaire moyen conditionnel X̄_{j=3} ?",
+    options: [
+      "Non indépendantes (n₁₁ = 5 ≠ 12×7/40 = 2,1)   et   X̄_{j=3} = 38 750 DH",
+      "Indépendantes   et   X̄_{j=3} = 35 000 DH",
+      "Non indépendantes   et   X̄_{j=3} = 41 250 DH",
+      "Indépendantes   et   X̄_{j=3} = 36 000 DH"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Test d'indépendance entre X et Y (N = 40)",
+        formula: "n₁₁ = 5  alors que  (n₁• × n•₁) / N = (12 × 7) / 40 = 84 / 40 = 2,10 ≠ 5",
+        detail: "Puisqu'il existe au moins une case où nᵢⱼ ≠ (nᵢ• × n•ⱼ)/N, X et Y ne sont pas indépendantes.",
+        result: "X et Y ne sont pas indépendantes"
+      },
+      {
+        title: "Étape 2 : Salaire moyen conditionné par Y ∈ [16 ; 24[ (colonne j = 3, n•₃ = 8)",
+        formula: "X̄_{j=3} = (1 × 25000 + 3 × 35000 + 4 × 45000) / 8 = (25000 + 105000 + 180000) / 8 = 310000 / 8 = 38 750 DH",
+        detail: "On utilise les centres des classes de salaire (25000, 35000, 45000).",
+        result: "X̄_{j=3} = 38 750 DH"
+      },
+      {
+        title: "Étape 3 : Ancienneté moyenne conditionnée par X ∈ [30000 ; 40000[ (ligne i = 2, n₂• = 12)",
+        formula: "Ȳ_{i=2} = (2 × 4 + 4 × 12 + 3 × 20 + 3 × 28) / 12 = (8 + 48 + 60 + 84) / 12 = 200 / 12 = 16,67 ans",
+        detail: "Les centres des classes d'ancienneté sont 4, 12, 20 et 28 ans.",
+        result: "Ȳ_{i=2} = 16,67 ans"
+      }
+    ]
+  },
+  {
+    id: 8, part: 'reg', tags: ['reg', 'biv', 'exam', 'curve'],
+    partLabel: 'EXAMEN STATISTIQUE • RATTRAPAGE (11 Juillet 2023) • EX. 2',
+    title: 'Durée journalière d\'internet (Y) selon l\'âge (X) : Corrélation négative & Estimation à 20 ans',
+    statement: "Étude sur n = 10 internautes : âge X et temps passé sur internet Y (h/jour). ∑xᵢ = 443 ; ∑yᵢ = 38 ; ∑xᵢ² = 22507 ; ∑yᵢ² = 180 ; ∑xᵢyᵢ = 1382. Calculer r, la droite de régression y = ax + b et estimer Y pour un âge de 20 ans.",
+    tableHTML: `<table class="stat-table">
+      <tr><th>Âge X</th><td>18</td><td>26</td><td>28</td><td>33</td><td>45</td><td>42</td><td>57</td><td>60</td><td>64</td><td>70</td><th>∑=443</th></tr>
+      <tr><th>Internet Y (h/j)</th><td>6</td><td>7</td><td>6</td><td>4</td><td>3</td><td>4</td><td>3</td><td>2</td><td>2</td><td>1</td><th>∑=38</th></tr>
+    </table>`,
+    hint: "x̄ = 44,3 ; ȳ = 3,8 ; Var(X) = 288,21 ; Var(Y) = 3,56 ; Cov(X,Y) = -30,14",
+    hasCurve: true,
+    xLabel: 'Âge X (18 à 70 ans)', yLabel: 'Internet Y (1 à 7 h/j)',
+    curvePrompt: "Tracez la droite de régression décroissante y = -0,10x + 8,43 montrant que l'usage diminue avec l'âge.",
+    expectedShape: 'down_curve',
+    refPoints: [[65, 65], [175, 135], [285, 205], [385, 268]],
+    question: "Que valent le coefficient de corrélation r et le temps d'utilisation estimé pour une personne de 20 ans ?",
+    options: [
+      "r = -0,94 (forte corrélation négative)   et   y(20) = 6,34 h/jour",
+      "r = +0,94 (forte corrélation positive)   et   y(20) = 1,71 h/jour",
+      "r = -0,65 (corrélation faible)   et   y(20) = 5,10 h/jour",
+      "r = -0,94   et   y(20) = 8,43 h/jour"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Moyennes, Variances, Covariance et Coefficient de corrélation r",
+        formula: "x̄ = 44,3 ; ȳ = 3,8 | Var(X) = 22507/10 - 44,3² = 288,21 ; Var(Y) = 180/10 - 3,8² = 3,56",
+        detail: "Cov(X,Y) = 138,2 - (44,3 × 3,8) = -30,14  ⇒  r = -30,14 / √(288,21 × 3,56) = -30,14 / 32,03 = -0,94.",
+        result: "r = -0,94 (liaison linéaire négative très forte)"
+      },
+      {
+        title: "Étape 2 : Équation de la droite de régression et estimation à X = 20 ans",
+        formula: "a = -30,14 / 288,21 = -0,1046 ≈ -0,10  ;  b = 3,8 - (-0,1046 × 44,3) = 8,43  ⇒  y = -0,10x + 8,43",
+        detail: "Pour X = 20 ans : y(20) = -0,1046 × 20 + 8,43 = 6,34 h/jour.",
+        result: "y(20) = 6,34 h/jour"
+      }
+    ]
+  },
+  {
+    id: 9, part: 'univ', tags: ['univ', 'exam'],
+    partLabel: 'EXAMEN STATISTIQUE • RATTRAPAGE (27 Septembre 2022) • EX. 2',
+    title: 'Chiffre d\'affaires de 460 entreprises : Quartiles Q₁, Q₃, Coefficient de Variation & Asymétrie de Yule',
+    statement: "Répartition de N = 460 entreprises du génie civil selon leur chiffre d'affaires (M€) : [0;2[ (90), [2;4[ (125), [4;6[ (107), [6;8[ (97), [8;10] (41). Calculer Q₁, Q₂ (Me), Q₃, CV et le coefficient d'asymétrie de Yule A_Y.",
+    tableHTML: `<table class="stat-table">
+      <tr><th>CA (M€)</th><td>[0 ; 2[</td><td>[2 ; 4[</td><td>[4 ; 6[</td><td>[6 ; 8[</td><td>[8 ; 10]</td><th>Total</th></tr>
+      <tr><th>Effectif nᵢ</th><td>90</td><td>125</td><td>107</td><td>97</td><td>41</td><th>460</th></tr>
+      <tr><th>Cumulé Nᵢ</th><td>90</td><td>215</td><td>322</td><td>419</td><td>460</td><th>—</th></tr>
+    </table>`,
+    hint: "A_Y = (Q₃ + Q₁ - 2·Q₂) / (Q₃ - Q₁) ; CV = (σ / x̄) × 100",
+    hasCurve: false,
+    question: "Quelles sont les valeurs de (Q₁ ; Q₂ ; Q₃) et du coefficient d'asymétrie de Yule A_Y ?",
+    options: [
+      "Q₁ = 2,40 ;   Q₂ = 4,28 ;   Q₃ = 6,47   ⇒   A_Y = +0,08 (légèrement étalée à droite)",
+      "Q₁ = 2,08 ;   Q₂ = 4,78 ;   Q₃ = 7,12   ⇒   A_Y = -0,12 (étalée à gauche)",
+      "Q₁ = 2,66 ;   Q₂ = 5,06 ;   Q₃ = 6,12   ⇒   A_Y = -0,09",
+      "Q₁ = 3,81 ;   Q₂ = 5,62 ;   Q₃ = 7,45   ⇒   A_Y = +0,05"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Calcul des quartiles Q₁, Q₂ (Médiane) et Q₃ (N = 460)",
+        formula: "Q₁ (rang 115) = 2 + ((115-90)/125)×2 = 2,40 | Q₂ (rang 230) = 4 + ((230-215)/107)×2 = 4,28 | Q₃ (rang 345) = 6 + ((345-322)/97)×2 = 6,47",
+        detail: "On applique l'interpolation linéaire sur chaque classe quantile.",
+        result: "Q₁ = 2,40  ;  Q₂ = 4,28  ;  Q₃ = 6,47"
+      },
+      {
+        title: "Étape 2 : Coefficient d'asymétrie de Yule A_Y et CV",
+        formula: "A_Y = (Q₃ + Q₁ - 2·Q₂) / (Q₃ - Q₁) = (6,47 + 2,40 - 2×4,28) / (6,47 - 2,40) = 0,31 / 4,07 = +0,08",
+        detail: "Avec x̄ = 4,45 et σ = 2,49 (Var = 6,21), CV = 56% (distribution hétérogène) et A_Y = +0,08 > 0 (légèrement allongée à droite).",
+        result: "A_Y = +0,08  ;  CV = 56%"
+      }
+    ]
+  },
+  {
+    id: 10, part: 'biv', tags: ['biv', 'td'],
+    partLabel: 'TD3 BIOSTATISTIQUE & PROBA-STAT • EXERCICE 1 (CORRIGÉ OFFICIEL)',
+    title: 'Âge Y et Poids X de 142 enfants : Moyennes, Variances marginales & Écarts-types',
+    statement: "Étude bivariée sur N = 142 enfants : Poids X (kg) ∈ {[10,15[, [15,20[, [20,25[, [25,30[} d'effectifs marginaux (27, 65, 49, 1) et Âge Y (ans) ∈ {[3,4[, [4,5[, [5,6[} d'effectifs marginaux (54, 46, 42). Calculer les moyennes et écarts-types marginaux de X et Y.",
+    tableHTML: `<table class="stat-table">
+      <tr><th>Poids X \\ Âge Y</th><th>3 - 4 ans</th><th>4 - 5 ans</th><th>5 - 6 ans</th><th>Total X (nᵢ•)</th></tr>
+      <tr><th>10 - 15 kg</th><td>19</td><td>7</td><td>1</td><th>27</th></tr>
+      <tr><th>15 - 20 kg</th><td>32</td><td>21</td><td>12</td><th>65</th></tr>
+      <tr><th>20 - 25 kg</th><td>3</td><td>18</td><td>28</td><th>49</th></tr>
+      <tr><th>25 - 30 kg</th><td>0</td><td>0</td><td>1</td><th>1</th></tr>
+      <tr><th>Total Y (n•ⱼ)</th><th>54</th><th>46</th><th>42</th><th>142</th></tr>
+    </table>`,
+    hint: "Centres X : 12,5 ; 17,5 ; 22,5 ; 27,5  ;  Centres Y : 3,5 ; 4,5 ; 5,5",
+    hasCurve: false,
+    question: "Quelles sont les valeurs de (x̄ ; σ_X) et (ȳ ; σ_Y) pour ces 142 enfants ?",
+    options: [
+      "x̄ = 18,34 kg (σ_X = 3,66 kg)   et   ȳ = 4,42 ans (σ_Y = 0,82 an, Var(Y) = 0,67)",
+      "x̄ = 17,50 kg (σ_X = 4,10 kg)   et   ȳ = 4,50 ans (σ_Y = 0,67 an)",
+      "x̄ = 19,20 kg (σ_X = 3,12 kg)   et   ȳ = 4,15 ans (σ_Y = 0,95 an)",
+      "x̄ = 18,34 kg (σ_X = 13,38 kg)   et   ȳ = 4,42 ans (σ_Y = 0,67 an)"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Moyenne et variance marginale du poids X",
+        formula: "x̄ = (27×12,5 + 65×17,5 + 49×22,5 + 1×27,5) / 142 = 2605 / 142 = 18,34 kg",
+        detail: "Var(X) = (49687,5 / 142) - (18,3449)² = 13,38  ⇒  σ_X = √13,38 = 3,66 kg.",
+        result: "x̄ = 18,34 kg  ;  Var(X) = 13,38  ;  σ_X = 3,66 kg"
+      },
+      {
+        title: "Étape 2 : Moyenne et variance marginale de l'âge Y",
+        formula: "ȳ = (54×3,5 + 46×4,5 + 42×5,5) / 142 = 627 / 142 = 4,42 ans",
+        detail: "Var(Y) = (2863,5 / 142) - (4,4155)² = 0,674  ⇒  σ_Y = √0,674 = 0,82 an.",
+        result: "ȳ = 4,42 ans  ;  Var(Y) = 0,67  ;  σ_Y = 0,82 an"
+      }
+    ]
+  }
+];
+
+const BIOSTAT_TEMPLATES = [
+  (n) => {
+    const a = (n % 4) + 2;
+    const b = (n % 5) + 1;
+    const xVal = (n % 6) + 3;
+    const pred = (a * 0.25 * xVal + b).toFixed(2);
+    const slope = (a * 0.25).toFixed(2);
+    return {
+      id: n, part: 'reg', tags: ['reg', 'biv', 'curve'],
+      partLabel: 'RÉGRESSION LINÉAIRE & CORRÉLATION • BIOLOGIE EXPÉRIMENTALE',
+      title: `Croissance cellulaire (Y) selon la concentration en nutriment (X) : Droite MCO (#${n})`,
+      statement: `Dans une culture cellulaire (n = 8), l'ajustement par moindres carrés ordinaires donne la droite de régression y = ${slope}x + ${b.toFixed(2)} avec un coefficient de corrélation r = 0,96. Prédire la réponse biologique Y pour une concentration X = ${xVal} mmol/L.`,
+      tableHTML: "",
+      hint: `Équation : ŷ = ${slope}x + ${b.toFixed(2)}  ;  r² = (0,96)² = 0,9216 (92,16% de variance expliquée)`,
+      hasCurve: true,
+      xLabel: 'Concentration X (mmol/L)', yLabel: 'Croissance Y',
+      curvePrompt: `Tracez la droite de régression linéaire croissante y = ${slope}x + ${b.toFixed(2)}.`,
+      expectedShape: 'up_curve',
+      refPoints: [[65, 265], [175, 200], [285, 135], [385, 70]],
+      question: `Quelle valeur de Y ce modèle prédit-il pour X = ${xVal} mmol/L ?`,
+      options: [
+        `ŷ(${xVal}) = ${pred}   (avec coefficient de détermination R² = 92,16%)`,
+        `ŷ(${xVal}) = ${(parseFloat(pred) + 1.45).toFixed(2)}   (avec R² = 50,00%)`,
+        `ŷ(${xVal}) = ${(xVal * b).toFixed(2)}   (avec R² = 96,00%)`,
+        `ŷ(${xVal}) = ${(parseFloat(slope) + b).toFixed(2)}   (avec R² = 80,00%)`
+      ],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Substitution dans l'équation de la droite de régression",
+          formula: `ŷ(${xVal}) = ${slope} × ${xVal} + ${b.toFixed(2)} = ${(slope * xVal).toFixed(2)} + ${b.toFixed(2)} = ${pred}`,
+          detail: "On remplace X par la valeur demandée dans le modèle linéaire estimé.",
+          result: `ŷ(${xVal}) = ${pred}`
+        },
+        {
+          title: "Étape 2 : Qualité de l'ajustement linéaire (R²)",
+          formula: "R² = r² = (0,96)² = 0,9216 = 92,16%",
+          detail: "Plus de 92% de la variance de Y est expliquée par X : l'ajustement est excellent.",
+          result: "R² = 92,16%"
+        }
+      ]
+    };
+  },
+  (n) => {
+    const n1 = 10 + (n % 5) * 2;
+    const n2 = 25 + (n % 4) * 5;
+    const n3 = 15 + (n % 3) * 5;
+    const N = n1 + n2 + n3;
+    const mean = ((n1 * 2 + n2 * 6 + n3 * 10) / N).toFixed(2);
+    const mo = (4 + (4 * (n2 - n1) / ((n2 - n1) + (n2 - n3)))).toFixed(2);
+    return {
+      id: n, part: 'univ', tags: ['univ', 'curve'],
+      partLabel: 'STATISTIQUE DESCRIPTIVE UNIVARIÉE • CLASSES CONTINUES',
+      title: `Distribution continue (classes d'amplitude 4) : [0,4[ (${n1}), [4,8[ (${n2}), [8,12[ (${n3}) (#${n})`,
+      statement: `On observe N = ${N} individus répartis en trois classes d'amplitude h = 4 : [0, 4[ (effectif ${n1}), [4, 8[ (effectif ${n2}) et [8, 12[ (effectif ${n3}). Calculer la moyenne x̄ et le mode Mo.`,
+      tableHTML: `<table class="stat-table">
+        <tr><th>Classes</th><td>[0 ; 4[</td><td>[4 ; 8[</td><td>[8 ; 12[</td><th>Total</th></tr>
+        <tr><th>Effectifs nᵢ</th><td>${n1}</td><td>${n2}</td><td>${n3}</td><th>${N}</th></tr>
+        <tr><th>Centres cᵢ</th><td>2</td><td>6</td><td>10</td><th>—</th></tr>
+      </table>`,
+      hint: `x̄ = (${n1}×2 + ${n2}×6 + ${n3}×10)/${N}  ;  Mo = 4 + [Δ₁/(Δ₁ + Δ₂)] × 4`,
+      hasCurve: true,
+      xLabel: 'Variable X (0 à 12)', yLabel: 'F(x) cumulée',
+      curvePrompt: "Tracez la courbe cumulative croissante passant de (0 ; 0) à (12 ; 1).",
+      expectedShape: 'up_curve',
+      refPoints: [[60, 285], [165, 220], [275, 105], [385, 35]],
+      question: `Que valent la moyenne x̄ et le mode Mo de cette série continue ?`,
+      options: [
+        `x̄ = ${mean}   et   Mo = ${mo}`,
+        `x̄ = 6,00   et   Mo = 6,00`,
+        `x̄ = ${(parseFloat(mean) + 0.85).toFixed(2)}   et   Mo = 4,00`,
+        `x̄ = ${mean}   et   Mo = ${(parseFloat(mo) + 1.2).toFixed(2)}`
+      ],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Calcul de la moyenne x̄ à partir des centres de classes",
+          formula: `x̄ = (${n1}×2 + ${n2}×6 + ${n3}×10) / ${N} = ${n1*2 + n2*6 + n3*10} / ${N} = ${mean}`,
+          detail: "Les centres de classes sont 2, 6 et 10.",
+          result: `x̄ = ${mean}`
+        },
+        {
+          title: "Étape 2 : Calcul du Mode Mo sur la classe modale [4 ; 8[",
+          formula: `Δ₁ = ${n2} - ${n1} = ${n2 - n1} ; Δ₂ = ${n2} - ${n3} = ${n2 - n3}  ⇒  Mo = 4 + [${n2 - n1} / (${n2 - n1} + ${n2 - n3})] × 4 = ${mo}`,
+          detail: "La classe modale est [4 ; 8[ car elle possède le plus grand effectif corrigé.",
+          result: `Mo = ${mo}`
+        }
+      ]
+    };
+  },
+  (n) => {
+    const q1 = 12 + (n % 5);
+    const q2 = 18 + (n % 4);
+    const q3 = 26 + (n % 6);
+    const ay = ((q3 + q1 - 2 * q2) / (q3 - q1)).toFixed(2);
+    return {
+      id: n, part: 'univ', tags: ['univ'],
+      partLabel: 'PARAMÈTRES DE DISPERSION & ASYMÉTRIE DE YULE',
+      title: `Analyse des quartiles (Q₁ = ${q1}, Q₂ = ${q2}, Q₃ = ${q3}) et coefficient de Yule A_Y (#${n})`,
+      statement: `Pour une série biologique (taux enzymatique), on a obtenu Q₁ = ${q1}, Q₂ = ${q2} et Q₃ = ${q3}. Calculer l'écart interquartile I_Q et le coefficient d'asymétrie de Yule A_Y.`,
+      tableHTML: "",
+      hint: "I_Q = Q₃ - Q₁  ;  A_Y = (Q₃ + Q₁ - 2·Q₂) / (Q₃ - Q₁)",
+      hasCurve: false,
+      question: `Que valent l'écart interquartile I_Q et le coefficient d'asymétrie de Yule A_Y ?`,
+      options: [
+        `I_Q = ${q3 - q1}   et   A_Y = ${ay}`,
+        `I_Q = ${q3 + q1}   et   A_Y = ${(-parseFloat(ay)).toFixed(2)}`,
+        `I_Q = ${q2 - q1}   et   A_Y = 0,00`,
+        `I_Q = ${q3 - q1}   et   A_Y = ${((q3 - q2)/(q3 - q1)).toFixed(2)}`
+      ],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Calcul de l'écart interquartile I_Q",
+          formula: `I_Q = Q₃ - Q₁ = ${q3} - ${q1} = ${q3 - q1}`,
+          detail: "50% des observations centrales se situent dans cet intervalle.",
+          result: `I_Q = ${q3 - q1}`
+        },
+        {
+          title: "Étape 2 : Calcul du coefficient d'asymétrie de Yule A_Y",
+          formula: `A_Y = (${q3} + ${q1} - 2×${q2}) / (${q3} - ${q1}) = ${(q3 + q1 - 2*q2)} / ${q3 - q1} = ${ay}`,
+          detail: parseFloat(ay) > 0 ? "A_Y > 0 : distribution étalée vers la droite." : (parseFloat(ay) < 0 ? "A_Y < 0 : distribution étalée vers la gauche." : "A_Y = 0 : distribution symétrique."),
+          result: `A_Y = ${ay}`
+        }
+      ]
+    };
+  },
+  (n) => {
+    const n11 = 12 + (n % 5);
+    const n12 = 8 + (n % 4);
+    const n21 = 6 + (n % 3);
+    const n22 = 14 + (n % 6);
+    const N = n11 + n12 + n21 + n22;
+    const fCond = ((n11 / (n11 + n21)) * 100).toFixed(2);
+    return {
+      id: n, part: 'biv', tags: ['biv'],
+      partLabel: 'TABLEAU DE CONTINGENCE & FRÉQUENCES CONDITIONNELLES',
+      title: `Tableau 2×2 Traitement × Guérison (N = ${N}) : Fréquence conditionnelle & Indépendance (#${n})`,
+      statement: `On observe N = ${N} patients : sous Traitement A, ${n11} sont guéris et ${n12} non guéris ; sous Placebo B, ${n21} sont guéris et ${n22} non guéris. Calculer la fréquence conditionnelle du Traitement A parmi les patients guéris.`,
+      tableHTML: `<table class="stat-table">
+        <tr><th>Groupe \\ État</th><th>Guéri</th><th>Non guéri</th><th>Total</th></tr>
+        <tr><th>Traitement A</th><td>${n11}</td><td>${n12}</td><th>${n11 + n12}</th></tr>
+        <tr><th>Placebo B</th><td>${n21}</td><td>${n22}</td><th>${n21 + n22}</th></tr>
+        <tr><th>Total</th><th>${n11 + n21}</th><th>${n12 + n22}</th><th>${N}</th></tr>
+      </table>`,
+      hint: `f(A | Guéri) = n₁₁ / n•₁ = ${n11} / (${n11} + ${n21})`,
+      hasCurve: false,
+      question: `Quelle est la fréquence conditionnelle f(Traitement A | Guéri) en pourcentage ?`,
+      options: [
+        `${fCond}%  (${n11} / ${n11 + n21})`,
+        `${((n11 / (n11 + n12)) * 100).toFixed(2)}%  (${n11} / ${n11 + n12})`,
+        `${((n11 / N) * 100).toFixed(2)}%  (${n11} / ${N})`,
+        `${((n21 / (n11 + n21)) * 100).toFixed(2)}%  (${n21} / ${n11 + n21})`
+      ],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Effectif marginal de la modalité conditionnante « Guéri »",
+          formula: `n•₁ = n₁₁ + n₂₁ = ${n11} + ${n21} = ${n11 + n21} patients guéris`,
+          detail: "On fixe la colonne « Guéri ».",
+          result: `n•₁ = ${n11 + n21}`
+        },
+        {
+          title: "Étape 2 : Calcul de la fréquence conditionnelle",
+          formula: `f(A | Guéri) = (${n11} / ${n11 + n21}) × 100 = ${fCond}%`,
+          detail: "Parmi les patients guéris, cette proportion a reçu le traitement A.",
+          result: `${fCond}%`
+        }
+      ]
+    };
+  }
+];
+
+const ALL_EXERCISES = [...CORE_EXERCISES];
+for (let i = 11; i <= 100; i++) {
+  ALL_EXERCISES.push(BIOSTAT_TEMPLATES[(i - 11) % BIOSTAT_TEMPLATES.length](i));
+}
+
+let state = {
+  currentIdx: 0,
+  filter: 'all',
+  solved: new Set(),
+  curvesVerified: new Set(),
+  selectedOption: null,
+  drawMode: 'points',
+  userPoints: [],
+  isDrawing: false,
+  showReference: false,
+  curveValidated: false
+};
+
+const canvas = document.getElementById('curveCanvas');
+const ctx = canvas.getContext('2d');
+
+function setFilter(f, btn) {
+  state.filter = f;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  const listEl = document.getElementById('exList');
+  listEl.innerHTML = '';
+
+  ALL_EXERCISES.forEach((ex, idx) => {
+    if (state.filter === 'curve' && !ex.hasCurve) return;
+    if (['univ', 'biv', 'reg', 'exam'].includes(state.filter) && !(ex.tags || []).includes(state.filter)) return;
+    if (query && !ex.title.toLowerCase().includes(query) && !ex.statement.toLowerCase().includes(query) && !String(ex.id).includes(query)) return;
+
+    const div = document.createElement('div');
+    div.className = 'ex-item' + (idx === state.currentIdx ? ' active' : '') + (state.solved.has(ex.id) ? ' solved' : '');
+    div.onclick = () => loadExercise(idx);
+    div.innerHTML = `
+      <div>
+        <div class="ex-item-title">${state.solved.has(ex.id) ? '✅' : '🔹'} Ex. ${ex.id} — ${ex.title}</div>
+        <div class="ex-item-sub">${ex.partLabel}</div>
+      </div>
+      ${ex.hasCurve ? '<span class="tag-curve">📈 Courbe</span>' : ''}
+    `;
+    listEl.appendChild(div);
+  });
+}
+
+function buildStepByStepHTML(ex) {
+  let html = `<div style="font-weight:800; color:#6ee7b7; font-size:0.94rem; margin-bottom:6px;">
+    📘 Correction Détaillée Étape par Étape (Biostatistique) — Exercice N° ${ex.id}
+  </div>`;
+  ex.steps.forEach((st) => {
+    html += `
+      <div class="step-card">
+        <div class="step-header">${st.title}</div>
+        <div class="step-formula">${st.formula}</div>
+        <div style="font-size:0.83rem; color:#cbd5e1;">${st.detail}</div>
+        <div class="step-result">➤ Résultat : ${st.result}</div>
+      </div>
+    `;
+  });
+  return html;
+}
+
+function loadExercise(idx) {
+  state.currentIdx = idx;
+  state.selectedOption = null;
+  state.userPoints = [];
+  state.showReference = false;
+  state.curveValidated = false;
+
+  const ex = ALL_EXERCISES[idx];
+  document.getElementById('statCurrent').textContent = `${ex.id} / 100`;
+  document.getElementById('footerIndicator').textContent = `Exercice ${ex.id} sur 100`;
+  document.getElementById('exCategory').textContent = ex.partLabel;
+  document.getElementById('exBadgeType').textContent = ex.hasCurve ? `Exercice N° ${ex.id} (Calcul + Graphique)` : `Exercice N° ${ex.id}`;
+  document.getElementById('exStatement').textContent = ex.statement;
+  document.getElementById('exTableWrap').innerHTML = ex.tableHTML || '';
+  document.getElementById('exFormulaHint').textContent = "💡 Formules Clés : " + ex.hint;
+
+  const studio = document.getElementById('curveStudio');
+  if (ex.hasCurve) {
+    studio.style.display = 'block';
+    document.getElementById('diagramAxisBadge').textContent = `Axes : (${ex.yLabel} ; ${ex.xLabel})`;
+    document.getElementById('curveInstruction').textContent = ex.curvePrompt;
+    document.getElementById('curveFeedback').style.display = 'none';
+    drawGridAndCurves();
+  } else {
+    studio.style.display = 'none';
+  }
+
+  document.getElementById('questionPrompt').textContent = "❓ " + ex.question;
+  const mcqEl = document.getElementById('mcqContainer');
+  mcqEl.innerHTML = '';
+  ex.options.forEach((opt, oIdx) => {
+    const btn = document.createElement('button');
+    btn.className = 'mcq-opt';
+    btn.textContent = `${String.fromCharCode(65 + oIdx)}) ${opt}`;
+    btn.onclick = () => {
+      state.selectedOption = oIdx;
+      document.querySelectorAll('.mcq-opt').forEach((b, i) => b.classList.toggle('selected', i === oIdx));
+    };
+    mcqEl.appendChild(btn);
+  });
+
+  document.getElementById('answerFeedback').style.display = 'none';
+  const corrBox = document.getElementById('correctionBox');
+  corrBox.classList.remove('open');
+  corrBox.innerHTML = buildStepByStepHTML(ex);
+
+  renderList();
+}
+
+function navigateEx(delta) {
+  const next = (state.currentIdx + delta + ALL_EXERCISES.length) % ALL_EXERCISES.length;
+  loadExercise(next);
+}
+
+function setDrawMode(mode) {
+  state.drawMode = mode;
+  document.getElementById('modePoints').classList.toggle('active', mode === 'points');
+  document.getElementById('modeFree').classList.toggle('active', mode === 'free');
+}
+
+function getCanvasPos(evt) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+  const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+  return [
+    Math.round((clientX - rect.left) * scaleX),
+    Math.round((clientY - rect.top) * scaleY)
+  ];
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  const [x, y] = getCanvasPos(e);
+  if (state.drawMode === 'points') {
+    state.userPoints.push([x, y]);
+    drawGridAndCurves();
+  } else {
+    state.isDrawing = true;
+    state.userPoints = [[x, y]];
+    drawGridAndCurves();
+  }
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  const [x, y] = getCanvasPos(e);
+  const normX = ((x - 50) / 36).toFixed(1);
+  const normY = ((295 - y) / 265).toFixed(2);
+  document.getElementById('cursorCoords').textContent = `Coordonnées sur le repère : X = ${normX} | Y = ${normY}`;
+  if (state.drawMode === 'free' && state.isDrawing) {
+    state.userPoints.push([x, y]);
+    drawGridAndCurves();
+  }
+});
+
+window.addEventListener('mouseup', () => { state.isDrawing = false; });
+
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const [x, y] = getCanvasPos(e);
+  if (state.drawMode === 'points') state.userPoints.push([x, y]);
+  else { state.isDrawing = true; state.userPoints = [[x, y]]; }
+  drawGridAndCurves();
+});
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (state.drawMode === 'free' && state.isDrawing) {
+    state.userPoints.push(getCanvasPos(e));
+    drawGridAndCurves();
+  }
+});
+canvas.addEventListener('touchend', () => { state.isDrawing = false; });
+
+function undoLastPoint() {
+  state.userPoints.pop();
+  drawGridAndCurves();
+}
+
+function clearCurveCanvas() {
+  state.userPoints = [];
+  state.showReference = false;
+  state.curveValidated = false;
+  document.getElementById('curveFeedback').style.display = 'none';
+  drawGridAndCurves();
+}
+
+function showReferenceCurve() {
+  state.showReference = true;
+  drawGridAndCurves();
+}
+
+function drawGridAndCurves() {
+  const ex = ALL_EXERCISES[state.currentIdx];
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1;
+  for (let gx = 50; gx <= 410; gx += 36) {
+    ctx.beginPath(); ctx.moveTo(gx, 25); ctx.lineTo(gx, 295); ctx.stroke();
+  }
+  for (let gy = 25; gy <= 295; gy += 27) {
+    ctx.beginPath(); ctx.moveTo(50, gy); ctx.lineTo(410, gy); ctx.stroke();
+  }
+
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(50, 20); ctx.lineTo(50, 295); ctx.lineTo(415, 295);
+  ctx.stroke();
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.beginPath(); ctx.moveTo(50, 15); ctx.lineTo(45, 26); ctx.lineTo(55, 26); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(420, 295); ctx.lineTo(409, 290); ctx.lineTo(409, 300); ctx.fill();
+
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 12px Segoe UI';
+  ctx.textAlign = 'left';
+  ctx.fillText(ex.yLabel || 'Y', 12, 22);
+  ctx.textAlign = 'right';
+  ctx.fillText(ex.xLabel || 'X', 415, 320);
+
+  if (state.showReference && ex.refPoints) {
+    ctx.save();
+    ctx.strokeStyle = '#10b981';
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ex.refPoints.forEach(([rx, ry], i) => {
+      if (i === 0) ctx.moveTo(rx, ry);
+      else ctx.lineTo(rx, ry);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#10b981';
+    ctx.font = 'bold 11px Segoe UI';
+    ctx.fillText('✓ Courbe / Droite attendue', 235, 42);
+    ctx.restore();
+  }
+
+  if (state.userPoints.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    state.userPoints.forEach(([px, py], i) => {
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    if (state.drawMode === 'points') {
+      state.userPoints.forEach(([px, py], idx) => {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 11px Segoe UI';
+        ctx.fillText(`P${idx + 1}`, px + 7, py - 6);
+      });
+    }
+    ctx.restore();
+  }
+}
+
+function verifyStudentCurve() {
+  const ex = ALL_EXERCISES[state.currentIdx];
+  const fb = document.getElementById('curveFeedback');
+  const pts = state.userPoints;
+
+  if (pts.length < 2) {
+    fb.className = 'feedback-panel err';
+    fb.textContent = "⚠️ Placez au moins 2 points ou tracez la courbe sur la grille avant de vérifier.";
+    return;
+  }
+
+  const first = pts[0];
+  const last = pts[pts.length - 1];
+  let valid = false;
+  let msg = "";
+
+  if (ex.expectedShape === 'up_curve') {
+    valid = (last[0] > first[0] + 40) && (last[1] < first[1] - 35);
+    msg = valid
+      ? "✅ Tracé CORRECT ! L'allure croissante de la courbe / droite est bien orientée."
+      : "❌ Tracé INCORRECT : La courbe cumulative ou droite de régression doit croître de gauche à droite et vers le haut.";
+  } else if (ex.expectedShape === 'down_curve') {
+    valid = (last[0] > first[0] + 40) && (last[1] > first[1] + 35);
+    msg = valid
+      ? "✅ Tracé CORRECT ! La décroissance linéaire (r < 0) est bien représentée."
+      : "❌ Tracé INCORRECT : La corrélation est négative (r = -0,94), la droite doit descendre de gauche à droite.";
+  }
+
+  fb.className = 'feedback-panel ' + (valid ? 'ok' : 'err');
+  fb.textContent = msg;
+
+  if (valid) {
+    state.curveValidated = true;
+    state.curvesVerified.add(ex.id);
+    document.getElementById('statCurves').textContent = state.curvesVerified.size;
+  } else {
+    state.showReference = true;
+    drawGridAndCurves();
+  }
+}
+
+function validateExercise() {
+  const ex = ALL_EXERCISES[state.currentIdx];
+  const fb = document.getElementById('answerFeedback');
+
+  if (state.selectedOption === null) {
+    fb.className = 'feedback-panel err';
+    fb.textContent = "⚠️ Sélectionnez d'abord une réponse (A, B, C ou D) avant de valider.";
+    return;
+  }
+
+  const isAnswerOk = (state.selectedOption === ex.correctIdx);
+  document.querySelectorAll('.mcq-opt').forEach((btn, i) => {
+    btn.classList.remove('correct', 'wrong');
+    if (i === ex.correctIdx) btn.classList.add('correct');
+    else if (i === state.selectedOption) btn.classList.add('wrong');
+  });
+
+  if (isAnswerOk) {
+    if (ex.hasCurve && !state.curveValidated) {
+      fb.className = 'feedback-panel err';
+      fb.textContent = "✔️ Bonne réponse au calcul, mais tracez et vérifiez d'abord votre courbe ci-dessus !";
+    } else {
+      fb.className = 'feedback-panel ok';
+      fb.textContent = "🎉 Excellent ! Exercice validé. Consultez la correction détaillée étape par étape ci-dessous.";
+      document.getElementById('correctionBox').classList.add('open');
+      state.solved.add(ex.id);
+      document.getElementById('statSolved').textContent = `${state.solved.size} / 100`;
+      renderList();
+    }
+  } else {
+    fb.className = 'feedback-panel err';
+    fb.textContent = "❌ Réponse incorrecte. Voici la correction détaillée étape par étape ci-dessous :";
+    document.getElementById('correctionBox').classList.add('open');
+  }
+}
+
+function toggleCorrection() {
+  document.getElementById('correctionBox').classList.toggle('open');
+}
+
+loadExercise(0);
+</script>
+</body>
+</html>

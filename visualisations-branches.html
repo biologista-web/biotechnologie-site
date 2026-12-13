@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#060a13">
+  <title>Visualisations scientifiques | Biologiste Omar Benahmed</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="visualisations-branches.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body class="visualisations-page">
+  <header class="navbar">
+    <a class="logo" href="index.html">Biologiste <span>Omar Benahmed</span></a>
+    <nav aria-label="Navigation principale">
+      <a href="index.html#disciplines">Branches</a>
+      <a href="index.html#accueil">Accueil</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="viz-hero">
+      <span class="badge">LABORATOIRE VISUEL INTERACTIF</span>
+      <h1>Visualisations des branches</h1>
+      <p>Explorez les mécanismes, structures et phénomènes étudiés dans les cours, TD, examens, quiz et travaux pratiques. Chaque thème possède une animation dédiée avec lecture, pause et reprise.</p>
+      <div class="viz-hero-meta">
+        <span id="viz-branch-count">Branches</span>
+        <span id="viz-concept-count">Simulations</span>
+        <a href="index.html#disciplines">← Retour au portail</a>
+      </div>
+    </section>
+
+    <section class="viz-browser" aria-labelledby="viz-browser-title">
+      <div class="viz-browser-heading">
+        <div>
+          <h2 id="viz-browser-title">Toutes les branches</h2>
+          <p>Choisissez une branche ou recherchez un concept, un cours ou un thème de TD.</p>
+        </div>
+        <label class="viz-search">
+          <span>Recherche rapide</span>
+          <input id="viz-search-input" type="search" placeholder="Ex. membrane, Carnot, chromatographie…" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="viz-filters" id="viz-filters" role="group" aria-label="Filtrer par branche"></div>
+      <p id="viz-results-status" class="viz-results-status" aria-live="polite"></p>
+      <div id="viz-grid" class="viz-grid"></div>
+      <p id="viz-empty" class="viz-empty" hidden>Aucun thème ne correspond à cette recherche.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Biologiste Omar Benahmed — Visualisations pédagogiques</p>
+  </footer>
+  <script src="visualisations-branches.js"></script>
+</body>
+</html>

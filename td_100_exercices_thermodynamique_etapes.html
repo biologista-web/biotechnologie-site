@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script src="mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script defer src="mathjax-support.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TD Thermodynamique — 100 Exercices Interactifs & Correction Étape par Étape | Biologiste Omar Benahmed</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --card: #0f172a;
+    --panel: #1e293b;
+    --input: #09101f;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #10b981;
+    --accent: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --mono: 'Consolas', 'Fira Code', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #091326 0%, #064e3b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 22px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .header-inner {
+    max-width: 1500px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 { font-size: 1.16rem; font-weight: 800; color: #fff; }
+  .badge-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .stat-pill {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .stat-pill span { color: var(--accent); font-family: var(--mono); }
+
+  .main-grid {
+    max-width: 1500px;
+    margin: 18px auto 40px;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #fff;
+    padding-bottom: 9px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+
+  .search-box {
+    width: 100%;
+    background: var(--input);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+  }
+
+  .ex-list {
+    max-height: 650px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 4px;
+  }
+  .ex-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .ex-item:hover { border-color: var(--accent); }
+  .ex-item.active { border-color: var(--primary); background: rgba(16, 185, 129, 0.15); }
+  .ex-item.solved { border-left: 4px solid var(--primary); }
+  .ex-item-title { font-size: 0.8rem; font-weight: 700; color: #fff; }
+  .ex-item-sub { font-size: 0.71rem; color: var(--muted); }
+  .tag-curve {
+    background: rgba(245, 158, 11, 0.2);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    color: #fcd34d;
+    font-size: 0.67rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .ex-header-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 16px;
+  }
+  .ex-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 800;
+  }
+  .ex-statement {
+    font-size: 0.96rem;
+    color: #f8fafc;
+    line-height: 1.65;
+  }
+  .formula-hint {
+    margin-top: 10px;
+    background: #09101f;
+    border-left: 3px solid var(--accent);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: #93c5fd;
+  }
+
+  /* Studio de Courbe */
+  .curve-studio {
+    background: linear-gradient(180deg, #0b1426 0%, #09101e 100%);
+    border: 2px solid var(--warn);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.12);
+  }
+  .curve-studio-banner {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    color: #fde68a;
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .curve-workspace {
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 820px) { .curve-workspace { grid-template-columns: 1fr; } }
+
+  .canvas-wrapper {
+    background: #040812;
+    border: 1.5px solid #475569;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  canvas#curveCanvas {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    background: #060c1a;
+    border-radius: 8px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .curve-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    background: var(--panel);
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.16s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn-primary { background: var(--primary); color: #022c22; }
+  .btn-accent { background: var(--accent); color: #082f49; }
+  .btn-secondary { background: #334155; color: #f1f5f9; }
+  .btn-danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+  .tool-mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .mode-btn {
+    background: var(--input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mode-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+
+  /* Réponses & Correction Étape par Étape */
+  .answer-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+  .mcq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 10px;
+  }
+  @media (max-width: 680px) { .mcq-grid { grid-template-columns: 1fr; } }
+
+  .mcq-opt {
+    background: var(--input);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: 0.15s;
+  }
+  .mcq-opt:hover { border-color: var(--accent); }
+  .mcq-opt.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); }
+  .mcq-opt.correct { border-color: var(--primary); background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+  .mcq-opt.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+  .feedback-panel {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.87rem;
+    display: none;
+  }
+  .feedback-panel.ok { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--primary); color: #a7f3d0; }
+  .feedback-panel.err { display: block; background: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); color: #fecaca; }
+
+  .correction-box {
+    margin-top: 14px;
+    background: #060b16;
+    border: 1.5px solid #0284c7;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 0.86rem;
+    color: #e2e8f0;
+    display: none;
+  }
+  .correction-box.open { display: block; }
+
+  .step-card {
+    background: #0f172a;
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 13px;
+    margin-top: 10px;
+  }
+  .step-header {
+    font-weight: 800;
+    color: #38bdf8;
+    font-size: 0.86rem;
+    margin-bottom: 4px;
+  }
+  .step-formula {
+    font-family: var(--mono);
+    background: #040812;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: #fde68a;
+    font-size: 0.82rem;
+    margin: 5px 0;
+    overflow-x: auto;
+  }
+  .step-result {
+    color: #6ee7b7;
+    font-weight: 700;
+    font-size: 0.84rem;
+    margin-top: 4px;
+  }
+
+  .nav-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🔥 TD Thermodynamique (SVI / BCG - S1) — 100 Exercices & Correction Étape par Étape</h1>
+      <div class="badge-author">🧬 Conçu par Biologiste Omar Benahmed • مصمم بواسطة Biologiste Omar Benahmed</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">Exercice : <span id="statCurrent">1 / 100</span></div>
+      <div class="stat-pill">Réussis : <span id="statSolved">0 / 100</span></div>
+      <div class="stat-pill">Courbes tracées : <span id="statCurves">0</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="main-grid">
+  <aside class="card">
+    <div class="card-title">
+      <span>📚 Série de 100 Exercices TD</span>
+      <span style="font-size:0.74rem; color:var(--primary);">Nador S1</span>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="tab-btn active" onclick="setFilter('all', this)">Tous (100)</button>
+      <button class="tab-btn" onclick="setFilter('curve', this)">📈 Avec Courbe</button>
+      <button class="tab-btn" onclick="setFilter('p1', this)">Math & Calorimétrie</button>
+      <button class="tab-btn" onclick="setFilter('p2', this)">Gaz Parfait & Travail</button>
+      <button class="tab-btn" onclick="setFilter('p3', this)">1er Principe & Cycles</button>
+      <button class="tab-btn" onclick="setFilter('p4', this)">2nd Principe & Carnot</button>
+    </div>
+
+    <input type="text" class="search-box" id="searchInput" placeholder="🔍 Rechercher un exercice..." oninput="renderList()">
+    <div class="ex-list" id="exList"></div>
+  </aside>
+
+  <section class="card">
+    <div class="ex-header-box">
+      <div class="ex-meta">
+        <span id="exCategory">PARTIE 1 • OUTILS MATHÉMATIQUES</span>
+        <span id="exBadgeType">Exercice N° 1</span>
+      </div>
+      <div class="ex-statement" id="exStatement"></div>
+      <div class="formula-hint" id="exFormulaHint"></div>
+    </div>
+
+    <!-- ESPACE DÉDIÉ POUR DESSINER / TRACER LA COURBE -->
+    <div class="curve-studio" id="curveStudio" style="display:none;">
+      <div class="curve-studio-banner">
+        <span>✏️ ESPACE DÉDIÉ POUR DESSINER OU TRACER LA COURBE (Espace pour tracer la courbe / Diagramme)</span>
+        <span id="diagramAxisBadge" style="background:#0f172a; padding:3px 9px; border-radius:6px; color:#38bdf8;">Plan de Clapeyron (P, V)</span>
+      </div>
+
+      <p style="font-size:0.83rem; color:#e2e8f0; margin-bottom:10px;" id="curveInstruction"></p>
+
+      <div class="curve-workspace">
+        <div class="canvas-wrapper">
+          <canvas id="curveCanvas" width="440" height="340"></canvas>
+          <div style="font-size:0.74rem; color:var(--muted); margin-top:6px;" id="cursorCoords">Coordonnées sur le graphe : —</div>
+        </div>
+
+        <div class="curve-controls">
+          <div style="font-size:0.78rem; font-weight:800; color:#fff;">🛠️ Mode de tracé :</div>
+          <div class="tool-mode-grid">
+            <button class="mode-btn active" id="modePoints" onclick="setDrawMode('points')">📍 Placer Points (A,B,C..)</button>
+            <button class="mode-btn" id="modeFree" onclick="setDrawMode('free')">✍️ Dessin Libre (Courbe)</button>
+          </div>
+
+          <div style="font-size:0.78rem; font-weight:800; color:#fff; margin-top:4px;">📐 Sens & Fermeture :</div>
+          <button class="btn btn-secondary" onclick="closeCycleAuto()">🔄 Fermer le cycle (Retour à A)</button>
+          <button class="btn btn-secondary" onclick="undoLastPoint()">↩️ Annuler le dernier point</button>
+          <button class="btn btn-danger" onclick="clearCurveCanvas()">🗑️ Effacer le dessin</button>
+
+          <hr style="border-color:var(--border); margin:4px 0;">
+
+          <button class="btn btn-primary" onclick="verifyStudentCurve()">✅ Vérifier ma courbe</button>
+          <button class="btn btn-accent" onclick="showReferenceCurve()">👁️ Afficher la courbe exacte</button>
+        </div>
+      </div>
+
+      <div class="feedback-panel" id="curveFeedback"></div>
+    </div>
+
+    <!-- QUESTION DE VALIDATION & CORRECTION DÉTAILLÉE ÉTAPE PAR ÉTAPE -->
+    <div class="answer-box">
+      <div style="font-size:0.88rem; font-weight:800; color:#fff;" id="questionPrompt"></div>
+      <div class="mcq-grid" id="mcqContainer"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:9px; margin-top:12px;">
+        <button class="btn btn-primary" onclick="validateExercise()">✔️ Valider ma réponse</button>
+        <button class="btn btn-secondary" onclick="toggleCorrection()">📖 Voir le corrigé détaillé étape par étape</button>
+      </div>
+
+      <div class="feedback-panel" id="answerFeedback"></div>
+      <div class="correction-box" id="correctionBox"></div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn btn-secondary" onclick="navigateEx(-1)">◀ Exercice précédent</button>
+      <span style="font-size:0.8rem; color:var(--muted);" id="footerIndicator">Exercice 1 sur 100</span>
+      <button class="btn btn-accent" onclick="navigateEx(1)">Exercice suivant ▶</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// Chaque exercice possède un tableau `steps` structuré : [{ title, formula, detail, result }]
+const CORE_EXERCISES = [
+  {
+    id: 1, part: 'p1', partLabel: 'PARTIE 1 • OUTILS MATHÉMATIQUES (TD1 Ex.1)',
+    title: 'Différentiabilité & DTE : f(x,y) = x²y² + 3x + y³',
+    statement: "Soit la fonction f(x,y) = x²y² + 3x + y³. 1) Calculer les dérivées partielles (∂f/∂x)_y et (∂f/∂y)_x. 2) Montrer que df est une différentielle totale exacte (DTE) via le théorème de Schwarz. 3) En déduire l'expression de df.",
+    hint: "df = A(x,y)dx + B(x,y)dy ; DTE ⇔ (∂A/∂y)_x = (∂B/∂x)_y",
+    hasCurve: false,
+    question: "Quelle est la valeur de la dérivée seconde croisée ∂²f / (∂x∂y) qui prouve que df est une DTE ?",
+    options: ["4xy", "2xy² + 3", "2x²y + 3y²", "2x + 3y"],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Calcul de la dérivée partielle par rapport à x (à y constant)",
+        formula: "A(x,y) = (∂f/∂x)_y = ∂/∂x(x²y² + 3x + y³)",
+        detail: "On dérive x² par rapport à x (donne 2x) en gardant y² constant ; la dérivée de 3x est 3 ; y³ est constant donc sa dérivée est 0.",
+        result: "A(x,y) = (∂f/∂x)_y = 2xy² + 3"
+      },
+      {
+        title: "Étape 2 : Calcul de la dérivée partielle par rapport à y (à x constant)",
+        formula: "B(x,y) = (∂f/∂y)_x = ∂/∂y(x²y² + 3x + y³)",
+        detail: "On dérive y² par rapport à y (donne 2y) en gardant x² constant ; 3x est constant (dérivée nulle) ; la dérivée de y³ est 3y².",
+        result: "B(x,y) = (∂f/∂y)_x = 2x²y + 3y²"
+      },
+      {
+        title: "Étape 3 : Vérification du critère de Cauchy / Théorème de Schwarz",
+        formula: "(∂A/∂y)_x = ∂/∂y(2xy² + 3) = 4xy   et   (∂B/∂x)_y = ∂/∂x(2x²y + 3y²) = 4xy",
+        detail: "Puisque (∂A/∂y)_x = (∂B/∂x)_y = 4xy, les dérivées secondes croisées sont égales : df est bien une Différentielle Totale Exacte (DTE).",
+        result: "∂²f/(∂x∂y) = 4xy ⇒ df est une DTE"
+      },
+      {
+        title: "Étape 4 : Écriture de la différentielle totale df",
+        formula: "df = A(x,y)dx + B(x,y)dy = (2xy² + 3)dx + (2x²y + 3y²)dy",
+        detail: "On assemble les deux termes élémentaires pour obtenir la différentielle exacte complète.",
+        result: "df = (2xy² + 3)dx + (2x²y + 3y²)dy"
+      }
+    ]
+  },
+  {
+    id: 2, part: 'p1', partLabel: 'PARTIE 1 • VARIABLES LIÉES (TD1 Ex.2)',
+    title: "Relation entre variables d'état g(P,V,T) = 0",
+    statement: "Soit une fonction implicite g(P,V,T) = 0 reliant les trois variables d'état P, V et T. Trouver la relation entre les dérivées partielles des variables liées et en déduire la relation entre α, β et χ_T.",
+    hint: "dg = 0 ; α = (1/V)(∂V/∂T)_P ; β = (1/P)(∂P/∂T)_V ; χ_T = -(1/V)(∂V/∂P)_T",
+    hasCurve: false,
+    question: "Quelle est la relation exacte reliant les variables d'état et les coefficients thermoélastiques ?",
+    options: [
+      "(∂P/∂V)_T · (∂V/∂T)_P · (∂T/∂P)_V = -1  et  α = P · β · χ_T",
+      "(∂P/∂V)_T · (∂V/∂T)_P · (∂T/∂P)_V = +1  et  α = β / χ_T",
+      "(∂P/∂V)_T + (∂V/∂T)_P + (∂T/∂P)_V = 0  et  χ_T = α · β · P",
+      "α · β · χ_T = -1"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Différentielle totale de g(P,V,T) = constante",
+        formula: "dg = (∂g/∂P)_{V,T} dP + (∂g/∂V)_{P,T} dV + (∂g/∂T)_{P,V} dT = 0",
+        detail: "Comme g(P,V,T) = 0 est constante sur la surface d'état, sa différentielle totale est identiquement nulle.",
+        result: "(∂g/∂P)dP + (∂g/∂V)dV + (∂g/∂T)dT = 0"
+      },
+      {
+        title: "Étape 2 : Relation cyclique des dérivées partielles",
+        formula: "(∂P/∂V)_T · (∂V/∂T)_P · (∂T/∂P)_V = -1",
+        detail: "En exprimant dP = (∂P/∂V)_T dV + (∂P/∂T)_V dT et en imposant une transformation isochore (dV = 0) ou isotherme (dT = 0), on obtient ce produit égal à -1.",
+        result: "(∂P/∂V)_T · (∂V/∂T)_P · (∂T/∂P)_V = -1"
+      },
+      {
+        title: "Étape 3 : Substitution des coefficients thermoélastiques",
+        formula: "(∂P/∂V)_T = -1/(χ_T·V) ; (∂V/∂T)_P = α·V ; (∂T/∂P)_V = 1/(β·P)",
+        detail: "On remplace chacune des trois dérivées partielles par sa définition thermodynamique.",
+        result: "[-1/(χ_T·V)] · (α·V) · [1/(β·P)] = -1"
+      },
+      {
+        title: "Étape 4 : Simplification et relation finale",
+        formula: "-α / (P · β · χ_T) = -1",
+        detail: "En simplifiant par V et par le signe moins, on isole α.",
+        result: "α = P · β · χ_T"
+      }
+    ]
+  },
+  {
+    id: 3, part: 'p1', partLabel: 'PARTIE 1 • THERMOMÉTRIE (TD1 Ex.3)',
+    title: 'Échelle Fahrenheit (°F), Celsius (°C) & Zéro Absolu',
+    statement: "Un thermomètre Fahrenheit indique 32°F dans la glace fondante (0°C) et 212°F dans la vapeur d'eau bouillante (100°C). 1) Convertir 50°F en °C. 2) Calculer la température du zéro absolu (0 K = -273,15°C) en °F. 3) Température d'un homme sain (37°C) en °F.",
+    hint: "θ_F = a · θ_C + b avec (0°C ; 32°F) et (100°C ; 212°F)",
+    hasCurve: true,
+    diagramType: 'FC',
+    xLabel: 'θ_C (°C)', yLabel: 'θ_F (°F)',
+    curvePrompt: "Tracez la droite d'étalonnage θ_F = f(θ_C) passant par le point de fusion de la glace (0°C ; 32°F) et le point d'ébullition (100°C ; 212°F).",
+    expectedShape: 'line_up',
+    refPoints: [[60, 250], [360, 70]],
+    question: "Que valent respectivement 50°F en Celsius et 0 K (-273,15°C) en Fahrenheit ?",
+    options: ["10°C et -459,67°F", "18°C et -273,15°F", "10°C et -40°F", "25°C et -459,67°F"],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Établissement de la relation linéaire entre θ_F et θ_C",
+        formula: "θ_F = a·θ_C + b  ⇒  32 = a(0) + b ⇒ b = 32 ;  212 = 100a + 32 ⇒ a = 180/100 = 1,8",
+        detail: "L'échelle Fahrenheit est affine par rapport à l'échelle Celsius entre les deux points fixes de l'eau (0°C et 100°C).",
+        result: "θ_F = 1,8 · θ_C + 32   ⇔   θ_C = (5/9)(θ_F - 32)"
+      },
+      {
+        title: "Étape 2 : Conversion de 50°F en degrés Celsius",
+        formula: "θ_C = (5/9) × (50 - 32) = (5/9) × 18",
+        detail: "On soustrait 32 à la valeur en Fahrenheit puis on multiplie par 5/9.",
+        result: "θ_C = 10 °C"
+      },
+      {
+        title: "Étape 3 : Température du zéro absolu (0 K = -273,15°C) en °F",
+        formula: "θ_F(0 K) = 1,8 × (-273,15) + 32 = -491,67 + 32",
+        detail: "On substitue θ_C = -273,15°C dans l'équation de conversion.",
+        result: "0 K = -459,67 °F"
+      },
+      {
+        title: "Étape 4 : Température corporelle normale (37°C) en °F",
+        formula: "θ_F(37°C) = 1,8 × 37 + 32 = 66,6 + 32",
+        detail: "Application numérique directe pour un homme sain à 37°C.",
+        result: "37 °C = 98,6 °F"
+      }
+    ]
+  },
+  {
+    id: 4, part: 'p1', partLabel: 'PARTIE 1 • CALORIMÉTRIE (TD1 Ex.4)',
+    title: 'Calorimétrie : Méthode des mélanges & Méthode électrique',
+    statement: "A) Dans un calorimètre de capacité μ contenant une masse m₀ d'eau (chaleur massique c₀) à T₀, on plonge un métal de masse m à T₁. L'équilibre s'établit à T₂. Exprimer c. B) Méthode électrique : un courant I traverse une résistance R pendant un temps t, élevant la température d'un liquide de T₁ à T₂. Exprimer c.",
+    hint: "∑ Q_échangées = 0 (enceinte adiabatique) ; Q_Joule = R · I² · t",
+    hasCurve: false,
+    question: "Quelle est l'expression correcte de la chaleur massique c du métal (Méthode A) ?",
+    options: [
+      "c = (m₀·c₀ + μ)(T₂ - T₀) / [m(T₁ - T₂)]",
+      "c = (m₀·c₀ + μ)(T₁ - T₂) / [m(T₂ - T₀)]",
+      "c = m(T₁ - T₂) / [(m₀·c₀ + μ)(T₂ - T₀)]",
+      "c = R·I²·t / [m(T₂ - T₁)]"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Bilan thermique dans le calorimètre adiabatique (Méthode A)",
+        formula: "Q_eau + Q_calorimètre + Q_métal = 0",
+        detail: "Le calorimètre étant isolé thermiquement de l'extérieur, la somme algébrique des chaleurs échangées à l'équilibre thermique T₂ est nulle.",
+        result: "m₀·c₀(T₂ - T₀) + μ(T₂ - T₀) + m·c(T₂ - T₁) = 0"
+      },
+      {
+        title: "Étape 2 : Factorisation et isolement de c (Méthode des mélanges)",
+        formula: "(m₀·c₀ + μ)(T₂ - T₀) = m·c(T₁ - T₂)",
+        detail: "On fait passer le terme du métal à droite en inversant (T₂ - T₁) en (T₁ - T₂).",
+        result: "c = [(m₀·c₀ + μ)(T₂ - T₀)] / [m(T₁ - T₂)]"
+      },
+      {
+        title: "Étape 3 : Méthode électrique par effet Joule",
+        formula: "Q_électrique = R · I² · t = (m_liq · c_liq + μ)(T₂ - T₁)",
+        detail: "L'énergie dissipée par effet Joule dans la résistance R pendant la durée t est intégralement absorbée par le liquide et le calorimètre.",
+        result: "c_liq = [(R·I²·t) / (T₂ - T₁) - μ] / m_liq"
+      }
+    ]
+  },
+  {
+    id: 5, part: 'p1', partLabel: 'PARTIE 1 • CHANGEMENT D’ÉTAT (TD1 Ex.5)',
+    title: 'Mesure de la chaleur latente de fusion de la glace L_f',
+    statement: "On place une masse m₁ d'eau (chaleur massique c_e) dans un calorimètre (capacité μ) à la température initiale θ₁. On y plonge une masse m₂ de glace fondante à θ₀ = 0°C. Après fusion totale, la température finale est θ_f. Déterminer la chaleur latente de fusion L_f.",
+    hint: "Q_glace = m₂·L_f + m₂·c_e·(θ_f - 0) ; Q_eau+cal = (m₁·c_e + μ)(θ_f - θ₁)",
+    hasCurve: true,
+    diagramType: 'Tq',
+    xLabel: 'Chaleur Q (J)', yLabel: 'Température θ (°C)',
+    curvePrompt: "Tracez l'évolution de la température de la glace (0°C) lors de sa fusion isotherme (palier horizontal à 0°C) suivie du réchauffement de l'eau liquide jusqu'à θ_f.",
+    expectedShape: 'plateau_up',
+    refPoints: [[60, 230], [210, 230], [360, 120]],
+    question: "Quelle est l'expression exacte de la chaleur latente de fusion L_f ?",
+    options: [
+      "L_f = [(m₁·c_e + μ)(θ₁ - θ_f) - m₂·c_e·θ_f] / m₂",
+      "L_f = [(m₁·c_e + μ)(θ_f - θ₁) + m₂·c_e·θ_f] / m₂",
+      "L_f = (m₁ + m₂)·c_e·(θ₁ - θ_f) / m₂",
+      "L_f = m₂·c_e·θ_f / (m₁·θ₁)"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Chaleur cédée par l'eau initiale et le calorimètre",
+        formula: "Q₁ = (m₁·c_e + μ)(θ_f - θ₁)  (avec θ_f < θ₁ donc Q₁ < 0)",
+        detail: "L'eau chaude et le calorimètre se refroidissent de θ₁ jusqu'à la température finale d'équilibre θ_f.",
+        result: "Q₁ = -(m₁·c_e + μ)(θ₁ - θ_f)"
+      },
+      {
+        title: "Étape 2 : Chaleur reçue par la glace (fusion + réchauffement de l'eau de fonte)",
+        formula: "Q₂ = m₂·L_f + m₂·c_e·(θ_f - 0)",
+        detail: "La glace fond d'abord à température constante 0°C (chaleur latente m₂·L_f), puis l'eau issue de la fonte passe de 0°C à θ_f.",
+        result: "Q₂ = m₂·L_f + m₂·c_e·θ_f"
+      },
+      {
+        title: "Étape 3 : Conservation de l'énergie (Q₁ + Q₂ = 0) et expression de L_f",
+        formula: "-(m₁·c_e + μ)(θ₁ - θ_f) + m₂·L_f + m₂·c_e·θ_f = 0",
+        detail: "On isole m₂·L_f puis on divise par la masse de glace m₂.",
+        result: "L_f = [(m₁·c_e + μ)(θ₁ - θ_f) - m₂·c_e·θ_f] / m₂"
+      }
+    ]
+  },
+  {
+    id: 6, part: 'p2', partLabel: 'PARTIE 2 • TRAVAIL DES FORCES DE PRESSION (TD1 Ex.6)',
+    title: 'Travail élémentaire δW, transformation finie et signe sur un cycle',
+    statement: "1) Donner l'expression du travail élémentaire δW reçu par un gaz lors d'une variation de volume dV, puis le travail W lors d'une transformation isobare et isochore. 2) Discuter le signe de W_cycle dans le plan de Clapeyron (P,V).",
+    hint: "δW = -P_ext · dV ; aire intérieure d'un cycle dans (P,V) : |W_cycle| = Aire",
+    hasCurve: true,
+    diagramType: 'PV',
+    xLabel: 'Volume V', yLabel: 'Pression P',
+    curvePrompt: "Tracez un cycle MOTEUR fermé (sens horaire ↻) dans le diagramme de Clapeyron (P,V) : détente à haute pression puis compression à basse pression.",
+    expectedShape: 'cycle_cw',
+    refPoints: [[110, 90], [310, 90], [310, 230], [110, 230], [110, 90]],
+    question: "Dans le plan de Clapeyron (P,V), lorsque le cycle est parcouru dans le sens horaire (↻), quel est le signe du travail W_cycle reçu par le gaz ?",
+    options: [
+      "W_cycle < 0 (Cycle moteur : le gaz fournit du travail au milieu extérieur)",
+      "W_cycle > 0 (Cycle récepteur : le gaz reçoit du travail)",
+      "W_cycle = 0 car ΔU_cycle = 0",
+      "W_cycle dépend uniquement de la masse molaire"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Travail élémentaire reçu par le gaz",
+        formula: "δW = -P_ext · dV   (et δW = -P · dV si la transformation est réversible)",
+        detail: "Lors d'une compression (dV < 0), δW > 0 (le gaz reçoit du travail) ; lors d'une détente (dV > 0), δW < 0 (le gaz cède du travail).",
+        result: "δW = -P_ext · dV"
+      },
+      {
+        title: "Étape 2 : Cas particuliers isobare et isochore (réversibles)",
+        formula: "Isobare (P = cste) : W = -P(V_B - V_A)  |  Isochore (V = cste, dV = 0) : W = 0",
+        detail: "À volume constant, le piston ne se déplace pas donc aucun travail de pression n'est échangé.",
+        result: "W_isobare = -P·ΔV  et  W_isochore = 0"
+      },
+      {
+        title: "Étape 3 : Signe du travail sur un cycle fermé dans le diagramme (P,V)",
+        formula: "W_cycle = -∮ P dV   ;   |W_cycle| = Aire du cycle",
+        detail: "Sens horaire (↻) : la détente supérieure l'emporte sur la compression inférieure ⇒ W_cycle < 0 (cycle moteur). Sens anti-horaire (↺) ⇒ W_cycle > 0 (cycle récepteur).",
+        result: "Sens horaire (↻) ⇒ W_cycle < 0 (Moteur)"
+      }
+    ]
+  },
+  {
+    id: 7, part: 'p1', partLabel: 'PARTIE 1 • COMPRESSIBILITÉ ISOTHERME (TD1 Ex.7)',
+    title: 'Compression isotherme du benzène liquide à 10°C',
+    statement: "Du benzène subit une compression isotherme à θ = 10°C depuis P₀ = 1 atm = 10⁵ Pa. Quelle pression P₁ faut-il exercer pour diminuer son volume de 2% (ΔV/V₀ = -0,02) ? Donnée : χ_T = 9,3 × 10⁻¹⁰ Pa⁻¹.",
+    hint: "χ_T = -(1/V)(∂V/∂P)_T ≈ -(ΔV/V₀) / (P₁ - P₀)",
+    hasCurve: false,
+    question: "Quelle est la pression finale P₁ nécessaire (en Pa et en atm) ?",
+    options: [
+      "P₁ ≈ 2,16 × 10⁷ Pa (soit ≈ 216 atm)",
+      "P₁ ≈ 2,15 × 10⁵ Pa (soit ≈ 2,15 atm)",
+      "P₁ ≈ 9,3 × 10⁷ Pa (soit ≈ 930 atm)",
+      "P₁ ≈ 1,02 × 10⁵ Pa (soit ≈ 1,02 atm)"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Définition du coefficient de compressibilité isotherme χ_T",
+        formula: "χ_T = -(1/V₀) · (ΔV / ΔP)   ⇒   ΔP = P₁ - P₀ = -(ΔV / V₀) / χ_T",
+        detail: "La diminution de volume de 2% correspond à ΔV/V₀ = -0,02.",
+        result: "ΔP = -(-0,02) / (9,3 × 10⁻¹⁰)"
+      },
+      {
+        title: "Étape 2 : Calcul de la variation de pression ΔP",
+        formula: "ΔP = 0,02 / (9,3 × 10⁻¹⁰) ≈ 2,1505 × 10⁷ Pa",
+        detail: "On effectue la division numérique en unités du Système International (Pascals).",
+        result: "ΔP ≈ 2,15 × 10⁷ Pa"
+      },
+      {
+        title: "Étape 3 : Calcul de la pression finale P₁",
+        formula: "P₁ = P₀ + ΔP = 10⁵ + 2,1505 × 10⁷ = 2,1605 × 10⁷ Pa",
+        detail: "On ajoute la pression initiale P₀ = 10⁵ Pa (1 atm).",
+        result: "P₁ ≈ 2,16 × 10⁷ Pa  (≈ 216 atm)"
+      }
+    ]
+  },
+  {
+    id: 8, part: 'p1', partLabel: 'PARTIE 1 • COMPRESSIBILITÉ D’UN SOLIDE (TD1 Ex.8)',
+    title: 'Chauffage isochore d’un bloc métallique de 20°C à 30°C',
+    statement: "Un morceau de métal est pris à 20°C sous P₀ = 1 atm = 10⁵ Pa. Déterminer la pression P₁ à exercer pour maintenir son volume constant lorsqu'on le chauffe à 30°C. Données : α = 5 × 10⁻⁵ K⁻¹, χ_T = 7 × 10⁻¹² Pa⁻¹.",
+    hint: "À V = cste (dV = 0) : dP = (α / χ_T) dT  ⇒  P₁ = P₀ + (α / χ_T)(T₁ - T₀)",
+    hasCurve: false,
+    question: "Quelle pression P₁ faut-il exercer sur le métal ?",
+    options: [
+      "P₁ ≈ 7,15 × 10⁷ Pa (soit ≈ 715 atm)",
+      "P₁ ≈ 7,14 × 10⁵ Pa (soit ≈ 7,14 atm)",
+      "P₁ ≈ 1,4 × 10⁸ Pa (soit ≈ 1400 atm)",
+      "P₁ = 1,5 × 10⁵ Pa (soit 1,5 atm)"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Variation relative de volume dV/V",
+        formula: "dV/V = α dT - χ_T dP",
+        detail: "Le volume d'un corps dépend à la fois de la dilatation thermique (α) et de la compressibilité isotherme (χ_T).",
+        result: "dV/V = α dT - χ_T dP"
+      },
+      {
+        title: "Étape 2 : Condition de volume constant (transformation isochore)",
+        formula: "dV = 0  ⇒  α dT = χ_T dP  ⇒  dP = (α / χ_T) dT",
+        detail: "Pour empêcher le métal de se dilater lorsqu'il chauffe, il faut augmenter la pression.",
+        result: "P₁ - P₀ = (α / χ_T)(T₁ - T₀)"
+      },
+      {
+        title: "Étape 3 : Application numérique",
+        formula: "ΔP = (5 × 10⁻⁵ / 7 × 10⁻¹²) × (30 - 20) = 7,1429 × 10⁶ × 10 = 7,1429 × 10⁷ Pa",
+        detail: "On ajoute P₀ = 10⁵ Pa : P₁ = 10⁵ + 7,1429 × 10⁷ = 7,1529 × 10⁷ Pa.",
+        result: "P₁ ≈ 7,15 × 10⁷ Pa  (≈ 715,3 atm)"
+      }
+    ]
+  },
+  {
+    id: 9, part: 'p3', partLabel: 'PARTIE 3 • PRINCIPE D’ÉQUIVALENCE (TD1 Ex.9)',
+    title: 'Cycles rectangulaires dans les plans (P,V), (T,P) et (T,V)',
+    statement: "On considère une mole de gaz parfait décrivant un cycle rectangulaire dans le diagramme de Clapeyron (P,V) entre (P₁, P₂) et (V₁, V₂) : 1(V₁,P₁) → 2(V₂,P₁) → 3(V₂,P₂) → 4(V₁,P₂) → 1. Calculer W_cycle et Q_cycle et vérifier le principe d'équivalence.",
+    hint: "1→2 : isobare P₁ ; 2→3 : isochore V₂ ; 3→4 : isobare P₂ ; 4→1 : isochore V₁ ; C_p - C_v = R",
+    hasCurve: true,
+    diagramType: 'PV',
+    xLabel: 'Volume V (V₁ → V₂)', yLabel: 'Pression P (P₁ → P₂)',
+    curvePrompt: "Tracez le cycle rectangulaire dans le diagramme (P,V) : partez de 1(V₁, P₁) → 2(V₂, P₁) → 3(V₂, P₂) → 4(V₁, P₂) → retour à 1(V₁, P₁).",
+    expectedShape: 'rect_ccw',
+    refPoints: [[110, 230], [310, 230], [310, 90], [110, 90], [110, 230]],
+    question: "Pour ce cycle 1(V₁,P₁) → 2(V₂,P₁) → 3(V₂,P₂) → 4(V₁,P₂) → 1, que valent W_cycle et Q_cycle ?",
+    options: [
+      "W_cycle = +(P₂ - P₁)(V₂ - V₁)  et  Q_cycle = -(P₂ - P₁)(V₂ - V₁)",
+      "W_cycle = -(P₂ - P₁)(V₂ - V₁)  et  Q_cycle = +(P₂ - P₁)(V₂ - V₁)",
+      "W_cycle = 0  et  Q_cycle = R(T₂ - T₁)",
+      "W_cycle = +R·ln(V₂/V₁)  et  Q_cycle = -R·ln(V₂/V₁)"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Calcul des travaux sur les 4 branches",
+        formula: "W₁₂ = -P₁(V₂ - V₁) ; W₂₃ = 0 ; W₃₄ = -P₂(V₁ - V₂) = +P₂(V₂ - V₁) ; W₄₁ = 0",
+        detail: "Les branches 2→3 et 4→1 sont isochores (dV = 0 ⇒ W = 0). Les branches 1→2 et 3→4 sont isobares.",
+        result: "W_cycle = W₁₂ + W₃₄ = (P₂ - P₁)(V₂ - V₁) > 0"
+      },
+      {
+        title: "Étape 2 : Calcul des quantités de chaleur sur les 4 branches",
+        formula: "Q₁₂ = C_p(T₂ - T₁) = [γ/(γ-1)]P₁(V₂ - V₁) ; Q₂₃ = C_v(T₃ - T₂) = [1/(γ-1)]V₂(P₂ - P₁)",
+        detail: "De même : Q₃₄ = C_p(T₄ - T₃) = -[γ/(γ-1)]P₂(V₂ - V₁) et Q₄₁ = C_v(T₁ - T₄) = -[1/(γ-1)]V₁(P₂ - P₁).",
+        result: "Q_cycle = Q₁₂ + Q₂₃ + Q₃₄ + Q₄₁ = -(P₂ - P₁)(V₂ - V₁)"
+      },
+      {
+        title: "Étape 3 : Vérification du principe d'équivalence sur un cycle fermé",
+        formula: "W_cycle + Q_cycle = +(P₂ - P₁)(V₂ - V₁) - (P₂ - P₁)(V₂ - V₁) = 0",
+        detail: "L'énergie interne étant une fonction d'état, sa variation sur un cycle fermé est nulle (ΔU_cycle = 0).",
+        result: "ΔU_cycle = W_cycle + Q_cycle = 0 (Principe vérifié)"
+      }
+    ]
+  },
+  {
+    id: 10, part: 'p3', partLabel: 'PARTIE 3 • CYCLE COMPLET (TD1 Ex.10)',
+    title: 'Cycle ABCD : Isochore AB, Isobare BC, Adiabatique CD, Isobare DA',
+    statement: "Une masse m = 1,29×10⁻² kg d'air (GP, γ = 1,4, c_v = 710 J·kg⁻¹·K⁻¹) part de A(P_A = 10⁵ Pa, V_A = 10⁻² m³, T_A = 273 K). AB : échauffement isochore (P_B = 2P_A). BC : détente isobare. CD : détente adiabatique (P_D = P_A, T_D = T_B). DA : refroidissement isobare.",
+    hint: "T_B = 2 T_A = 546 K ; V_D = 2 V_A ; P_C V_C^γ = P_D V_D^γ",
+    hasCurve: true,
+    diagramType: 'PV',
+    xLabel: 'Volume V', yLabel: 'Pression P',
+    curvePrompt: "Tracez l'allure du cycle ABCD dans le plan de Clapeyron (P,V) : A→B (verticale montante), B→C (horizontale droite), C→D (descente adiabatique), D→A (horizontale gauche).",
+    expectedShape: 'cycle_abcd',
+    refPoints: [[110, 230], [110, 100], [235, 100], [330, 230], [110, 230]],
+    question: "Quelles sont les valeurs exactes des variables d'état T_B, V_D, V_C et T_C ?",
+    options: [
+      "T_B = 546 K ; V_D = 2×10⁻² m³ ; V_C = 1,22×10⁻² m³ ; T_C = 666 K",
+      "T_B = 546 K ; V_D = 1,5×10⁻² m³ ; V_C = 1,0×10⁻² m³ ; T_C = 546 K",
+      "T_B = 273 K ; V_D = 2×10⁻² m³ ; V_C = 2,44×10⁻² m³ ; T_C = 819 K",
+      "T_B = 410 K ; V_D = 1,22×10⁻² m³ ; V_C = 2×10⁻² m³ ; T_C = 666 K"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Calcul de T_B (transformation isochore A → B à V_A constant)",
+        formula: "P_A / T_A = P_B / T_B  ⇒  T_B = T_A · (P_B / P_A) = 273 × (2P_A / P_A) = 2 × 273",
+        detail: "À volume constant, la pression est proportionnelle à la température absolue.",
+        result: "T_B = 546 K"
+      },
+      {
+        title: "Étape 2 : Calcul de V_D (transformation isobare D → A à P_A constant)",
+        formula: "V_D / T_D = V_A / T_A  avec T_D = T_B = 2 T_A  ⇒  V_D = V_A · (2 T_A / T_A) = 2 V_A",
+        detail: "À pression constante, le volume est proportionnel à la température absolue.",
+        result: "V_D = 2 × 10⁻² m³"
+      },
+      {
+        title: "Étape 3 : Calcul de V_C par la loi de Laplace sur l'adiabatique C → D",
+        formula: "P_C · V_C^γ = P_D · V_D^γ  avec P_C = 2P_A, P_D = P_A  ⇒  V_C = V_D · (1/2)^(1/1,4)",
+        detail: "(0,5)^(1/1,4) = (0,5)^(0,7143) ≈ 0,6095 ; multiplié par 2×10⁻² m³ on obtient 1,219×10⁻² m³.",
+        result: "V_C ≈ 1,22 × 10⁻² m³"
+      },
+      {
+        title: "Étape 4 : Calcul de T_C sur l'isobare B → C (à P_B = P_C constant)",
+        formula: "T_C / V_C = T_B / V_B  avec V_B = V_A = 10⁻² m³  ⇒  T_C = 546 × (1,22×10⁻² / 10⁻²)",
+        detail: "546 × 1,22 ≈ 666 K.",
+        result: "T_C ≈ 666 K"
+      }
+    ]
+  }
+];
+
+const GENERATED_TEMPLATES = [
+  (n) => ({
+    id: n, part: 'p1', partLabel: 'PARTIE 1 • DIFFÉRENTIELLES TOTALES EXACTES',
+    title: `Test de DTE : δF = (${n}xy²)dx + (${n}x²y + 4y)dy`,
+    statement: `On considère la forme différentielle δF = (${n}xy²)dx + (${n}x²y + 4y)dy. Vérifier si δF est une différentielle totale exacte (DTE) et déterminer la fonction d'état F(x,y) à une constante près.`,
+    hint: `Calculer (∂A/∂y)_x et (∂B/∂x)_y avec A = ${n}xy² et B = ${n}x²y + 4y`,
+    hasCurve: false,
+    question: `Quelle est l'expression de la fonction d'état F(x,y) associée à cette DTE ?`,
+    options: [
+      `F(x,y) = (${n}/2)x²y² + 2y² + Cte`,
+      `F(x,y) = ${n}x²y² + 4y² + Cte`,
+      `Ce n'est pas une DTE car les dérivées croisées diffèrent`,
+      `F(x,y) = (${n}/2)xy³ + 2y + Cte`
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Identification de A(x,y) et B(x,y)",
+        formula: "A(x,y) = " + n + "xy²   et   B(x,y) = " + n + "x²y + 4y",
+        detail: "On écrit δF sous la forme A dx + B dy.",
+        result: "A et B identifiés"
+      },
+      {
+        title: "Étape 2 : Calcul des dérivées croisées (Théorème de Schwarz)",
+        formula: "(∂A/∂y)_x = " + (2*n) + "xy   et   (∂B/∂x)_y = " + (2*n) + "xy",
+        detail: "L'égalité (∂A/∂y)_x = (∂B/∂x)_y confirme que δF est une différentielle totale exacte.",
+        result: "Égalité vérifiée ⇒ δF est une DTE"
+      },
+      {
+        title: "Étape 3 : Intégration pour trouver F(x,y)",
+        formula: "F(x,y) = ∫ " + n + "xy² dx = (" + n + "/2)x²y² + φ(y)  ;  dF/dy = " + n + "x²y + φ'(y) = " + n + "x²y + 4y",
+        detail: "On déduit φ'(y) = 4y ⇒ φ(y) = 2y² + Cte.",
+        result: "F(x,y) = (" + n + "/2)x²y² + 2y² + Cte"
+      }
+    ]
+  }),
+  (n) => {
+    const m1 = (n%4 + 1)*100;
+    const te = ((m1*20 + 200*80)/(m1 + 200)).toFixed(1);
+    return {
+      id: n, part: 'p1', partLabel: 'PARTIE 1 • CALORIMÉTRIE & MÉLANGES',
+      title: `Équilibre thermique d'un mélange eau chaude / eau froide (Cas #${n})`,
+      statement: `Dans un calorimètre de capacité thermique négligeable, on mélange m₁ = ${m1} g d'eau à θ₁ = 20°C avec m₂ = 200 g d'eau à θ₂ = 80°C. Déterminer la température finale d'équilibre θ_e.`,
+      hint: `Pour un même fluide (c₁ = c₂) : θ_e = (m₁·θ₁ + m₂·θ₂) / (m₁ + m₂)`,
+      hasCurve: false,
+      question: `Quelle est la température d'équilibre θ_e du mélange ?`,
+      options: [`${te} °C`, `50.0 °C`, `65.0 °C`, `32.5 °C`],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Équation de conservation de la chaleur",
+          formula: "m₁·c_e·(θ_e - θ₁) + m₂·c_e·(θ_e - θ₂) = 0",
+          detail: "En simplifiant par la chaleur massique de l'eau c_e > 0, on regroupe les termes en θ_e.",
+          result: "(m₁ + m₂)θ_e = m₁·θ₁ + m₂·θ₂"
+        },
+        {
+          title: "Étape 2 : Expression littérale et application numérique",
+          formula: "θ_e = (${m1} × 20 + 200 × 80) / (${m1} + 200) = ${(m1*20 + 200*80)} / ${m1 + 200}",
+          detail: "On effectue le calcul numérique pour obtenir la température finale.",
+          result: `θ_e = ${te} °C`
+        }
+      ]
+    };
+  },
+  (n) => {
+    const mins = (n%5 + 2);
+    const secs = mins * 60;
+    const qj = 10 * 4 * secs;
+    return {
+      id: n, part: 'p1', partLabel: 'PARTIE 1 • CALORIMÉTRIE ÉLECTRIQUE (JOULE)',
+      title: `Chauffage par effet Joule d'un liquide biologique (Cas #${n})`,
+      statement: `Une résistance R = 10 Ω parcourue par un courant I = 2 A pendant t = ${mins} minutes chauffe m = 0,5 kg d'une solution aqueuse. Calculer l'énergie électrique Q_Joule dissipée.`,
+      hint: `Convertir t en secondes : t(s) = t(min) × 60 ; Q_Joule = R · I² · t`,
+      hasCurve: false,
+      question: `Quelle quantité de chaleur Q_Joule a été fournie au liquide ?`,
+      options: [`${qj} J`, `${10 * 2 * mins} J`, `${10 * 4 * mins} J`, `${20 * secs} J`],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Conversion de la durée en secondes",
+          formula: "t = ${mins} min × 60 s/min = ${secs} s",
+          detail: "Dans le Système International, le temps s'exprime en secondes.",
+          result: `t = ${secs} s`
+        },
+        {
+          title: "Étape 2 : Calcul de l'énergie par effet Joule",
+          formula: "Q_Joule = R · I² · t = 10 × (2)² × ${secs} = 40 × ${secs}",
+          detail: "On multiplie la résistance par le carré de l'intensité et par la durée en secondes.",
+          result: `Q_Joule = ${qj} J`
+        }
+      ]
+    };
+  },
+  (n) => {
+    const moles = (n%3 + 1);
+    const wVal = (-moles * 8.314 * 300 * Math.log(3)).toFixed(0);
+    return {
+      id: n, part: 'p2', partLabel: 'PARTIE 2 • DIAGRAMME DE CLAPEYRON (P,V)',
+      title: `Tracé et calcul du travail d'une détente isotherme réversible (#${n})`,
+      statement: `n = ${moles} mole(s) de gaz parfait subit une détente isotherme réversible à T₀ = 300 K depuis le volume V_A = 2 L jusqu'au volume V_B = 6 L. Tracer l'allure de l'isotherme dans le diagramme de Clapeyron (P,V) et calculer W_AB.`,
+      hint: `PV = nRT₀ = cste (hyperbole équilatère décroissante) ; W_AB = -n R T₀ ln(V_B / V_A)`,
+      hasCurve: true,
+      diagramType: 'PV',
+      xLabel: 'Volume V (2 L → 6 L)', yLabel: 'Pression P',
+      curvePrompt: "Tracez la courbe isotherme de détente A → B dans le plan de Clapeyron (P,V) : une hyperbole décroissante allant de haute pression / faible volume vers basse pression / grand volume.",
+      expectedShape: 'hyperbola_down',
+      refPoints: [[90, 75], [150, 145], [230, 195], [340, 230]],
+      question: `Quel est le travail W_AB reçu par le gaz lors de cette détente isotherme (R = 8,314 J/mol·K) ?`,
+      options: [
+        `W_AB = ${wVal} J (Détente : W < 0)`,
+        `W_AB = +${Math.abs(wVal)} J`,
+        `W_AB = 0 J car ΔT = 0`,
+        `W_AB = -${(moles * 8.314 * 300 * 3).toFixed(0)} J`
+      ],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Formule du travail isotherme réversible d'un gaz parfait",
+          formula: "W_AB = -∫_{V_A}^{V_B} P dV = -∫_{V_A}^{V_B} (nRT₀/V) dV = -nRT₀ ln(V_B / V_A)",
+          detail: "À température constante, la pression suit l'isotherme P = nRT₀/V.",
+          result: "W_AB = -nRT₀ ln(V_B / V_A)"
+        },
+        {
+          title: "Étape 2 : Application numérique",
+          formula: "W_AB = -${moles} × 8,314 × 300 × ln(6 / 2) = -${(moles * 8.314 * 300).toFixed(1)} × ln(3)",
+          detail: "Comme V_B > V_A, ln(3) > 0 donc W_AB < 0 : le gaz fournit du travail.",
+          result: `W_AB ≈ ${wVal} J`
+        }
+      ]
+    };
+  },
+  (n) => ({
+    id: n, part: 'p2', partLabel: 'PARTIE 2 • DIAGRAMME D’AMAGAT (PV, P)',
+    title: `Isothermes du gaz parfait dans le diagramme d'Amagat (PV en fonction de P) (#${n})`,
+    statement: `On étudie un gaz parfait à deux températures T₁ = 300 K et T₂ = 600 K dans le diagramme d'Amagat (ordonnée PV, abscisse P). Tracer l'allure de l'isotherme T₂ > T₁ dans ce plan.`,
+    hint: `Pour un gaz parfait, PV = nRT = constante lorsque T est constante !`,
+    hasCurve: true,
+    diagramType: 'Amagat',
+    xLabel: 'Pression P', yLabel: 'Produit PV',
+    curvePrompt: "Tracez l'isotherme d'un gaz parfait dans le diagramme d'Amagat (PV en fonction de P) : une droite parfaitement horizontale.",
+    expectedShape: 'horizontal',
+    refPoints: [[70, 130], [360, 130]],
+    question: `Quelle est la forme géométrique des isothermes d'un gaz parfait dans le diagramme d'Amagat (PV, P) ?`,
+    options: [
+      "Des droites horizontales parallèles à l'axe des pressions P",
+      "Des hyperboles équilatères décroissantes",
+      "Des droites passant par l'origine",
+      "Des paraboles"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Loi des gaz parfaits à température constante",
+        formula: "PV = nRT   ⇒   à T = constante, le produit PV est constant",
+        detail: "Le produit PV ne dépend pas de la pression P pour un gaz parfait à température fixée.",
+        result: "PV = constante (indépendant de P)"
+      },
+      {
+        title: "Étape 2 : Représentation dans le plan (PV, P)",
+        formula: "Ordonnée = constante quelle que soit l'abscisse P",
+        detail: "C'est donc une droite horizontale, située d'autant plus haut que la température T est élevée (T₂ > T₁).",
+        result: "Droite horizontale dans le plan d'Amagat"
+      }
+    ]
+  }),
+  (n) => {
+    const ratioP = (n%4 + 2);
+    const tb = (300 * Math.pow(ratioP, 0.4/1.4)).toFixed(1);
+    return {
+      id: n, part: 'p2', partLabel: 'PARTIE 2 • TRANSFORMATIONS ADIABATIQUES (LAPLACE)',
+      title: `Compression adiabatique réversible d'un gaz diatomique (γ = 1,4) (#${n})`,
+      statement: `Une mole de diazote N₂ (gaz parfait diatomique, γ = 1,4) est comprimée adiabatiquement et réversiblement depuis P_A = 1 bar, T_A = 300 K jusqu'à P_B = ${ratioP} bar. Calculer la température finale T_B.`,
+      hint: `Loi de Laplace : P^(1-γ) · T^γ = cste  ⇒  T_B = T_A · (P_B / P_A)^((γ-1)/γ)`,
+      hasCurve: true,
+      diagramType: 'PV',
+      xLabel: 'Volume V', yLabel: 'Pression P',
+      curvePrompt: "Tracez la courbe de compression adiabatique A → B dans le diagramme de Clapeyron (P,V) : une courbe montante vers la gauche plus pentue qu'une isotherme.",
+      expectedShape: 'adiab_up',
+      refPoints: [[330, 240], [220, 185], [145, 120], [100, 65]],
+      question: `Quelle est la température finale T_B après cette compression adiabatique ?`,
+      options: [`${tb} K`, `${300 * ratioP} K`, `300.0 K`, `${(300 * Math.pow(ratioP, 1.4)).toFixed(1)} K`],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Relation de Laplace en (P, T)",
+          formula: "P_A^{1-γ} · T_A^γ = P_B^{1-γ} · T_B^γ  ⇒  T_B = T_A · (P_B / P_A)^{(γ-1)/γ}",
+          detail: "Pour un gaz diatomique, γ = 7/5 = 1,4 donc (γ - 1)/γ = 0,4 / 1,4 ≈ 0,2857.",
+          result: "T_B = 300 × (" + ratioP + ")^{0,4/1,4}"
+        },
+        {
+          title: "Étape 2 : Calcul numérique de T_B",
+          formula: "T_B = 300 × " + Math.pow(ratioP, 0.4/1.4).toFixed(4),
+          detail: "La compression adiabatique réchauffe le gaz (T_B > T_A).",
+          result: `T_B ≈ ${tb} K`
+        }
+      ]
+    };
+  },
+  (n) => {
+    const dt = (n%5 + 1)*50;
+    const du = (2 * 1.5 * 8.314 * dt).toFixed(0);
+    const dh = (2 * 2.5 * 8.314 * dt).toFixed(0);
+    return {
+      id: n, part: 'p3', partLabel: 'PARTIE 3 • PREMIER PRINCIPE & LOIS DE JOULE',
+      title: `Variation d'énergie interne ΔU et d'enthalpie ΔH d'un gaz parfait (#${n})`,
+      statement: `n = 2 moles d'un gaz parfait monoatomique (C_v = 3R/2, C_p = 5R/2) passent de T₁ = 300 K à T₂ = ${300 + dt} K. Calculer ΔU et ΔH (avec R = 8,314 J/mol·K).`,
+      hint: `1ère et 2ème lois de Joule : ΔU = n·C_v·ΔT  et  ΔH = n·C_p·ΔT`,
+      hasCurve: false,
+      question: `Que vaut la variation d'énergie interne ΔU du système ?`,
+      options: [`ΔU = ${du} J`, `ΔU = ${dh} J`, `ΔU = 0 J`, `ΔU = -${du} J`],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Variation de température ΔT",
+          formula: "ΔT = T₂ - T₁ = ${300 + dt} - 300 = ${dt} K",
+          detail: "On calcule l'écart de température en Kelvin.",
+          result: `ΔT = ${dt} K`
+        },
+        {
+          title: "Étape 2 : Première loi de Joule pour ΔU",
+          formula: "ΔU = n · C_v · ΔT = 2 × (3/2 × 8,314) × ${dt} = 3 × 8,314 × ${dt}",
+          detail: "Pour un gaz parfait, U ne dépend que de T.",
+          result: `ΔU = ${du} J  (et ΔH = ${dh} J)`
+        }
+      ]
+    };
+  },
+  (n) => ({
+    id: n, part: 'p3', partLabel: 'PARTIE 3 • DÉTENTE DE JOULE-GAY-LUSSAC',
+    title: `Détente adiabatique dans le vide de Joule-Gay-Lussac (#${n})`,
+    statement: `Un récipient rigide et calorifugé est divisé en deux compartiments égaux de volume V₀ : l'un contient n moles de gaz parfait à T₀ = 300 K, l'autre est vide. On ouvre le robinet. Déterminer Q, W, ΔU et la température finale T_f.`,
+    hint: `Enceinte adiabatique (Q = 0) et détente contre le vide (P_ext = 0 ⇒ W = 0)`,
+    hasCurve: false,
+    question: `Quel est le bilan énergétique exact de cette détente de Joule-Gay-Lussac ?`,
+    options: [
+      "Q = 0, W = 0, ΔU = 0 et T_f = T₀ = 300 K (pour un gaz parfait)",
+      "Q = 0, W < 0, ΔU < 0 et T_f < 300 K",
+      "Q > 0, W = 0, ΔU > 0 et T_f = 600 K",
+      "Q = 0, W > 0, ΔH = 0 et T_f = 150 K"
+    ],
+    correctIdx: 0,
+    steps: [
+      {
+        title: "Étape 1 : Échanges de chaleur Q et de travail W",
+        formula: "Q = 0 (enceinte calorifugée)   et   W = -∫ P_ext dV = 0 (détente dans le vide, P_ext = 0)",
+        detail: "Aucune chaleur ne traverse les parois et aucune force extérieure ne s'oppose à l'expansion.",
+        result: "Q = 0  et  W = 0"
+      },
+      {
+        title: "Étape 2 : Premier principe et température finale",
+        formula: "ΔU = W + Q = 0   ⇒   n C_v (T_f - T₀) = 0   ⇒   T_f = T₀",
+        detail: "L'énergie interne est constante (transformation isoénergétique) et la température d'un gaz parfait reste inchangée.",
+        result: "ΔU = 0  et  T_f = 300 K"
+      }
+    ]
+  }),
+  (n) => {
+    const tc = 500 + (n%4)*100;
+    const rho = ((1 - 300/tc)*100).toFixed(1);
+    return {
+      id: n, part: 'p4', partLabel: 'PARTIE 4 • CYCLE DE CARNOT & MACHINES THERMIQUES',
+      title: `Moteur thermique ditherme réversible de Carnot (#${n})`,
+      statement: `Un moteur de Carnot fonctionne entre une source chaude à θ_C = ${tc - 273}°C et une source froide à θ_F = 27°C. Tracer l'allure du cycle de Carnot dans le diagramme de Clapeyron (P,V) et calculer son rendement maximal ρ_Carnot.`,
+      hint: `Convertir impérativement en Kelvin : T(K) = θ(°C) + 273 ; ρ_Carnot = 1 - (T_F / T_C)`,
+      hasCurve: true,
+      diagramType: 'PV',
+      xLabel: 'Volume V', yLabel: 'Pression P',
+      curvePrompt: "Tracez le cycle de Carnot dans le diagramme (P,V) : 4 sommets reliés dans le sens horaire (Isotherme chaude T_C → Adiabatique détente → Isotherme froide T_F → Adiabatique compression).",
+      expectedShape: 'carnot',
+      refPoints: [[95, 70], [220, 120], [340, 235], [185, 200], [95, 70]],
+      question: `Quel est le rendement maximal de ce moteur de Carnot (T_F = 300 K) ?`,
+      options: [
+        `${rho} %`,
+        `${((1 - 27/(tc - 273))*100).toFixed(1)} %`,
+        `100.0 %`,
+        `${((300/tc)*100).toFixed(1)} %`
+      ],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Conversion des températures en Kelvin",
+          formula: "T_F = 27 + 273 = 300 K   et   T_C = ${tc - 273} + 273 = ${tc} K",
+          detail: "Le théorème de Carnot s'applique exclusivement avec les températures absolues en Kelvin.",
+          result: `T_F = 300 K  et  T_C = ${tc} K`
+        },
+        {
+          title: "Étape 2 : Calcul du rendement de Carnot",
+          formula: "ρ_Carnot = 1 - (T_F / T_C) = 1 - (300 / ${tc}) = ${((1 - 300/tc)).toFixed(4)}",
+          detail: "On exprime le résultat en pourcentage.",
+          result: `ρ_Carnot = ${rho} %`
+        }
+      ]
+    };
+  },
+  (n) => {
+    const ds = (20.8 * Math.log(2)).toFixed(2);
+    return {
+      id: n, part: 'p4', partLabel: 'PARTIE 4 • ENTROPIE & IRRÉVERSIBILITÉ',
+      title: `Calcul de la variation d'entropie ΔS d'un gaz parfait (#${n})`,
+      statement: `n = 1 mole de gaz parfait subit un chauffage isochore réversible de T₁ = 300 K à T₂ = 600 K (C_v = 20,8 J/mol·K). Calculer la variation d'entropie ΔS du gaz et l'entropie créée S_c.`,
+      hint: `Transformation réversible ⇒ S_c = 0 ; ΔS = ∫ (δQ_rev / T) = n · C_v · ln(T₂ / T₁)`,
+      hasCurve: false,
+      question: `Que valent la variation d'entropie ΔS et l'entropie créée S_c ?`,
+      options: [
+        `ΔS = ${ds} J/K  et  S_c = 0 J/K (réversible)`,
+        `ΔS = 0 J/K  et  S_c = ${ds} J/K`,
+        `ΔS = 20.8 J/K  et  S_c = 20.8 J/K`,
+        `ΔS = -${ds} J/K  et  S_c = 0 J/K`
+      ],
+      correctIdx: 0,
+      steps: [
+        {
+          title: "Étape 1 : Intégration de δQ_rev / T à volume constant",
+          formula: "ΔS = ∫_{T₁}^{T₂} (n C_v dT / T) = n C_v ln(T₂ / T₁)",
+          detail: "À volume constant, δQ_rev = n C_v dT.",
+          result: "ΔS = 1 × 20,8 × ln(600 / 300)"
+        },
+        {
+          title: "Étape 2 : Calcul numérique et entropie créée S_c",
+          formula: "ΔS = 20,8 × ln(2) ≈ 20,8 × 0,69315 = ${ds} J/K   ;   S_c = 0 J/K (car réversible)",
+          detail: "Pour toute transformation réversible, l'entropie créée S_c est nulle.",
+          result: `ΔS = ${ds} J/K  et  S_c = 0 J/K`
+        }
+      ]
+    };
+  }
+];
+
+const ALL_EXERCISES = [...CORE_EXERCISES];
+for (let i = 11; i <= 100; i++) {
+  ALL_EXERCISES.push(GENERATED_TEMPLATES[(i - 11) % GENERATED_TEMPLATES.length](i));
+}
+
+let state = {
+  currentIdx: 0,
+  filter: 'all',
+  solved: new Set(),
+  curvesVerified: new Set(),
+  selectedOption: null,
+  drawMode: 'points',
+  userPoints: [],
+  isDrawing: false,
+  showReference: false,
+  curveValidated: false
+};
+
+const canvas = document.getElementById('curveCanvas');
+const ctx = canvas.getContext('2d');
+
+function setFilter(f, btn) {
+  state.filter = f;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  const listEl = document.getElementById('exList');
+  listEl.innerHTML = '';
+
+  ALL_EXERCISES.forEach((ex, idx) => {
+    if (state.filter === 'curve' && !ex.hasCurve) return;
+    if (['p1', 'p2', 'p3', 'p4'].includes(state.filter) && ex.part !== state.filter) return;
+    if (query && !ex.title.toLowerCase().includes(query) && !ex.statement.toLowerCase().includes(query) && !String(ex.id).includes(query)) return;
+
+    const div = document.createElement('div');
+    div.className = 'ex-item' + (idx === state.currentIdx ? ' active' : '') + (state.solved.has(ex.id) ? ' solved' : '');
+    div.onclick = () => loadExercise(idx);
+    div.innerHTML = `
+      <div>
+        <div class="ex-item-title">${state.solved.has(ex.id) ? '✅' : '🔹'} Ex. ${ex.id} — ${ex.title}</div>
+        <div class="ex-item-sub">${ex.partLabel}</div>
+      </div>
+      ${ex.hasCurve ? '<span class="tag-curve">📈 Courbe</span>' : ''}
+    `;
+    listEl.appendChild(div);
+  });
+}
+
+function buildStepByStepHTML(ex) {
+  let html = `<div style="font-weight:800; color:#38bdf8; font-size:0.94rem; margin-bottom:6px;">
+    📘 Correction Détaillée Étape par Étape — Exercice N° ${ex.id}
+  </div>`;
+  ex.steps.forEach((st) => {
+    html += `
+      <div class="step-card">
+        <div class="step-header">${st.title}</div>
+        <div class="step-formula">${st.formula}</div>
+        <div style="font-size:0.83rem; color:#cbd5e1;">${st.detail}</div>
+        <div class="step-result">➤ Résultat : ${st.result}</div>
+      </div>
+    `;
+  });
+  return html;
+}
+
+function loadExercise(idx) {
+  state.currentIdx = idx;
+  state.selectedOption = null;
+  state.userPoints = [];
+  state.showReference = false;
+  state.curveValidated = false;
+
+  const ex = ALL_EXERCISES[idx];
+  document.getElementById('statCurrent').textContent = `${ex.id} / 100`;
+  document.getElementById('footerIndicator').textContent = `Exercice ${ex.id} sur 100`;
+  document.getElementById('exCategory').textContent = ex.partLabel;
+  document.getElementById('exBadgeType').textContent = ex.hasCurve ? `Exercice N° ${ex.id} (Calcul + Tracé de Courbe)` : `Exercice N° ${ex.id}`;
+  document.getElementById('exStatement').textContent = ex.statement;
+  document.getElementById('exFormulaHint').textContent = "💡 Formules & Indications : " + ex.hint;
+
+  const studio = document.getElementById('curveStudio');
+  if (ex.hasCurve) {
+    studio.style.display = 'block';
+    document.getElementById('diagramAxisBadge').textContent = `Axes : (${ex.yLabel} ; ${ex.xLabel})`;
+    document.getElementById('curveInstruction').textContent = ex.curvePrompt;
+    document.getElementById('curveFeedback').style.display = 'none';
+    drawGridAndCurves();
+  } else {
+    studio.style.display = 'none';
+  }
+
+  document.getElementById('questionPrompt').textContent = "❓ " + ex.question;
+  const mcqEl = document.getElementById('mcqContainer');
+  mcqEl.innerHTML = '';
+  ex.options.forEach((opt, oIdx) => {
+    const btn = document.createElement('button');
+    btn.className = 'mcq-opt';
+    btn.textContent = `${String.fromCharCode(65 + oIdx)}) ${opt}`;
+    btn.onclick = () => {
+      state.selectedOption = oIdx;
+      document.querySelectorAll('.mcq-opt').forEach((b, i) => b.classList.toggle('selected', i === oIdx));
+    };
+    mcqEl.appendChild(btn);
+  });
+
+  document.getElementById('answerFeedback').style.display = 'none';
+  const corrBox = document.getElementById('correctionBox');
+  corrBox.classList.remove('open');
+  corrBox.innerHTML = buildStepByStepHTML(ex);
+
+  renderList();
+}
+
+function navigateEx(delta) {
+  const next = (state.currentIdx + delta + ALL_EXERCISES.length) % ALL_EXERCISES.length;
+  loadExercise(next);
+}
+
+function setDrawMode(mode) {
+  state.drawMode = mode;
+  document.getElementById('modePoints').classList.toggle('active', mode === 'points');
+  document.getElementById('modeFree').classList.toggle('active', mode === 'free');
+}
+
+function getCanvasPos(evt) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+  const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+  return [
+    Math.round((clientX - rect.left) * scaleX),
+    Math.round((clientY - rect.top) * scaleY)
+  ];
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  const [x, y] = getCanvasPos(e);
+  if (state.drawMode === 'points') {
+    state.userPoints.push([x, y]);
+    drawGridAndCurves();
+  } else {
+    state.isDrawing = true;
+    state.userPoints = [[x, y]];
+    drawGridAndCurves();
+  }
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  const [x, y] = getCanvasPos(e);
+  const normX = Math.max(0, Math.round((x - 50) / 3.6));
+  const normY = Math.max(0, Math.round((290 - y) / 2.5));
+  document.getElementById('cursorCoords').textContent = `Position sur le diagramme : X = ${normX} unités | Y = ${normY} unités`;
+  if (state.drawMode === 'free' && state.isDrawing) {
+    state.userPoints.push([x, y]);
+    drawGridAndCurves();
+  }
+});
+
+window.addEventListener('mouseup', () => { state.isDrawing = false; });
+
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const [x, y] = getCanvasPos(e);
+  if (state.drawMode === 'points') state.userPoints.push([x, y]);
+  else { state.isDrawing = true; state.userPoints = [[x, y]]; }
+  drawGridAndCurves();
+});
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (state.drawMode === 'free' && state.isDrawing) {
+    state.userPoints.push(getCanvasPos(e));
+    drawGridAndCurves();
+  }
+});
+canvas.addEventListener('touchend', () => { state.isDrawing = false; });
+
+function closeCycleAuto() {
+  if (state.userPoints.length >= 3) {
+    state.userPoints.push([...state.userPoints[0]]);
+    drawGridAndCurves();
+  }
+}
+
+function undoLastPoint() {
+  state.userPoints.pop();
+  drawGridAndCurves();
+}
+
+function clearCurveCanvas() {
+  state.userPoints = [];
+  state.showReference = false;
+  state.curveValidated = false;
+  document.getElementById('curveFeedback').style.display = 'none';
+  drawGridAndCurves();
+}
+
+function showReferenceCurve() {
+  state.showReference = true;
+  drawGridAndCurves();
+}
+
+function drawGridAndCurves() {
+  const ex = ALL_EXERCISES[state.currentIdx];
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1;
+  for (let gx = 50; gx <= 410; gx += 30) {
+    ctx.beginPath(); ctx.moveTo(gx, 25); ctx.lineTo(gx, 295); ctx.stroke();
+  }
+  for (let gy = 25; gy <= 295; gy += 30) {
+    ctx.beginPath(); ctx.moveTo(50, gy); ctx.lineTo(410, gy); ctx.stroke();
+  }
+
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(50, 20); ctx.lineTo(50, 295); ctx.lineTo(415, 295);
+  ctx.stroke();
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.beginPath(); ctx.moveTo(50, 15); ctx.lineTo(45, 26); ctx.lineTo(55, 26); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(420, 295); ctx.lineTo(409, 290); ctx.lineTo(409, 300); ctx.fill();
+
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 12px Segoe UI';
+  ctx.textAlign = 'left';
+  ctx.fillText(ex.yLabel || 'P', 12, 22);
+  ctx.textAlign = 'right';
+  ctx.fillText(ex.xLabel || 'V', 415, 320);
+
+  if (state.showReference && ex.refPoints) {
+    ctx.save();
+    ctx.strokeStyle = '#10b981';
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ex.refPoints.forEach(([rx, ry], i) => {
+      if (i === 0) ctx.moveTo(rx, ry);
+      else ctx.lineTo(rx, ry);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#10b981';
+    ctx.font = 'bold 11px Segoe UI';
+    ctx.fillText('✓ Courbe de référence attendue', 220, 42);
+    ctx.restore();
+  }
+
+  if (state.userPoints.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    state.userPoints.forEach(([px, py], i) => {
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    if (state.drawMode === 'points') {
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+      state.userPoints.forEach(([px, py], idx) => {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (idx < letters.length) {
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 12px Segoe UI';
+          ctx.fillText(letters[idx], px + 8, py - 7);
+        }
+      });
+    }
+    ctx.restore();
+  }
+}
+
+function verifyStudentCurve() {
+  const ex = ALL_EXERCISES[state.currentIdx];
+  const fb = document.getElementById('curveFeedback');
+  const pts = state.userPoints;
+
+  if (pts.length < 2) {
+    fb.className = 'feedback-panel err';
+    fb.textContent = "⚠️ Vous n'avez pas encore tracé la courbe ! Placez au moins 2 points (ou dessinez la courbe) sur la grille.";
+    return;
+  }
+
+  const first = pts[0];
+  const last = pts[pts.length - 1];
+  const distClose = Math.hypot(last[0] - first[0], last[1] - first[1]);
+  const isClosed = pts.length >= 4 && distClose < 45;
+
+  let signedArea = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    signedArea += (pts[i][0] * pts[i + 1][1] - pts[i + 1][0] * pts[i][1]);
+  }
+
+  let valid = false;
+  let msg = "";
+
+  switch (ex.expectedShape) {
+    case 'line_up':
+    case 'plateau_up':
+      valid = (last[0] > first[0] + 40) && (last[1] < first[1] - 30);
+      msg = valid
+        ? "✅ Courbe CORRECTE ! L'évolution croissante est bien orientée sur les axes."
+        : "❌ Courbe INCORRECTE : La courbe doit monter de gauche à droite.";
+      break;
+    case 'horizontal':
+      valid = (Math.abs(last[0] - first[0]) > 60) && (Math.abs(last[1] - first[1]) < 30);
+      msg = valid
+        ? "✅ Courbe CORRECTE ! L'isotherme du gaz parfait dans (PV, P) est bien horizontale."
+        : "❌ Courbe INCORRECTE : Pour un gaz parfait à T constante, PV = cste donc la droite doit être horizontale.";
+      break;
+    case 'hyperbola_down':
+      valid = (last[0] > first[0] + 50) && (last[1] > first[1] + 40);
+      msg = valid
+        ? "✅ Courbe CORRECTE ! Lors d'une détente isotherme, P diminue lorsque V augmente."
+        : "❌ Courbe INCORRECTE : Lors d'une détente (V augmente vers la droite), P doit diminuer vers le bas.";
+      break;
+    case 'adiab_up':
+      valid = (last[0] < first[0] - 40) && (last[1] < first[1] - 40);
+      msg = valid
+        ? "✅ Courbe CORRECTE ! Lors d'une compression adiabatique, V diminue et P augmente."
+        : "❌ Courbe INCORRECTE : Une compression diminue V (vers la gauche) et augmente P (vers le haut).";
+      break;
+    case 'cycle_cw':
+    case 'cycle_abcd':
+    case 'carnot':
+      valid = isClosed && (signedArea > 500);
+      msg = valid
+        ? "✅ Cycle CORRECT ! Cycle fermé parcouru dans le sens horaire (↻ : cycle moteur, W_cycle < 0)."
+        : (!isClosed
+            ? "❌ Cycle INCOMPLET : Fermez le cycle en revenant au point initial A."
+            : "❌ Sens INCORRECT : Ce cycle moteur doit être parcouru dans le sens horaire (↻).");
+      break;
+    case 'rect_ccw':
+      valid = isClosed && (signedArea < -500);
+      msg = valid
+        ? "✅ Cycle CORRECT ! Cycle rectangulaire fermé parcouru dans le sens trigonométrique (↺ : W_cycle > 0)."
+        : "❌ Cycle INCORRECT : Fermez le rectangle dans le sens anti-horaire (↺).";
+      break;
+  }
+
+  fb.className = 'feedback-panel ' + (valid ? 'ok' : 'err');
+  fb.textContent = msg;
+
+  if (valid) {
+    state.curveValidated = true;
+    state.curvesVerified.add(ex.id);
+    document.getElementById('statCurves').textContent = state.curvesVerified.size;
+  } else {
+    state.showReference = true;
+    drawGridAndCurves();
+  }
+}
+
+function validateExercise() {
+  const ex = ALL_EXERCISES[state.currentIdx];
+  const fb = document.getElementById('answerFeedback');
+
+  if (state.selectedOption === null) {
+    fb.className = 'feedback-panel err';
+    fb.textContent = "⚠️ Sélectionnez d'abord une réponse (A, B, C ou D) avant de valider.";
+    return;
+  }
+
+  const isAnswerOk = (state.selectedOption === ex.correctIdx);
+  document.querySelectorAll('.mcq-opt').forEach((btn, i) => {
+    btn.classList.remove('correct', 'wrong');
+    if (i === ex.correctIdx) btn.classList.add('correct');
+    else if (i === state.selectedOption) btn.classList.add('wrong');
+  });
+
+  if (isAnswerOk) {
+    if (ex.hasCurve && !state.curveValidated) {
+      fb.className = 'feedback-panel err';
+      fb.textContent = "✔️ Bonne réponse au calcul, mais tracez et vérifiez d'abord votre courbe ci-dessus !";
+    } else {
+      fb.className = 'feedback-panel ok';
+      fb.textContent = "🎉 Excellent ! Exercice validé. Consultez la correction détaillée étape par étape ci-dessous.";
+      document.getElementById('correctionBox').classList.add('open');
+      state.solved.add(ex.id);
+      document.getElementById('statSolved').textContent = `${state.solved.size} / 100`;
+      renderList();
+    }
+  } else {
+    fb.className = 'feedback-panel err';
+    fb.textContent = "❌ Réponse incorrecte. Voici la correction détaillée étape par étape ci-dessous :";
+    document.getElementById('correctionBox').classList.add('open');
+  }
+}
+
+function toggleCorrection() {
+  document.getElementById('correctionBox').classList.toggle('open');
+}
+
+loadExercise(0);
+</script>
+</body>
+</html>

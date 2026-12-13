@@ -660,7 +660,7 @@
 
     return `
       <div class="bs-detail-page" id="bs-biostat-detail-view">
-        <button type="button" class="bs-back-btn" id="bs-back-to-disciplines">✕ Retour aux branches</button>
+        <button type="button" class="bs-back-btn" id="bs-back-to-disciplines">← Retour aux sous-branches Biostatistique</button>
 
         <div class="bs-detail-header">
           <h2>${BRANCH_TITLE}</h2>
@@ -1119,7 +1119,7 @@
     const triggerOpen = (e) => {
       e.preventDefault();
       e.stopPropagation();
-      openBiostatistiqueCourse();
+      openBiostatistiqueSubbranchHub();
     };
 
     card.addEventListener("click", triggerOpen, true);
@@ -1132,6 +1132,212 @@
     } else {
       grid.appendChild(card);
     }
+  }
+
+  function buildBiostatSubbranchHubHTML() {
+    const subbranches = [
+      {
+        id: "bs-open-course",
+        badge: "COURS COMPLET • PARTIES 1 À 6",
+        title: "Cours",
+        description: "Retrouvez le cours actuel de Biostatistique, ses formules, tableaux, graphiques et astuces.",
+        link: "Ouvrir le cours →"
+      },
+      {
+        id: "bs-open-td",
+        badge: "TRAVAUX DIRIGÉS",
+        title: "TD",
+        description: "Cette section est dédiée aux travaux dirigés et exercices d'application de Biostatistique.",
+        link: "Ouvrir les TD →"
+      },
+      {
+        id: "bs-open-exams",
+        badge: "EXAMENS & ANNALES",
+        title: "Examens",
+        description: "Cette section regroupera les examens et annales corrigées de Biostatistique (SMC / SVI).",
+        link: "Ouvrir les examens →"
+      },
+      {
+        id: "bs-open-quiz",
+        badge: "QUIZ",
+        title: "Quiz",
+        description: "Cette section est dédiée aux quiz de Biostatistique.",
+        link: "Ouvrir le quiz →"
+      }
+    ];
+
+    return `
+      <div class="tm-detail-page">
+        <div class="tm-nav-row">
+          <button type="button" class="tm-back-btn" id="bs-subbranches-back-to-disciplines">← Retour aux branches</button>
+        </div>
+        <div class="tm-detail-header">
+          <h2>Biostatistique</h2>
+          <p>Choisissez une sous-branche pour accéder au cours, aux TD, aux examens ou au quiz.</p>
+        </div>
+        <div class="tm-subbranch-grid">
+          ${subbranches.map(item => `
+            <div class="tm-subcard tm-resource-card" id="${item.id}" role="button" tabindex="0">
+              <div class="tm-subcard-body">
+                <span class="tm-badge tm-badge-thermo">${item.badge}</span>
+                <h3>${item.title}</h3>
+                <p>${item.description}</p>
+                <span class="tm-enter-link">${item.link}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function buildBiostatResourceHTML(section) {
+    const content = {
+      td: {
+        title: "TD de Biostatistique",
+        description: "Cette section est dédiée aux travaux dirigés de Biostatistique.",
+        message: "Les travaux dirigés et exercices d’application de Biostatistique seront regroupés ici.",
+        document: "td_examens_100_exercices_biostatistique_etapes.html"
+      },
+      exams: {
+        title: "Examens et annales de Biostatistique",
+        description: "Cette section est dédiée aux examens et annales corrigées SMC / SVI de Biostatistique.",
+        message: "Les sujets d’examens et annales corrigées SMC / SVI de Biostatistique seront regroupés ici."
+      },
+      quiz: {
+        title: "Quiz de Biostatistique",
+        description: "Cette section est dédiée aux quiz de Biostatistique.",
+        message: "Les quiz interactifs de Biostatistique seront regroupés ici."
+      }
+    }[section];
+
+    return `
+      <div class="tm-course-view">
+        <div class="tm-nav-row">
+          <button type="button" class="tm-back-btn" id="bs-resource-back-to-subbranches">← Retour aux sous-branches</button>
+          <button type="button" class="tm-back-btn" id="bs-resource-back-to-disciplines">✕ Retour aux branches</button>
+        </div>
+        <div class="tm-detail-header">
+          <h2>${content.title}</h2>
+          <p>${content.description}</p>
+        </div>
+        <section class="tm-box tm-resource-placeholder">
+          <h3>${content.title}</h3>
+          <p>${content.message}</p>
+          ${section === "td" ? `
+            <div class="tm-td-embed">
+              <a class="tm-enter-link tm-td-embed-link" href="${content.document}" target="_blank" rel="noopener">
+                Ouvrir les TD dans un nouvel onglet ↗
+              </a>
+              <iframe
+                class="tm-td-iframe"
+                src="${content.document}"
+                title="TD et examens de Biostatistique — 100 exercices interactifs"
+                loading="lazy"
+                allow="fullscreen"
+                allowfullscreen
+              ></iframe>
+            </div>
+          ` : ""}
+        </section>
+      </div>
+    `;
+  }
+
+  function restoreBiostatMainPage(subbranchView, parent) {
+    subbranchView.style.display = "none";
+    const detailView = document.getElementById("bs-biostat-detail-view");
+    if (detailView) detailView.style.display = "none";
+
+    Array.from(parent.children).forEach(child => {
+      if (child !== subbranchView && child.id !== "bs-biostat-detail-view" && child.dataset.bsPrevDisplay) {
+        child.style.display = child.dataset.bsPrevDisplay === "__EMPTY__" ? "" : child.dataset.bsPrevDisplay;
+      }
+    });
+  }
+
+  function renderBiostatResource(subbranchView, parent, section) {
+    subbranchView.innerHTML = buildBiostatResourceHTML(section);
+
+    const backToSubbranchesBtn = subbranchView.querySelector("#bs-resource-back-to-subbranches");
+    if (backToSubbranchesBtn) {
+      backToSubbranchesBtn.addEventListener("click", () => {
+        renderBiostatSubbranchHub(subbranchView, parent);
+      });
+    }
+
+    const backToDisciplinesBtn = subbranchView.querySelector("#bs-resource-back-to-disciplines");
+    if (backToDisciplinesBtn) {
+      backToDisciplinesBtn.addEventListener("click", () => {
+        restoreBiostatMainPage(subbranchView, parent);
+      });
+    }
+
+    subbranchView.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderBiostatSubbranchHub(subbranchView, parent) {
+    subbranchView.innerHTML = buildBiostatSubbranchHubHTML();
+
+    const backBtn = subbranchView.querySelector("#bs-subbranches-back-to-disciplines");
+    if (backBtn) {
+      backBtn.addEventListener("click", () => {
+        restoreBiostatMainPage(subbranchView, parent);
+      });
+    }
+
+    const subbranches = [
+      { id: "bs-open-course", open: () => {
+        subbranchView.style.display = "none";
+        openBiostatistiqueCourse(true);
+      } },
+      { id: "bs-open-td", open: () => renderBiostatResource(subbranchView, parent, "td") },
+      { id: "bs-open-exams", open: () => renderBiostatResource(subbranchView, parent, "exams") },
+      { id: "bs-open-quiz", open: () => renderBiostatResource(subbranchView, parent, "quiz") }
+    ];
+
+    subbranches.forEach(item => {
+      const card = subbranchView.querySelector("#" + item.id);
+      if (!card) return;
+      const open = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        item.open();
+      };
+      card.addEventListener("click", open);
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") open(event);
+      });
+    });
+
+    subbranchView.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function openBiostatistiqueSubbranchHub() {
+    const { grid } = findDisciplinesGridAndLastCard();
+    const parent = (grid && grid.parentElement) || document.querySelector("main") || document.body;
+    if (!parent) return;
+
+    let subbranchView = document.getElementById("bs-biostat-subbranch-view");
+    if (!subbranchView) {
+      subbranchView = document.createElement("div");
+      subbranchView.id = "bs-biostat-subbranch-view";
+      parent.appendChild(subbranchView);
+    }
+
+    Array.from(parent.children).forEach(child => {
+      if (child !== subbranchView && child.id !== "bs-biostat-detail-view") {
+        if (!child.dataset.bsPrevDisplay) {
+          child.dataset.bsPrevDisplay = child.style.display || "__EMPTY__";
+        }
+        child.style.display = "none";
+      }
+    });
+    const detailView = document.getElementById("bs-biostat-detail-view");
+    if (detailView) detailView.style.display = "none";
+
+    subbranchView.style.display = "block";
+    renderBiostatSubbranchHub(subbranchView, parent);
   }
 
   function openBiostatistiqueFourCardsHub() {
@@ -1336,7 +1542,7 @@
     }
   }
 
-  function openBiostatistiqueCourse() {
+  function openBiostatistiqueCourse(returnToSubbranches) {
     const { grid } = findDisciplinesGridAndLastCard();
     const parent = (grid && grid.parentElement) || document.querySelector("main") || document.body;
     if (!parent) return;
@@ -1359,6 +1565,7 @@
     } else {
       detailView.style.display = "block";
     }
+    detailView.dataset.bsReturnToSubbranches = returnToSubbranches ? "true" : "false";
 
     const backBtn = document.getElementById("bs-back-to-disciplines");
     if (backBtn && !backBtn.dataset.bsBound) {
@@ -1367,6 +1574,18 @@
         const vid = detailView.querySelector("video.bs-media-video");
         if (vid && !vid.paused) vid.pause();
         detailView.style.display = "none";
+        if (detailView.dataset.bsReturnToSubbranches === "true") {
+          detailView.dataset.bsReturnToSubbranches = "false";
+          const subbranchView = document.getElementById("bs-biostat-subbranch-view");
+          Array.from(parent.children).forEach(child => {
+            if (child === subbranchView) {
+              child.style.display = "block";
+            } else if (child.id !== "bs-biostat-detail-view") {
+              child.style.display = "none";
+            }
+          });
+          return;
+        }
         Array.from(parent.children).forEach(child => {
           if (child.id !== "bs-biostat-detail-view" && child.dataset.bsPrevDisplay) {
             child.style.display = child.dataset.bsPrevDisplay === "__EMPTY__" ? "" : child.dataset.bsPrevDisplay;
