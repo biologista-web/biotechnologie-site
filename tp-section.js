@@ -22,6 +22,42 @@
   ];
   const TP_THERMO_VIDEO_SRC = "videos/thermodynamique.mp4";
 
+  const TP_EXTRACTION_KEY = "tp-technique-analyse-extraction-ccm";
+  const TP_EXTRACTION_TITLE = "TP Technique d’Analyse — Extraction & CCM";
+  const TP_EXTRACTION_DESC =
+    "Séparer des constituants par extraction liquide-liquide, puis les identifier par chromatographie sur couche mince.";
+  const TP_EXTRACTION_IMG = "images/tp-extraction-ccm.svg";
+  const TP_EXTRACTION_SIM = "simulation-tp1-extraction-ccm.html";
+
+  const TP_FOLIN_KEY = "tp-technique-analyse-folin-ciocalteu";
+  const TP_FOLIN_TITLE = "TP 2 — Dosage des composés phénoliques (Folin-Ciocalteu)";
+  const TP_FOLIN_DESC =
+    "Courbe d’étalonnage à l’acide gallique à 765 nm, calcul de concentration et de teneur TPC (mg EAG/g MS), observations et simulation.";
+  const TP_FOLIN_IMG = "images/tp-folin-ciocalteu.svg";
+  const TP_FOLIN_SIM = "simulation-tp2-folin-ciocalteu.html";
+
+  const TP_MICRO_KEY = "tp-microbiologie-tp1-tp2";
+  const TP_MICRO_TITLE = "TP Microbiologie — TP1 & TP2";
+  const TP_MICRO_DESC =
+    "Stérilisation, asepsie, cultures, frottis, coloration de Gram et observation des microorganismes.";
+  const TP_MICRO_IMG = "images/tp-microbiologie.svg";
+  const TP_MICRO_VIDEO_SRC = "videos/microbiologie.mp4";
+  const TP_MICRO_TD_EXAM_SRC = "simulateur_microbiologie_100_td_examen.html";
+  const TP_MICRO_SIMULATIONS = [
+    {
+      id: "tp1",
+      title: "Simulation TP1 — Techniques microbiologiques de base",
+      src: "simulation_labo_microbiologie_TP1.html",
+      description: "Stérilisation, poste de travail, transferts aseptiques et contamination environnementale."
+    },
+    {
+      id: "tp2",
+      title: "Simulation TP2 — Microscopie, colorations & colonies",
+      src: "simulation_labo_microbiologie_TP2.html",
+      description: "État frais, frottis, coloration de Gram, observation microscopique et colonies."
+    }
+  ];
+
   const CELL_SIM_CANDIDATES = [
     "tp-microscope-simulateur.html",
     "TP_Biologie_Cellulaire___Simulateur_de_Microscopie_Photonique.html",
@@ -151,6 +187,7 @@
 
   let activeTPKey = null;
   let activeTPSec = null;
+  let microbiologyFigureCache = null;
 
   function injectTPStyles() {
     if (document.getElementById("om-tp-full-styles")) return;
@@ -479,6 +516,19 @@
       .om-tp-photo-info {
         padding: 12px 14px;
       }
+      .om-tp-observation-illustration {
+        display: grid;
+        place-items: center;
+        min-height: 170px;
+        padding: 10px;
+        background: #f1f5f9;
+      }
+      .om-tp-observation-illustration svg {
+        display: block;
+        width: 100%;
+        max-width: 260px;
+        height: auto;
+      }
       .om-tp-photo-title {
         font-weight: 800;
         color: #ffffff;
@@ -512,6 +562,67 @@
         background: #060b16;
         display: block;
         margin-top: 12px;
+      }
+      .om-tp-micro-sim-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .om-tp-micro-sim-card {
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.7);
+      }
+      .om-tp-micro-sim-card h4 {
+        margin: 0 0 8px;
+        color: #7dd3fc;
+      }
+      .om-tp-micro-sim-card p {
+        color: #cbd5e1;
+        font-size: 0.86rem;
+      }
+      .om-tp-micro-sim-card details {
+        margin-top: 14px;
+      }
+      .om-tp-micro-sim-card summary {
+        color: #5eead4;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .om-tp-micro-sim-frame {
+        width: 100%;
+        height: 720px;
+        max-height: 78vh;
+        min-height: 520px;
+        margin-top: 12px;
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 10px;
+        background: #f1f5f9;
+      }
+      @media (max-width: 768px) {
+        .om-tp-micro-sim-frame {
+          height: 72vh;
+          max-height: none;
+          min-height: 500px;
+        }
+      }
+      .om-tp-launch-simulation {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 8px;
+        padding: 12px 18px;
+        border-radius: 10px;
+        background: linear-gradient(45deg, #38bdf8, #2dd4bf);
+        color: #082f49;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .om-tp-launch-simulation:hover {
+        filter: brightness(1.08);
       }
     `;
     document.head.appendChild(style);
@@ -986,6 +1097,572 @@
     `;
   }
 
+  function getExtractionCoursHTML() {
+    return `
+      <div class="om-tp-content-box">
+        <h3>Cours — Extraction liquide-liquide &amp; chromatographie sur couche mince</h3>
+        <p>Ces deux techniques permettent de <strong>séparer et d’analyser</strong> les constituants d’un mélange. L’extraction transfère préférentiellement une espèce vers un solvant où elle est plus soluble ; la CCM compare ensuite la migration des constituants sur un support adsorbant.</p>
+
+        <h4>1. Principe de l’extraction liquide-liquide</h4>
+        <p>On met en contact deux liquides non miscibles (souvent une phase aqueuse et une phase organique). Un composé se répartit entre les deux phases selon sa solubilité et son coefficient de partage. Après agitation douce et dégazage régulier de l’ampoule à décanter, on laisse les phases se séparer puis on les récupère séparément. La phase du bas n’est pas toujours la phase aqueuse : cela dépend de la densité des solvants.</p>
+        <ul>
+          <li>Choisir un solvant d’extraction non miscible avec l’eau, qui dissout bien l’espèce recherchée et ne réagit pas avec elle.</li>
+          <li>Une extraction répétée avec plusieurs petites portions de solvant est souvent plus efficace qu’une extraction unique de même volume total.</li>
+          <li>Identifier les phases à l’aide de leur densité ou d’un test de miscibilité avant de les séparer.</li>
+        </ul>
+
+        <h4>2. Principe de la CCM</h4>
+        <p>La plaque (souvent recouverte de silice polaire) constitue la <strong>phase stationnaire</strong>. L’éluant, mélange de solvants placé au fond de la cuve, constitue la <strong>phase mobile</strong> et monte par capillarité. Les constituants se répartissent différemment entre ces deux phases : ils migrent donc à des hauteurs différentes.</p>
+        <ol>
+          <li>Tracer au crayon une ligne de dépôt près du bas de la plaque, puis déposer un petit point concentré et laisser sécher.</li>
+          <li>Placer la plaque dans une cuve fermée, avec le niveau d’éluant sous la ligne de dépôt.</li>
+          <li>Laisser l’éluant monter sans immerger les dépôts ; retirer la plaque avant que le front n’atteigne le bord.</li>
+          <li>Marquer immédiatement le front du solvant au crayon, sécher et révéler les taches (UV ou réactif adapté).</li>
+        </ol>
+        <p>Un éluant trop peu polaire entraîne peu les composés ; un éluant trop polaire peut les faire migrer presque avec le front. On ajuste sa composition pour obtenir des taches distinctes et bien réparties.</p>
+
+        <h4>3. Rapport frontal R<sub>f</sub></h4>
+        <p>Mesurer les distances depuis la ligne de dépôt : jusqu’au centre de la tache et jusqu’au front de l’éluant.</p>
+        <div class="om-tp-formula">R<sub>f</sub> = distance parcourue par le centre de la tache / distance parcourue par le front de l’éluant</div>
+        <p>Le rapport est sans unité et compris entre 0 et 1. Par exemple, une tache à 3,0 cm lorsque le front a parcouru 6,0 cm donne R<sub>f</sub> = 0,50. Dans des conditions identiques, cette valeur aide à comparer des substances ; elle dépend notamment de la plaque et de la composition de l’éluant.</p>
+
+        <h4>4. Précautions et sécurité</h4>
+        <ul>
+          <li>Porter blouse, lunettes et gants ; travailler sous hotte avec les solvants volatils ou inflammables, loin de toute flamme.</li>
+          <li>Orienter le robinet de l’ampoule loin du visage, dégazer fréquemment et ne jamais diriger le bouchon vers quelqu’un.</li>
+          <li>Ne pas toucher la silice à mains nues ; manipuler la plaque par les bords et observer sous UV uniquement avec une protection adaptée.</li>
+          <li>Éliminer les solvants et les plaques usagées dans les filières prévues, et non dans l’évier.</li>
+        </ul>
+      </div>
+    `;
+  }
+
+  function getExtractionObservationsHTML() {
+    const observations = [
+      {
+        title: "Plaque CCM après élution",
+        caption: "La ligne de dépôt reste en bas ; le front du solvant est repéré avant séchage.",
+        svg: `<svg viewBox="0 0 220 150" role="img" aria-label="Plaque CCM avec trois taches séparées"><rect x="57" y="8" width="106" height="132" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/><line x1="72" y1="119" x2="148" y2="119" stroke="#64748b" stroke-width="2"/><line x1="72" y1="25" x2="148" y2="25" stroke="#94a3b8" stroke-dasharray="4 4"/><circle cx="91" cy="81" r="7" fill="#f97316"/><circle cx="111" cy="57" r="7" fill="#8b5cf6"/><circle cx="132" cy="94" r="7" fill="#0d9488"/></svg>`
+      },
+      {
+        title: "Migration des taches",
+        caption: "Des distances de migration différentes indiquent des affinités différentes pour les deux phases.",
+        svg: `<svg viewBox="0 0 220 150" role="img" aria-label="Trois taches ayant migré à différentes hauteurs"><rect x="57" y="8" width="106" height="132" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/><line x1="72" y1="119" x2="148" y2="119" stroke="#64748b" stroke-width="2"/><circle cx="87" cy="90" r="7" fill="#f97316"/><circle cx="110" cy="57" r="7" fill="#8b5cf6"/><circle cx="135" cy="37" r="7" fill="#0d9488"/><path d="M38 118V39m-5 8 5-8 5 8" fill="none" stroke="#0f766e" stroke-width="2"/></svg>`
+      },
+      {
+        title: "Révélation sous UV ou à l’iode",
+        caption: "Certaines taches sont invisibles à la lumière ambiante et deviennent détectables après révélation.",
+        svg: `<svg viewBox="0 0 220 150" role="img" aria-label="Plaque CCM révélée sous lumière ultraviolette"><rect x="57" y="8" width="106" height="132" rx="4" fill="#21123f" stroke="#8b5cf6" stroke-width="3"/><line x1="72" y1="119" x2="148" y2="119" stroke="#c4b5fd" stroke-width="2"/><circle cx="91" cy="84" r="8" fill="#c4b5fd" opacity=".9"/><circle cx="111" cy="58" r="8" fill="#67e8f9" opacity=".9"/><circle cx="134" cy="98" r="8" fill="#f0abfc" opacity=".9"/><path d="M27 33h18m-9-9v18" stroke="#a78bfa" stroke-width="3"/></svg>`
+      },
+      {
+        title: "Séparation des phases",
+        caption: "Après décantation, les phases aqueuse et organique sont recueillies séparément.",
+        svg: `<svg viewBox="0 0 220 150" role="img" aria-label="Ampoule à décanter montrant deux phases liquides"><path d="M68 14h84l-9 24-25 43v34h-16V81L77 38z" fill="#e0f2fe" fill-opacity=".4" stroke="#64748b" stroke-width="3"/><path d="M77 56h66l-8 20-17 27h-16L85 76z" fill="#38bdf8" opacity=".85"/><path d="M86 76h48l-8 13-6 10h-20l-6-10z" fill="#f59e0b" opacity=".9"/><path d="M108 115v18m-13 0h26" stroke="#64748b" stroke-width="4" stroke-linecap="round"/></svg>`
+      }
+    ];
+
+    return `
+      <div class="om-tp-content-box">
+        <h3>Photos d’observation — Extraction &amp; CCM</h3>
+        <p>Schémas d’observation : repérez les limites des phases, la ligne de dépôt, le front de l’éluant et les taches révélées.</p>
+        <div class="om-tp-photos-grid">
+          ${observations.map((observation) => `
+            <article class="om-tp-photo-card">
+              <div class="om-tp-observation-illustration">${observation.svg}</div>
+              <div class="om-tp-photo-info">
+                <h4 class="om-tp-photo-title">${observation.title}</h4>
+                <p class="om-tp-photo-cap">${observation.caption}</p>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function getExtractionSectionContentHTML(sec) {
+    if (sec === "cours") return getExtractionCoursHTML();
+    if (sec === "video") {
+      return `
+        <div class="om-tp-content-box">
+          <h3>Vidéo explicative — Extraction &amp; CCM</h3>
+          <video class="om-tp-video" controls preload="none" poster="${TP_EXTRACTION_IMG}" aria-label="Lecteur de la vidéo explicative sur l’extraction et la CCM">
+            Votre navigateur ne prend pas en charge la lecture vidéo HTML5.
+          </video>
+          <p>Lecteur prêt à accueillir la vidéo de la manipulation. Ajoutez le fichier <code>videos/extraction-ccm.mp4</code> comme source lorsque la capsule sera disponible.</p>
+        </div>
+      `;
+    }
+    if (sec === "photos") return getExtractionObservationsHTML();
+    if (sec === "simulation") {
+      return `
+        <div class="om-tp-content-box">
+          <h3>Simulation interactive — Extraction liquide-liquide &amp; CCM</h3>
+          <p>Manipulez virtuellement l’ampoule à décanter et observez la migration des constituants sur la plaque chromatographique.</p>
+          <a class="om-tp-launch-simulation" href="${TP_EXTRACTION_SIM}" target="_blank" rel="noopener">
+            Lancer la simulation →
+          </a>
+        </div>
+      `;
+    }
+    return "";
+  }
+
+  function getFolinCoursHTML() {
+    return `
+      <div class="om-tp-content-box">
+        <h3>Cours — Dosage des composés phénoliques par Folin-Ciocalteu</h3>
+        <p>La méthode de Folin-Ciocalteu est un dosage colorimétrique global. En milieu alcalin, les composés phénoliques réduisent les complexes phosphomolybdique et phosphotungstique du réactif : la coloration bleue produite est mesurée au spectrophotomètre UV-Visible à <strong>765 nm</strong>. Son intensité est comparée à une gamme étalon d’acide gallique.</p>
+
+        <h4>1. Préparer l’étalon et les extraits</h4>
+        <ol>
+          <li>Préparer une solution mère d’acide gallique de concentration connue, puis réaliser les dilutions nécessaires pour obtenir un blanc et plusieurs étalons couvrant la gamme attendue (par exemple 0,10 à 1,00 mg/mL).</li>
+          <li>Peser la matière sèche végétale, l’extraire selon le protocole retenu, puis ajuster l’extrait à un volume final connu <strong>V</strong>. Noter toute dilution supplémentaire appliquée à l’extrait.</li>
+          <li>Étiqueter les tubes du blanc, des étalons et des échantillons. Traiter le blanc avec les mêmes réactifs que les autres tubes.</li>
+        </ol>
+
+        <h4>2. Développer la coloration et mesurer l’absorbance</h4>
+        <ol>
+          <li>Pipeter le même volume d’étalon ou d’extrait dans chaque tube (la simulation illustre 100 µL).</li>
+          <li>Ajouter le réactif de Folin-Ciocalteu (500 µL dans la simulation), puis le carbonate de sodium pour alcaliniser le milieu.</li>
+          <li>Respecter le temps d’incubation et les conditions du protocole de laboratoire, à l’obscurité si prescrit, afin que la coloration se développe de façon comparable pour tous les tubes.</li>
+          <li>Faire le zéro avec le blanc, puis mesurer l’absorbance des étalons et des échantillons à <strong>765 nm</strong>. Réaliser des répétitions et calculer l’absorbance moyenne de l’échantillon.</li>
+        </ol>
+
+        <h4>3. Courbe d’étalonnage et régression</h4>
+        <p>Tracer l’absorbance des étalons en fonction de leur concentration connue en acide gallique. Ajuster les points par une régression linéaire et relever la pente <strong>a</strong>, l’ordonnée à l’origine <strong>b</strong> et le coefficient de détermination <strong>R<sup>2</sup></strong>.</p>
+        <div class="om-tp-formula">A<sub>765</sub> = a · C + b</div>
+        <p>Un R<sup>2</sup> proche de 1 indique que les points suivent bien le modèle linéaire sur la gamme étudiée ; vérifier également que les mesures de l’échantillon se trouvent dans cette gamme. Si nécessaire, diluer l’échantillon et tenir compte du facteur de dilution.</p>
+
+        <h4>4. Calculer C puis la teneur totale en composés phénoliques</h4>
+        <p>À partir de l’absorbance moyenne mesurée, retrouver la concentration équivalente en acide gallique de l’extrait analysé :</p>
+        <div class="om-tp-formula">C = (A<sub>moyenne</sub> − b) / a</div>
+        <p>Calculer ensuite la teneur rapportée à la masse sèche pesée :</p>
+        <div class="om-tp-formula">TPC = (C × V × F) / m</div>
+        <p><strong>C</strong> est exprimée en mg EAG/mL, <strong>V</strong> en mL, <strong>F</strong> est le facteur de dilution total (sans unité) et <strong>m</strong> la masse sèche en g. La teneur TPC s’exprime alors en <strong>mg EAG/g MS</strong>. Par exemple, avec C ≈ 0,7066 mg/mL, V = 40,0 mL, F = 1 et m = 2,00 g, TPC ≈ 14,13 mg EAG/g MS.</p>
+
+        <h4>5. Limite de spécificité et interprétation</h4>
+        <p>Le réactif de Folin-Ciocalteu n’est pas spécifique des seuls polyphénols : d’autres substances réductrices présentes dans l’extrait, notamment la vitamine C et certains sucres, peuvent aussi le réduire et contribuer à l’absorbance. Le résultat est donc rapporté en <strong>équivalents acide gallique (EAG)</strong> et doit être interprété comme une estimation globale du pouvoir réducteur, et non comme une mesure spécifique de chaque composé phénolique.</p>
+      </div>
+    `;
+  }
+
+  function getFolinObservationsHTML() {
+    const observations = [
+      {
+        title: "Gamme étalon d’acide gallique",
+        caption: "Du blanc aux concentrations croissantes, la coloration bleue s’intensifie après réaction.",
+        svg: `<svg viewBox="0 0 240 150" role="img" aria-label="Tubes étalons montrant une coloration bleue croissante"><path d="M14 119h212" stroke="#64748b" stroke-width="3"/><g stroke="#cbd5e1" stroke-width="2"><path d="M22 22h23l-3 95H25z" fill="#f8fafc"/><path d="M51 22h23l-3 95H54z" fill="#f8fafc"/><path d="M80 22h23l-3 95H83z" fill="#f8fafc"/><path d="M109 22h23l-3 95h-17z" fill="#f8fafc"/><path d="M138 22h23l-3 95h-17z" fill="#f8fafc"/><path d="M167 22h23l-3 95h-17z" fill="#f8fafc"/><path d="M196 22h23l-3 95h-17z" fill="#f8fafc"/></g><path d="M25 92h17v24H25zm29-14h17v38H54zm29-13h17v51H83zm29-13h17v64h-17zm29-12h17v76h-17zm29-11h17v87h-17zm29-8h17v95h-17z" fill="#2563eb"/><g fill="#cbd5e1" font-family="Arial,sans-serif" font-size="8" text-anchor="middle"><text x="33" y="137">Blanc</text><text x="62" y="137">E1</text><text x="91" y="137">E2</text><text x="120" y="137">E3</text><text x="149" y="137">E4</text><text x="178" y="137">E5</text><text x="207" y="137">E6</text></g></svg>`
+      },
+      {
+        title: "Extraits de thé après réaction",
+        caption: "Comparer les teintes des extraits traités dans les mêmes conditions ; la couleur seule ne remplace pas la mesure.",
+        svg: `<svg viewBox="0 0 240 150" role="img" aria-label="Deux tubes d'extraits de thé colorés après réaction Folin-Ciocalteu"><path d="M31 122h178" stroke="#64748b" stroke-width="3"/><path d="M63 22h42l-5 96H68zM135 22h42l-5 96h-32z" fill="#f8fafc" fill-opacity=".2" stroke="#cbd5e1" stroke-width="3"/><path d="M69 64h30l-3 52H72z" fill="#2563eb" opacity=".9"/><path d="M141 91h30l-3 25h-24z" fill="#60a5fa" opacity=".72"/><text x="84" y="140" text-anchor="middle" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="10">Thé A</text><text x="156" y="140" text-anchor="middle" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="10">Thé B</text></svg>`
+      },
+      {
+        title: "Lecture au spectrophotomètre",
+        caption: "Régler la longueur d’onde à 765 nm, faire le zéro avec le blanc et relever l’absorbance.",
+        svg: `<svg viewBox="0 0 240 150" role="img" aria-label="Spectrophotomètre affichant une lecture à 765 nanomètres"><rect x="35" y="38" width="170" height="85" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="3"/><rect x="58" y="53" width="124" height="34" rx="5" fill="#07111f" stroke="#334155" stroke-width="2"/><text x="120" y="75" text-anchor="middle" fill="#7dd3fc" font-family="Arial,sans-serif" font-size="14" font-weight="700">765 nm · A = 0,825</text><path d="M91 38v-17h58v17" fill="#e0f2fe" fill-opacity=".15" stroke="#cbd5e1" stroke-width="3"/><path d="M96 45h48v25H96z" fill="#2563eb" opacity=".7"/><path d="M77 106h86" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/><circle cx="59" cy="105" r="5" fill="#22c55e"/></svg>`
+      }
+    ];
+
+    return `
+      <div class="om-tp-content-box">
+        <h3>Photos d’observation — Dosage Folin-Ciocalteu</h3>
+        <p>Repères visuels pour suivre l’intensité de la gamme étalon, comparer les extraits de thé et effectuer la lecture spectrophotométrique.</p>
+        <div class="om-tp-photos-grid">
+          ${observations.map((observation) => `
+            <article class="om-tp-photo-card">
+              <div class="om-tp-observation-illustration">${observation.svg}</div>
+              <div class="om-tp-photo-info">
+                <h4 class="om-tp-photo-title">${observation.title}</h4>
+                <p class="om-tp-photo-cap">${observation.caption}</p>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function getFolinSectionContentHTML(sec) {
+    if (sec === "cours") return getFolinCoursHTML();
+    if (sec === "video") {
+      return `
+        <div class="om-tp-content-box">
+          <h3>Vidéo explicative — Protocole Folin-Ciocalteu</h3>
+          <video class="om-tp-video" controls preload="none" poster="${TP_FOLIN_IMG}" aria-label="Lecteur de la vidéo explicative sur le dosage Folin-Ciocalteu">
+            Votre navigateur ne prend pas en charge la lecture vidéo HTML5.
+          </video>
+          <p>Lecteur prêt à accueillir la démonstration du protocole et des calculs. Ajoutez la capsule sous <code>videos/folin-ciocalteu.mp4</code> lorsqu’elle sera disponible.</p>
+        </div>
+      `;
+    }
+    if (sec === "photos") return getFolinObservationsHTML();
+    if (sec === "simulation") {
+      return `
+        <div class="om-tp-content-box">
+          <h3>Simulation interactive — Dosage Folin-Ciocalteu</h3>
+          <p>Préparez la gamme d’acide gallique, suivez le développement de la coloration, relevez A<sub>765</sub> et calculez la concentration ainsi que la teneur TPC des extraits de thé.</p>
+          <a class="om-tp-launch-simulation" href="${TP_FOLIN_SIM}" target="_blank" rel="noopener">
+            Lancer la simulation →
+          </a>
+        </div>
+      `;
+    }
+    return "";
+  }
+
+  function getMicrobiologyFiguresHTML() {
+    return `
+      <figure class="om-tp-figure-card">
+        <svg viewBox="0 0 760 220" role="img" aria-label="Quatre familles de méthodes de stérilisation et de désinfection">
+          <rect x="12" y="12" width="172" height="154" rx="14" fill="#dbeafe"/>
+          <rect x="202" y="12" width="172" height="154" rx="14" fill="#dcfce7"/>
+          <rect x="392" y="12" width="172" height="154" rx="14" fill="#fef3c7"/>
+          <rect x="582" y="12" width="166" height="154" rx="14" fill="#ede9fe"/>
+          <text x="98" y="42" text-anchor="middle" fill="#1e3a8a" font-size="16" font-weight="800">THERMIQUE</text>
+          <path d="M66 70h64v48H66z" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><path d="M74 102h48" stroke="#ef4444" stroke-width="8"/>
+          <text x="98" y="145" text-anchor="middle" fill="#334155" font-size="12">Four / autoclave</text>
+          <text x="288" y="42" text-anchor="middle" fill="#166534" font-size="16" font-weight="800">MÉCANIQUE</text>
+          <path d="M266 70h44v42h-44zM273 78h30M273 87h30M273 96h30" fill="#fff" stroke="#15803d" stroke-width="3"/>
+          <text x="288" y="145" text-anchor="middle" fill="#334155" font-size="12">Filtration</text>
+          <text x="478" y="42" text-anchor="middle" fill="#92400e" font-size="16" font-weight="800">PHYSIQUE</text>
+          <path d="M478 66v34m-18-17h36m-31-13 26 26m0-26-26 26" stroke="#d97706" stroke-width="4"/>
+          <text x="478" y="145" text-anchor="middle" fill="#334155" font-size="12">Radiations UV</text>
+          <text x="665" y="42" text-anchor="middle" fill="#5b21b6" font-size="16" font-weight="800">CHIMIQUE</text>
+          <path d="M649 68h32l-4 49h-24z" fill="#fff" stroke="#6d28d9" stroke-width="3"/><path d="M654 96h22v18h-22z" fill="#a78bfa"/>
+          <text x="665" y="145" text-anchor="middle" fill="#334155" font-size="12">Javel, alcool, gaz</text>
+          <rect x="30" y="179" width="700" height="30" rx="8" fill="#0f172a"/>
+          <text x="380" y="199" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Désinfection : destruction partielle  •  Stérilisation : destruction totale, spores comprises</text>
+        </svg>
+        <figcaption class="om-tp-figure-caption">Schéma 1 — Principaux agents et distinction entre désinfection et stérilisation.</figcaption>
+      </figure>
+
+      <figure class="om-tp-figure-card">
+        <svg viewBox="0 0 760 260" role="img" aria-label="Organisation du poste aseptique autour du bec Bunsen">
+          <rect x="16" y="18" width="728" height="224" rx="16" fill="#eff6ff"/>
+          <circle cx="380" cy="132" r="106" fill="#ccfbf1" stroke="#0f766e" stroke-width="3" stroke-dasharray="8 6"/>
+          <text x="380" y="36" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="800">ZONE ASEPTIQUE (ZA) · env. 10–15 cm</text>
+          <rect x="54" y="84" width="170" height="95" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="139" y="112" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="800">À GAUCHE</text>
+          <text x="139" y="136" text-anchor="middle" fill="#334155" font-size="12">Milieux et solutions stériles</text>
+          <text x="139" y="156" text-anchor="middle" fill="#334155" font-size="12">Bain-marie si besoin : 45 °C</text>
+          <rect x="536" y="84" width="170" height="95" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="621" y="112" text-anchor="middle" fill="#92400e" font-size="14" font-weight="800">À DROITE</text>
+          <text x="621" y="136" text-anchor="middle" fill="#334155" font-size="12">Pipettes stériles</text>
+          <text x="621" y="156" text-anchor="middle" fill="#334155" font-size="12">Pince en bois</text>
+          <path d="M357 152h46l-7-32h-32z" fill="#334155"/><path d="M380 117c-19-27 4-43 0-58 21 21 25 39 0 58z" fill="#f97316" stroke="#c2410c" stroke-width="2"/>
+          <text x="380" y="183" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">BEC BUNSEN</text>
+          <text x="380" y="202" text-anchor="middle" fill="#334155" font-size="11">Allumé ~15 min avant</text>
+          <rect x="294" y="218" width="172" height="19" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+          <text x="380" y="232" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">Derrière : récipient à eau de Javel</text>
+        </svg>
+        <figcaption class="om-tp-figure-caption">Schéma 2 — Disposition du matériel et des réactifs au poste de travail aseptique.</figcaption>
+      </figure>
+
+      <figure class="om-tp-figure-card">
+        <svg viewBox="0 0 760 235" role="img" aria-label="Ensemencement par quadrants et épuisement progressif de l'inoculum">
+          <rect x="15" y="12" width="730" height="210" rx="16" fill="#f8fafc"/>
+          <circle cx="170" cy="116" r="82" fill="#fff" stroke="#64748b" stroke-width="4"/>
+          <path d="M170 34v164M88 116h164" stroke="#94a3b8" stroke-width="2"/>
+          <g fill="#f97316"><circle cx="137" cy="82" r="4"/><circle cx="151" cy="91" r="4"/><circle cx="162" cy="73" r="4"/><circle cx="143" cy="109" r="4"/><circle cx="178" cy="91" r="4"/><circle cx="196" cy="126" r="3"/><circle cx="187" cy="145" r="3"/></g>
+          <g fill="#0f766e"><circle cx="211" cy="159" r="5"/><circle cx="224" cy="174" r="5"/><circle cx="203" cy="180" r="4"/></g>
+          <text x="128" y="63" fill="#0f172a" font-size="12" font-weight="800">1</text><text x="203" y="63" fill="#0f172a" font-size="12" font-weight="800">2</text>
+          <text x="128" y="183" fill="#0f172a" font-size="12" font-weight="800">4</text><text x="203" y="183" fill="#0f172a" font-size="12" font-weight="800">3</text>
+          <path d="M285 116h90" stroke="#0f766e" stroke-width="4"/><path d="m365 105 13 11-13 11" fill="none" stroke="#0f766e" stroke-width="4"/>
+          <rect x="398" y="53" width="295" height="42" rx="10" fill="#dbeafe"/>
+          <text x="545" y="79" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="800">Stries successives + flamber l’anse</text>
+          <rect x="398" y="112" width="132" height="70" rx="10" fill="#fee2e2"/>
+          <text x="464" y="137" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="800">Début</text>
+          <text x="464" y="159" text-anchor="middle" fill="#334155" font-size="12">Colonies jointives</text>
+          <rect x="550" y="112" width="143" height="70" rx="10" fill="#dcfce7"/>
+          <text x="621" y="137" text-anchor="middle" fill="#166534" font-size="13" font-weight="800">Dernier quadrant</text>
+          <text x="621" y="159" text-anchor="middle" fill="#334155" font-size="12">Colonies isolées</text>
+          <text x="545" y="204" text-anchor="middle" fill="#475569" font-size="12">Incubation : 24 h à 37 °C</text>
+        </svg>
+        <figcaption class="om-tp-figure-caption">Schéma 3 — L’épuisement progressif de la semence permet d’obtenir des colonies isolées.</figcaption>
+      </figure>
+
+      <figure class="om-tp-figure-card">
+        <svg viewBox="0 0 760 220" role="img" aria-label="Sources de contamination recherchées dans les manipulations">
+          <rect x="14" y="12" width="232" height="194" rx="14" fill="#eff6ff"/>
+          <rect x="264" y="12" width="232" height="194" rx="14" fill="#fff7ed"/>
+          <rect x="514" y="12" width="232" height="194" rx="14" fill="#fdf2f8"/>
+          <text x="130" y="40" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">AIR</text>
+          <path d="M75 82c20-24 40 24 60 0s40 24 60 0" fill="none" stroke="#38bdf8" stroke-width="5"/>
+          <circle cx="92" cy="119" r="7" fill="#f97316"/><circle cx="130" cy="127" r="7" fill="#f97316"/><circle cx="168" cy="116" r="7" fill="#f97316"/>
+          <text x="130" y="168" text-anchor="middle" fill="#334155" font-size="11">Hors ZA : colonies variées</text>
+          <text x="380" y="40" text-anchor="middle" fill="#9a3412" font-size="15" font-weight="800">EAU</text>
+          <path d="M380 67c-27 36-35 47-35 62a35 35 0 0 0 70 0c0-15-8-26-35-62z" fill="#7dd3fc" stroke="#0284c7" stroke-width="3"/>
+          <circle cx="369" cy="127" r="4" fill="#0f766e"/><circle cx="390" cy="142" r="4" fill="#0f766e"/>
+          <text x="380" y="168" text-anchor="middle" fill="#334155" font-size="11">Robinet / rivière</text>
+          <text x="630" y="40" text-anchor="middle" fill="#9d174d" font-size="15" font-weight="800">CORPS HUMAIN</text>
+          <circle cx="578" cy="98" r="14" fill="#fda4af"/><path d="M566 119h26v27h-26z" fill="#fb7185"/>
+          <path d="M620 93c-15-15-25 5-10 14m28-14c15-15 25 5 10 14" fill="none" stroke="#475569" stroke-width="4"/>
+          <circle cx="674" cy="115" r="13" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/><path d="M665 115h18" stroke="#f43f5e" stroke-width="4"/>
+          <text x="630" y="168" text-anchor="middle" fill="#334155" font-size="11">Main · cheveux · dents</text>
+          <text x="380" y="198" text-anchor="middle" fill="#475569" font-size="11">Comparer les cultures après 24 h à 37 °C</text>
+        </svg>
+        <figcaption class="om-tp-figure-caption">Schéma 4 — Air, eau et surfaces du corps comme sources possibles de contamination.</figcaption>
+      </figure>
+
+      <figure class="om-tp-figure-card">
+        <svg viewBox="0 0 760 250" role="img" aria-label="Étapes du frottis et de la coloration de Gram">
+          <rect x="15" y="15" width="730" height="220" rx="16" fill="#f8fafc"/>
+          <g font-family="Arial,sans-serif" text-anchor="middle">
+            <rect x="30" y="48" width="158" height="130" rx="12" fill="#dbeafe"/><text x="109" y="76" fill="#1e3a8a" font-size="14" font-weight="800">1 · FROTTIS</text><path d="M70 111h78v12H70z" fill="#94a3b8"/><circle cx="90" cy="117" r="4" fill="#7c3aed"/><circle cx="113" cy="117" r="4" fill="#7c3aed"/><text x="109" y="151" fill="#334155" font-size="11">Goutte + étalement</text>
+            <rect x="205" y="48" width="158" height="130" rx="12" fill="#fef3c7"/><text x="284" y="76" fill="#92400e" font-size="14" font-weight="800">2 · SÉCHAGE / FIXATION</text><path d="M261 112c-16-18 3-28 0-40 20 17 20 30 0 40z" fill="#f97316"/><path d="M245 121h78" stroke="#64748b" stroke-width="6"/><text x="284" y="151" fill="#334155" font-size="11">Air puis 2–3 passages</text>
+            <rect x="380" y="48" width="158" height="130" rx="12" fill="#ede9fe"/><text x="459" y="76" fill="#5b21b6" font-size="14" font-weight="800">3 · COLORATION</text><text x="459" y="108" fill="#4338ca" font-size="12">Violet · Lugol</text><text x="459" y="129" fill="#be123c" font-size="12">Alcool · Safranine</text><text x="459" y="151" fill="#334155" font-size="11">Rinçages entre étapes</text>
+            <rect x="555" y="48" width="175" height="130" rx="12" fill="#dcfce7"/><text x="642" y="76" fill="#166534" font-size="14" font-weight="800">4 · OBSERVATION</text><circle cx="609" cy="113" r="18" fill="#ddd6fe" stroke="#6d28d9" stroke-width="3"/><rect x="641" y="105" width="46" height="16" rx="8" fill="#fda4af"/><text x="642" y="151" fill="#334155" font-size="11">×40 puis ×100 + huile</text>
+          </g>
+          <path d="M188 111h15m-5-6 7 6-7 6m160-6h15m-5-6 7 6-7 6m160-6h15m-5-6 7 6-7 6" stroke="#0f766e" stroke-width="3" fill="none"/>
+          <text x="380" y="211" text-anchor="middle" fill="#475569" font-family="Arial,sans-serif" font-size="12">Observation sans fixation possible à l’état frais ou par contact direct d’une colonie sur lame.</text>
+        </svg>
+        <figcaption class="om-tp-figure-caption">Schéma 4 — Du frottis à la lecture microscopique après coloration.</figcaption>
+      </figure>
+
+      <figure class="om-tp-figure-card">
+        <svg viewBox="0 0 760 220" role="img" aria-label="Formes et regroupements des bactéries">
+          <rect x="14" y="12" width="232" height="194" rx="14" fill="#eff6ff"/><rect x="264" y="12" width="232" height="194" rx="14" fill="#ecfdf5"/><rect x="514" y="12" width="232" height="194" rx="14" fill="#f5f3ff"/>
+          <text x="130" y="40" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">COQUES</text>
+          <g fill="#6366f1"><circle cx="72" cy="79" r="12"/><circle cx="104" cy="79" r="12"/><circle cx="150" cy="79" r="11"/><circle cx="170" cy="79" r="11"/><circle cx="91" cy="126" r="10"/><circle cx="114" cy="126" r="10"/><circle cx="91" cy="149" r="10"/><circle cx="114" cy="149" r="10"/><circle cx="166" cy="125" r="9"/><circle cx="186" cy="125" r="9"/><circle cx="176" cy="144" r="9"/></g>
+          <text x="130" y="186" text-anchor="middle" fill="#334155" font-size="11">isolées · diplo · tétrades · grappes</text>
+          <text x="380" y="40" text-anchor="middle" fill="#166534" font-size="15" font-weight="800">BACILLES</text>
+          <g fill="#10b981"><rect x="307" y="70" width="48" height="16" rx="8"/><rect x="362" y="70" width="48" height="16" rx="8"/><rect x="323" y="112" width="48" height="16" rx="8" transform="rotate(18 323 112)"/><rect x="370" y="130" width="48" height="16" rx="8" transform="rotate(18 370 130)"/><rect x="331" y="151" width="35" height="15" rx="7"/></g>
+          <text x="380" y="186" text-anchor="middle" fill="#334155" font-size="11">diplo · strepto · cocobacilles</text>
+          <text x="630" y="40" text-anchor="middle" fill="#5b21b6" font-size="15" font-weight="800">FORMES SPIRALÉES</text>
+          <path d="M554 95c12-30 24 30 36 0s24 30 36 0 24 30 36 0" fill="none" stroke="#8b5cf6" stroke-width="7" stroke-linecap="round"/>
+          <path d="M577 140c24-24 48-24 72 0" fill="none" stroke="#a78bfa" stroke-width="7" stroke-linecap="round"/>
+          <text x="630" y="186" text-anchor="middle" fill="#334155" font-size="11">vibrions · spirilles · spirochètes</text>
+        </svg>
+        <figcaption class="om-tp-figure-caption">Schéma 5 — Exemples de formes bactériennes et de leurs regroupements.</figcaption>
+      </figure>
+    `;
+  }
+
+  function getMicrobiologyFigureHTML(index) {
+    if (!microbiologyFigureCache) {
+      microbiologyFigureCache =
+        getMicrobiologyFiguresHTML().match(/<figure class="om-tp-figure-card">[\s\S]*?<\/figure>/g) || [];
+    }
+    return microbiologyFigureCache[index] || "";
+  }
+
+  function getMicrobiologyCourseHTML() {
+    return `
+      <div class="om-tp-content-box">
+        <h3>Résumé détaillé — Travaux pratiques de microbiologie (TP1 &amp; TP2)</h3>
+        <p><strong>Module :</strong> Microbiologie — Travaux pratiques | Techniques microbiologiques de base et observation des microorganismes.</p>
+        <p>Cette synthèse rassemble les notions, protocoles et observations des séances TP1 (techniques microbiologiques de base) et TP2 (observation des microorganismes), avec les tableaux, questions et réponses détaillées de chaque partie.</p>
+
+        <h4>Partie 1 — Les outils de stérilisation et de désinfection</h4>
+        <p>La <strong>stérilisation</strong> correspond à la destruction totale des germes et microorganismes, tandis que la <strong>désinfection</strong> correspond à leur destruction partielle. Les moyens se répartissent selon la nature de l’agent en agents thermiques, mécaniques, physiques et chimiques.</p>
+        <div class="om-tp-table-wrap"><table class="om-tp-table">
+          <thead><tr><th>Type d’agent</th><th>Méthode / principe</th><th>Appareils ou substances</th><th>Applications et remarques</th></tr></thead>
+          <tbody>
+            <tr><td>Thermique</td><td>Chaleur sèche</td><td>Four Pasteur, bec Bunsen</td><td>Stérilisation par chaleur sèche de la verrerie et des instruments, ou flambage.</td></tr>
+            <tr><td>Thermique</td><td>Chaleur humide</td><td>Autoclave, tyndallisation</td><td>Stérilisation par vapeur/chaleur humide ; ne convient pas aux substances thermolabiles.</td></tr>
+            <tr><td>Mécanique</td><td>Filtration</td><td>Membrane poreuse de 0,2 à 0,45 µm (0,4 µm pour éliminer les bactéries et 0,2 µm pour les microorganismes)</td><td>Obligatoire lorsque des milieux contiennent des substances thermolabiles altérables par la chaleur et ne pouvant être autoclavées.</td></tr>
+            <tr><td>Physique</td><td>Radiations UV</td><td>Lampes spéciales à propriétés germicides</td><td>Stérilisation de l’air dans les locaux de travail.</td></tr>
+            <tr><td>Chimique</td><td>Substances bactériostatiques ou bactéricides</td><td>Gaz : oxyde d’éthylène, formaldéhyde, ozone. Liquides : eau de Javel, formol, alcool, antibiotiques.</td><td>Gaz utilisés surtout en industrie pour désinfecter les locaux ; eau de Javel et alcool pour petit matériel et surfaces ; antibiotiques pour la conservation ou les milieux sélectifs (inhibition de certaines espèces).</td></tr>
+          </tbody>
+        </table></div>
+        <p><strong>À retenir :</strong> désinfection = destruction partielle ; stérilisation = destruction totale. Les substances thermolabiles nécessitent une filtration (0,2 à 0,45 µm) et ne doivent pas être autoclavées.</p>
+        ${getMicrobiologyFigureHTML(0)}
+        <h4>Questions et réponses — Partie 1</h4>
+        <p><strong>Q1 : Quelle est la différence entre la désinfection et la stérilisation ?</strong><br/><strong>Réponse :</strong> La désinfection correspond à la destruction partielle des germes ; la stérilisation correspond à leur destruction totale.</p>
+        <p><strong>Q2 : Quand utilise-t-on obligatoirement la stérilisation par filtration et quel est le diamètre des pores utilisé ?</strong><br/><strong>Réponse :</strong> La filtration est obligatoire lorsque les milieux contiennent des substances altérables par la chaleur (thermolabiles) qui ne peuvent donc pas être autoclavées. Le liquide traverse une membrane poreuse qui bloque les germes à sa surface ; les pores mesurent de 0,2 à 0,45 µm (0,4 µm pour éliminer les bactéries et 0,2 µm pour éliminer les microorganismes). La filtration est souvent couplée à un système à vide (fiole à vide stérile) ou à un filtre à micropores.</p>
+        <p><strong>Q3 : Quelle différence existe-t-il entre une substance bactériostatique et une substance bactéricide, et quel rôle ont les antibiotiques ?</strong><br/><strong>Réponse :</strong> Les substances bactériostatiques empêchent le développement des germes microbiens ; les substances bactéricides les détruisent ou les tuent. Les antibiotiques servent surtout à conserver certains produits ou sont ajoutés aux milieux sélectifs pour inhiber certaines espèces.</p>
+
+        <h4>Partie 2 — Poste de travail et règles de sécurité</h4>
+        <p>Au laboratoire, on manipule dans une <strong>zone aseptique (ZA)</strong> autour du bec Bunsen, allumé environ 15 minutes avant la manipulation afin de favoriser une désinfection locale de l’air et de flamber certains instruments. Selon les schémas, la ZA est repérée autour du bec avec un rayon d’environ 10 à 15 cm.</p>
+        <ul>
+          <li><strong>À gauche :</strong> le matériel sur lequel on travaille — erlenmeyers, flacons, boîtes de Pétri, lames contenant les milieux de culture et les solutions stériles ; placer au besoin les récipients dans un bain-marie à 45 °C.</li>
+          <li><strong>Au centre :</strong> le bec Bunsen, allumé environ 15 minutes avant la manipulation pour favoriser la désinfection locale de l’air et le flambage.</li>
+          <li><strong>À droite :</strong> les instruments de travail, tels que pipettes graduées ou pipettes Pasteur stériles, ainsi qu’une pince en bois pour tenir les lames et les tubes.</li>
+          <li><strong>Derrière le bec :</strong> un récipient à large ouverture contenant de l’eau de Javel pour recevoir les pipettes et matériels utilisés.</li>
+        </ul>
+        ${getMicrobiologyFigureHTML(1)}
+        <h4>Questions et réponses — Partie 2</h4>
+        <p><strong>Q1 : Pourquoi allume-t-on le bec Bunsen environ 15 minutes avant de commencer la manipulation ?</strong><br/><strong>Réponse :</strong> Il est allumé environ 15 minutes avant la manipulation pour favoriser une désinfection locale de l’air dans la zone aseptique et permettre de flamber certains instruments lors des transferts microbiologiques.</p>
+        <p><strong>Q2 : À quoi servent le récipient à eau de Javel placé derrière le bec Bunsen et le bain-marie réglé à 45 °C ?</strong><br/><strong>Réponse :</strong> Le récipient à large ouverture contenant de l’eau de Javel recueille et désinfecte les instruments utilisés (comme les pipettes). Le bain-marie à 45 °C maintient, lorsque nécessaire, certains milieux ou solutions stériles dans un état adapté à la manipulation sans les dégrader.</p>
+
+        <h4>Partie 3 — Transferts bactériens et technique des quadrants</h4>
+        <p>Les transferts bactériens comprennent l’ensemencement d’un milieu liquide (transfert liquide-liquide) et l’isolement sur milieu solide, sur gélose nutritive (G.N.), par la méthode des quadrants (transfert liquide-solide ou solide-solide).</p>
+        <p><strong>Transfert liquide-liquide :</strong> réaliser une suspension bactérienne ou ensemencer un milieu liquide stérile (bouillon nutritif ou BHI stérile) à l’aide d’une pipette et de tubes à hémolyse, près du bec Bunsen, puis incuber à l’étuve (incubateur).</p>
+        <p><strong>Objectif de la méthode des quadrants :</strong> séparer les cellules microbiennes d’une suspension bactérienne afin d’obtenir une culture pure ou de vérifier la pureté d’une culture.</p>
+        <p><strong>Principe d’épuisement de la semence :</strong> prélever les cellules à l’aide d’une anse stérile (anse de platine) et les ensemencer par des stries serrées à la surface de la gélose. Flamber l’anse entre les quadrants : le nombre de cellules déposées diminue progressivement. Les premiers quadrants présentent des colonies jointives ; les cellules restantes forment des colonies isolées dans le dernier quadrant.</p>
+        <p><strong>Incubation :</strong> placer les boîtes à l’étuve pendant 24 h à 37 °C.</p>
+        ${getMicrobiologyFigureHTML(2)}
+        <h4>Questions et réponses — Partie 3</h4>
+        <p><strong>Q1 : Quel est l’objectif de l’isolement sur milieu solide (G.N.) par la méthode des quadrants ?</strong><br/><strong>Réponse :</strong> Séparer les cellules de microorganismes d’une suspension afin d’obtenir une culture pure ou de vérifier la pureté d’une culture microbienne.</p>
+        <p><strong>Q2 : En quoi consiste le principe d’épuisement de la semence ?</strong><br/><strong>Réponse :</strong> Ensemencer par stries serrées, à l’aide d’une anse stérile, les cellules prélevées dans une suspension. À la fin de la manipulation, il reste quelques cellules au bout de l’anse ; elles sont isolées dans le dernier quadrant de la gélose et donnent des colonies isolées.</p>
+
+        <h4>Partie 4 — Microorganismes de l’environnement et sources de contamination</h4>
+        <p>Une <strong>contamination</strong> est la présence de germes étrangers à ceux que l’on étudie. Même en zone aseptique autour du bec Bunsen, différentes sources existent et peuvent être mises en évidence après 24 h d’incubation à 37 °C.</p>
+        <div class="om-tp-table-wrap"><table class="om-tp-table">
+          <thead><tr><th>Source</th><th>Protocole expérimental</th><th>Résultats après 24 h à 37 °C</th></tr></thead>
+          <tbody>
+            <tr><td>Air</td><td>Laisser ouverte une boîte de gélose nutritive stérile hors de la zone d’asepsie pendant 5, 10 ou 15 min et une autre dans la ZA près du bec Bunsen pendant les mêmes durées ; incuber 24 h à 37 °C.</td><td>Hors ZA : différents types de colonies. Dans la ZA : aucune colonie.</td></tr>
+            <tr><td>Eau</td><td>Ouvrir une boîte de gélose nutritive stérile dans la ZA, prélever une goutte d’eau du robinet ou de rivière et l’ensemencer par stries selon la méthode des quadrants ; incuber 24 h à 37 °C.</td><td>Mise en évidence des microorganismes présents dans l’eau non stérile.</td></tr>
+            <tr><td>Main / doigt</td><td>Sur une boîte de gélose partagée en quatre quadrants, imprimer un doigt non lavé dans un quadrant, et un doigt lavé avec un antiseptique (savon, solution hydro-alcoolique ou eau de Javel) dans un autre ; incuber 24 h à 37 °C.</td><td>Main non lavée : amas de colonies. Solution hydro-alcoolique dans l’exemple illustré : aucune colonie.</td></tr>
+            <tr><td>Cheveux</td><td>Dans le troisième quadrant (ou une boîte dédiée), gratter les cheveux sur le milieu de culture ; incuber 24 h à 37 °C.</td><td>Différents types de colonies autour du cheveu.</td></tr>
+            <tr><td>Dents</td><td>Dans le quatrième quadrant, gratter les dents avec une tige-coton stérile ; incuber 24 h à 37 °C.</td><td>Mise en évidence de microorganismes buccaux/dentaires.</td></tr>
+          </tbody>
+        </table></div>
+        ${getMicrobiologyFigureHTML(3)}
+        <h4>Questions et réponses — Partie 4</h4>
+        <p><strong>Q1 : Qu’est-ce qu’une contamination et d’où peuvent venir les contaminations étudiées en TP ?</strong><br/><strong>Réponse :</strong> Une contamination est la présence de germes étrangers à ceux que l’on étudie. Les sources du TP sont l’air, l’eau (robinet ou rivière) et le corps humain (main/doigt, cheveux et dents).</p>
+        <p><strong>Q2 : Comment met-on en évidence la contamination par l’air et comment peut-on éviter les contaminations ?</strong><br/><strong>Réponse :</strong> Laisser ouvertes pendant 5, 10 ou 15 min une boîte de gélose nutritive stérile hors de la ZA et une autre dans la ZA près du bec Bunsen, puis incuber 24 h à 37 °C : la boîte exposée à l’air montre différents types de colonies, tandis que celle en zone aseptique n’en montre aucune. Pour éviter les contaminations, manipuler dans la ZA, utiliser du matériel et des milieux stériles, désinfecter/laver les mains et les surfaces et limiter l’exposition des milieux.</p>
+
+        <h4>Partie 5 — Choix du milieu (liquide ou gélosé) et notion de colonie</h4>
+        <p>Le choix dépend de l’objectif expérimental : croissance rapide et suivi de densité optique en milieu liquide, ou isolement, observation macroscopique et dénombrement en milieu gélosé.</p>
+        <div class="om-tp-table-wrap"><table class="om-tp-table">
+          <thead><tr><th>Milieu liquide</th><th>Milieu gélosé</th></tr></thead>
+          <tbody><tr>
+            <td>Obtention d’un trouble ; croissance plus rapide ; permet d’étudier la croissance de souches pures par mesure de la DO (densité optique).</td>
+            <td>Obtention de colonies (masse de cellules issue de la prolifération d’une ou plusieurs cellules initiales) ; étude des aspects macroscopiques ; dénombrement et isolement.</td>
+          </tr></tbody>
+        </table></div>
+        <p><strong>Définition d’une colonie :</strong> masse visible de microorganismes issue de la prolifération d’une ou plusieurs cellules initiales (selon la définition notée, toutes issues d’une seule cellule mère).</p>
+        <h4>Questions et réponses — Partie 5</h4>
+        <p><strong>Q1 : Quand choisit-on un milieu liquide plutôt qu’un milieu gélosé ?</strong><br/><strong>Réponse :</strong> Le milieu liquide sert à obtenir un trouble, favoriser une croissance plus rapide ou étudier des souches pures par mesure de la densité optique (DO). Le milieu gélosé sert à isoler, obtenir des colonies, étudier leur aspect macroscopique et effectuer un dénombrement.</p>
+        <p><strong>Q2 : Comment définit-on une colonie microbienne ?</strong><br/><strong>Réponse :</strong> C’est une masse visible de microorganismes résultant de la prolifération d’une ou plusieurs cellules initiales (issues d’une seule cellule mère).</p>
+
+        <h4>Partie 6 — Préparation du frottis, fixation et observation microscopique</h4>
+        <p>Au TP2, l’observation peut se faire sans fixation (déposer une goutte de substance ou toucher une colonie avec la lame) ou à partir d’un frottis préparé depuis un milieu solide avant coloration et observation microscopique.</p>
+        <ol>
+          <li><strong>Réalisation du frottis :</strong> déposer une goutte d’eau sur la lame puis étaler dans cette goutte les microorganismes prélevés sur une colonie ou dans une suspension.</li>
+          <li><strong>Séchage :</strong> laisser sécher la lame à l’air.</li>
+          <li><strong>Fixation :</strong> faire passer la lame 2 à 3 fois à la flamme du bec Bunsen pour fixer les cellules.</li>
+          <li><strong>Observation :</strong> utiliser l’objectif ×40 (grossissement total G ×400), puis l’objectif ×100 (G ×1000) avec huile à immersion.</li>
+        </ol>
+        <p>L’observation sans fixation est également possible : déposer une goutte de substance ou toucher directement une colonie sur la lame.</p>
+        ${getMicrobiologyFigureHTML(4)}
+        <h4>Questions et réponses — Partie 6</h4>
+        <p><strong>Q1 : Comment effectue-t-on la fixation d’un frottis et quels grossissements microscopiques sont indiqués ?</strong><br/><strong>Réponse :</strong> Après étalement dans une goutte d’eau et séchage à l’air, fixer en faisant passer la lame 2 à 3 fois à la flamme du bec Bunsen. Observer avec l’objectif ×40 (G ×400), puis l’objectif ×100 (G ×1000) avec huile à immersion.</p>
+
+        <h4>Partie 7 — Coloration simple et coloration de Gram</h4>
+        <p>Après préparation du frottis, on distingue la coloration simple, qui utilise un seul colorant (par exemple bleu de méthylène ou fuchsine), et la coloration différentielle, dont la coloration de Gram distingue les bactéries selon leur affinité pour les colorants et leur composition chimique.</p>
+        <p><strong>Protocole de Gram :</strong> recouvrir le frottis de violet de gentiane (ou violet cristallisé) pendant 1 min, égoutter, recouvrir de lugol pour le mordançage (1 min ou 30 s selon les notes), puis rincer à l’eau du robinet. Décolorer à l’alcool ou alcool-acétone environ 30 s (ou 30 à 50 s), en agitant doucement, puis rincer abondamment à l’eau. Recolorer à la fuchsine ou à la safranine pendant 30 s à 1 min, rincer, sécher au papier buvard/papier Joseph et observer.</p>
+        <div class="om-tp-table-wrap"><table class="om-tp-table">
+          <thead><tr><th>Critère</th><th>Bactéries Gram +</th><th>Bactéries Gram −</th></tr></thead>
+          <tbody>
+            <tr><td>Couleur finale</td><td>Violet</td><td>Rose ou rouge</td></tr>
+            <tr><td>Paroi et résistance</td><td>Une couche homogène plus épaisse et plus résistante.</td><td>Paroi plus complexe, pauvre en peptidoglycane et moins résistante.</td></tr>
+          </tbody>
+        </table></div>
+        ${getMicrobiologyFigureHTML(4)}
+        <h4>Questions et réponses — Partie 7</h4>
+        <p><strong>Q1 : Quelle est la différence entre une coloration simple et une coloration différentielle ?</strong><br/><strong>Réponse :</strong> La coloration simple utilise un seul type de colorant (par exemple le bleu de méthylène), tandis qu’une coloration différentielle, comme Gram, distingue les bactéries d’après leur affinité pour les colorants et leur composition chimique.</p>
+        <p><strong>Q2 : Comment distingue-t-on les bactéries Gram + des bactéries Gram − sur le plan de la coloration et de la paroi ?</strong><br/><strong>Réponse :</strong> Les Gram + apparaissent violettes et ont une paroi formée d’une couche homogène plus épaisse et résistante. Les Gram − apparaissent roses ou rouges et ont une paroi plus complexe, pauvre en peptidoglycane et moins résistante.</p>
+
+        <h4>Partie 8 — Formes, regroupements des bactéries et questions d’évaluation</h4>
+        <p>Les bactéries se distinguent par leur forme et leur regroupement : sphériques, en bâtonnets ou en spirale. Les observations illustrées peuvent également inclure des champignons, une cyanobactérie (<em>Synechocystis</em> sp.) et la levure boulangère.</p>
+        <div class="om-tp-table-wrap"><table class="om-tp-table">
+          <thead><tr><th>Forme</th><th>Regroupements et catégories</th></tr></thead>
+          <tbody>
+            <tr><td>Sphérique</td><td>Coques (isolées), diplocoques (paires), tétrades (groupes de 4), sarcines (groupes cubiques de 8), streptocoques (chaînettes), staphylocoques (grappes).</td></tr>
+            <tr><td>En bâtonnet</td><td>Diplobacilles (paires), streptobacilles (chaînettes), cocobacilles.</td></tr>
+            <tr><td>En spirale</td><td>Vibrions, spirilles, spirochètes.</td></tr>
+          </tbody>
+        </table></div>
+        ${getMicrobiologyFigureHTML(5)}
+        <h4>Questions et réponses — Partie 8</h4>
+        <p><strong>Q1 : Quelle est la forme de votre microorganisme ?</strong><br/><strong>Réponse :</strong> Elle est identifiée au microscope, selon l’échantillon observé, parmi les formes sphérique, en bâtonnet ou en spirale.</p>
+        <p><strong>Q2 : Quel mode de groupement s’agit-il ?</strong><br/><strong>Réponse :</strong> Il correspond à l’arrangement des cellules observé au microscope : pour les formes sphériques (coques, diplocoques, tétrades, sarcines, streptocoques, staphylocoques), les formes en bâtonnet (diplobacilles, streptobacilles, cocobacilles) ou les formes en spirale (vibrions, spirilles, spirochètes).</p>
+        <p><strong>Q3 : Est-ce que votre microorganisme est Gram + ou Gram − ?</strong><br/><strong>Réponse :</strong> Cela dépend du résultat observé après coloration de Gram : Gram + si les cellules restent violettes, ou Gram − si elles apparaissent roses ou rouges.</p>
+      </div>
+    `;
+  }
+
+  function getMicrobiologyTDExamHTML() {
+    return `
+      <div class="om-tp-content-box">
+        <h3>Simulation TD &amp; Examen — 100 QCM de microbiologie</h3>
+        <p>Entraînez-vous avec les 100 QCM de microbiologie liés aux TP1 et TP2, ou ouvrez le simulateur dans un nouvel onglet.</p>
+        <div class="om-tp-micro-sim-grid">
+          <article class="om-tp-micro-sim-card">
+            <h4>100 QCM TD &amp; Examen</h4>
+            <p>Révisez les techniques microbiologiques, les cultures, la microscopie et les colorations.</p>
+            <a class="om-tp-launch-simulation" href="${TP_MICRO_TD_EXAM_SRC}" target="_blank" rel="noopener">
+              Lancer les 100 QCM →
+            </a>
+            <details>
+              <summary>Prévisualiser le simulateur dans cette page</summary>
+              <iframe
+                class="om-tp-micro-sim-frame"
+                title="Simulateur 100 QCM TD &amp; Examen — Microbiologie"
+                data-src="${TP_MICRO_TD_EXAM_SRC}"
+                loading="lazy"
+              ></iframe>
+            </details>
+          </article>
+        </div>
+      </div>
+    `;
+  }
+
+  function getMicrobiologySimulationHTML() {
+    const simulationsHTML = TP_MICRO_SIMULATIONS.map((simulation) => `
+      <article class="om-tp-micro-sim-card">
+        <h4>${simulation.title}</h4>
+        <p>${simulation.description}</p>
+        <a class="om-tp-launch-simulation" href="${simulation.src}" target="_blank" rel="noopener">
+          Lancer la simulation →
+        </a>
+        <details>
+          <summary>Prévisualiser la simulation dans cette page</summary>
+          <iframe
+            class="om-tp-micro-sim-frame"
+            title="${simulation.title}"
+            data-src="${simulation.src}"
+            loading="lazy"
+          ></iframe>
+        </details>
+      </article>
+    `).join("");
+
+    return `
+      <div class="om-tp-content-box">
+        <h3>Simulations — Microbiologie TP1 &amp; TP2</h3>
+        <p>Choisissez une simulation à ouvrir dans un nouvel onglet ou à prévisualiser ici.</p>
+        <div class="om-tp-micro-sim-grid">${simulationsHTML}</div>
+      </div>
+    `;
+  }
+
+  function attachMicrobiologySimulationFrames(container) {
+    container.querySelectorAll(".om-tp-micro-sim-card details").forEach((details) => {
+      details.addEventListener("toggle", () => {
+        if (!details.open) return;
+        const frame = details.querySelector(".om-tp-micro-sim-frame");
+        if (frame && !frame.getAttribute("src")) {
+          frame.src = frame.dataset.src;
+        }
+      });
+    });
+  }
+
+  function getMicrobiologySectionContentHTML(sec) {
+    if (sec === "cours") return getMicrobiologyCourseHTML();
+    if (sec === "video") {
+      return `
+        <div class="om-tp-content-box">
+          <h3>Vidéo explicative — Travaux pratiques de microbiologie (TP1 &amp; TP2)</h3>
+          <video class="om-tp-video" controls preload="metadata" aria-label="Vidéo explicative des travaux pratiques de microbiologie">
+            <source src="${TP_MICRO_VIDEO_SRC}" type="video/mp4" />
+            Votre navigateur ne prend pas en charge la lecture vidéo HTML5.
+          </video>
+        </div>
+      `;
+    }
+    if (sec === "td-examen") return getMicrobiologyTDExamHTML();
+    if (sec === "simulation") return getMicrobiologySimulationHTML();
+    return "";
+  }
+
   function getThermoExercicesHTML() {
     return `
       <div class="om-tp-content-box">
@@ -1202,6 +1879,9 @@
   function getTPSectionContentHTML(tpKey, sec) {
     if (tpKey === TP_CELL_KEY) return getCellSectionContentHTML(sec);
     if (tpKey === TP_THERMO_KEY) return getThermoSectionContentHTML(sec);
+    if (tpKey === TP_EXTRACTION_KEY) return getExtractionSectionContentHTML(sec);
+    if (tpKey === TP_FOLIN_KEY) return getFolinSectionContentHTML(sec);
+    if (tpKey === TP_MICRO_KEY) return getMicrobiologySectionContentHTML(sec);
     return "";
   }
 
@@ -1213,10 +1893,41 @@
       resolveSimulationIframe(box, CELL_SIM_CANDIDATES);
     } else if (tpKey === TP_THERMO_KEY && sec === "simulation") {
       resolveSimulationIframe(box, THERMO_SIM_CANDIDATES);
+    } else if (tpKey === TP_MICRO_KEY && (sec === "td-examen" || sec === "simulation")) {
+      attachMicrobiologySimulationFrames(box);
     }
   }
 
   function getSubcardsHTML(tpKey) {
+    if (tpKey === TP_MICRO_KEY) {
+      return `
+        <button type="button" class="om-tp-subcard ${activeTPSec === "cours" ? "active" : ""}" data-tp-sec="cours">
+          <div class="om-tp-subnum">SECTION 01</div>
+          <div class="om-tp-subname">Cours</div>
+          <div class="om-tp-subdesc">Contenu complet des huit parties, tableaux, questions-réponses et schémas pédagogiques.</div>
+          <div class="om-tp-subcta">Ouvrir le cours →</div>
+        </button>
+        <button type="button" class="om-tp-subcard ${activeTPSec === "video" ? "active" : ""}" data-tp-sec="video">
+          <div class="om-tp-subnum">SECTION 02</div>
+          <div class="om-tp-subname">Vidéo explicative</div>
+          <div class="om-tp-subdesc">Lecture de la vidéo des travaux pratiques de microbiologie TP1 &amp; TP2.</div>
+          <div class="om-tp-subcta">Ouvrir la vidéo →</div>
+        </button>
+        <button type="button" class="om-tp-subcard ${activeTPSec === "td-examen" ? "active" : ""}" data-tp-sec="td-examen">
+          <div class="om-tp-subnum">SECTION 03</div>
+          <div class="om-tp-subname">Simulation TD &amp; Examen</div>
+          <div class="om-tp-subdesc">Entraînement avec 100 QCM de microbiologie pour les TD et l’examen.</div>
+          <div class="om-tp-subcta">Lancer les 100 QCM →</div>
+        </button>
+        <button type="button" class="om-tp-subcard ${activeTPSec === "simulation" ? "active" : ""}" data-tp-sec="simulation">
+          <div class="om-tp-subnum">SECTION 04</div>
+          <div class="om-tp-subname">Simulation</div>
+          <div class="om-tp-subdesc">Accès et prévisualisation des simulations TP1 et TP2.</div>
+          <div class="om-tp-subcta">Ouvrir les simulations →</div>
+        </button>
+      `;
+    }
+
     if (tpKey === TP_CELL_KEY) {
       return `
         <button type="button" class="om-tp-subcard ${activeTPSec === "cours" ? "active" : ""}" data-tp-sec="cours">
@@ -1244,6 +1955,64 @@
           <div class="om-tp-subnum">SECTION 04</div>
           <div class="om-tp-subname">Simulation</div>
           <div class="om-tp-subdesc">Simulateur interactif de microscopie photonique.</div>
+          <div class="om-tp-subcta">Lancer la simulation →</div>
+        </button>
+      `;
+    }
+
+    if (tpKey === TP_EXTRACTION_KEY) {
+      return `
+        <button type="button" class="om-tp-subcard ${activeTPSec === "cours" ? "active" : ""}" data-tp-sec="cours">
+          <div class="om-tp-subnum">SECTION 01</div>
+          <div class="om-tp-subname">Cours</div>
+          <div class="om-tp-subdesc">Principes, solvants, élution, rapport frontal R<sub>f</sub> et précautions.</div>
+          <div class="om-tp-subcta">Ouvrir le cours →</div>
+        </button>
+        <button type="button" class="om-tp-subcard ${activeTPSec === "video" ? "active" : ""}" data-tp-sec="video">
+          <div class="om-tp-subnum">SECTION 02</div>
+          <div class="om-tp-subname">Vidéo explicative</div>
+          <div class="om-tp-subdesc">Lecteur prêt pour la capsule de démonstration de la manipulation.</div>
+          <div class="om-tp-subcta">Ouvrir la vidéo →</div>
+        </button>
+        <button type="button" class="om-tp-subcard ${activeTPSec === "photos" ? "active" : ""}" data-tp-sec="photos">
+          <div class="om-tp-subnum">SECTION 03</div>
+          <div class="om-tp-subname">Photos d’observation</div>
+          <div class="om-tp-subdesc">Plaque CCM, migration, révélation et séparation des phases.</div>
+          <div class="om-tp-subcta">Voir les observations →</div>
+        </button>
+        <button type="button" class="om-tp-subcard ${activeTPSec === "simulation" ? "active" : ""}" data-tp-sec="simulation">
+          <div class="om-tp-subnum">SECTION 04</div>
+          <div class="om-tp-subname">Simulation</div>
+          <div class="om-tp-subdesc">Simulation existante d’extraction liquide-liquide et de CCM.</div>
+          <div class="om-tp-subcta">Lancer la simulation →</div>
+        </button>
+      `;
+    }
+
+    if (tpKey === TP_FOLIN_KEY) {
+      return `
+        <button type="button" class="om-tp-subcard ${activeTPSec === "cours" ? "active" : ""}" data-tp-sec="cours">
+          <div class="om-tp-subnum">SECTION 01</div>
+          <div class="om-tp-subname">Cours</div>
+          <div class="om-tp-subdesc">Protocole, étalonnage A<sub>765</sub>, régression, calcul de C et teneur TPC.</div>
+          <div class="om-tp-subcta">Ouvrir le cours →</div>
+        </button>
+        <button type="button" class="om-tp-subcard ${activeTPSec === "video" ? "active" : ""}" data-tp-sec="video">
+          <div class="om-tp-subnum">SECTION 02</div>
+          <div class="om-tp-subname">Vidéo explicative</div>
+          <div class="om-tp-subdesc">Lecteur prêt pour le protocole et les calculs Folin-Ciocalteu.</div>
+          <div class="om-tp-subcta">Ouvrir la vidéo →</div>
+        </button>
+        <button type="button" class="om-tp-subcard ${activeTPSec === "photos" ? "active" : ""}" data-tp-sec="photos">
+          <div class="om-tp-subnum">SECTION 03</div>
+          <div class="om-tp-subname">Photos d’observation</div>
+          <div class="om-tp-subdesc">Gamme étalon, extraits de thé et lecture à 765 nm.</div>
+          <div class="om-tp-subcta">Voir les observations →</div>
+        </button>
+        <button type="button" class="om-tp-subcard ${activeTPSec === "simulation" ? "active" : ""}" data-tp-sec="simulation">
+          <div class="om-tp-subnum">SECTION 04</div>
+          <div class="om-tp-subname">Simulation</div>
+          <div class="om-tp-subdesc">Gamme d’acide gallique, absorbance et calcul de la teneur des extraits.</div>
           <div class="om-tp-subcta">Lancer la simulation →</div>
         </button>
       `;
@@ -1314,8 +2083,27 @@
     }
 
     const isThermo = activeTPKey === TP_THERMO_KEY;
-    const title = isThermo ? TP_THERMO_TITLE : TP_CELL_TITLE;
-    const badge = isThermo ? "TRAVAUX PRATIQUES • THERMODYNAMIQUE" : "TRAVAUX PRATIQUES • BIOLOGIE CELLULAIRE";
+    const isExtraction = activeTPKey === TP_EXTRACTION_KEY;
+    const isMicro = activeTPKey === TP_MICRO_KEY;
+    const isFolin = activeTPKey === TP_FOLIN_KEY;
+    const title = isThermo
+      ? TP_THERMO_TITLE
+      : isExtraction
+        ? TP_EXTRACTION_TITLE
+        : isFolin
+          ? TP_FOLIN_TITLE
+          : isMicro
+            ? TP_MICRO_TITLE
+          : TP_CELL_TITLE;
+    const badge = isThermo
+      ? "TRAVAUX PRATIQUES • THERMODYNAMIQUE"
+      : isExtraction
+        ? "TRAVAUX PRATIQUES • TECHNIQUE D’ANALYSE"
+        : isFolin
+          ? "TRAVAUX PRATIQUES • TECHNIQUE D’ANALYSE"
+          : isMicro
+            ? "TRAVAUX PRATIQUES • MICROBIOLOGIE"
+            : "TRAVAUX PRATIQUES • BIOLOGIE CELLULAIRE";
 
     panel.style.display = "block";
     panel.innerHTML = `
@@ -1443,6 +2231,42 @@
           imgSrc: TP_THERMO_IMG_CANDIDATES[0],
           imgCandidates: TP_THERMO_IMG_CANDIDATES,
           ctaText: "Ouvrir le TP Thermodynamique (4 branches) →"
+        })
+      );
+    }
+
+    if (!document.getElementById("tp-card-" + TP_EXTRACTION_KEY)) {
+      tpGrid.appendChild(
+        createTPCard({
+          key: TP_EXTRACTION_KEY,
+          title: TP_EXTRACTION_TITLE,
+          desc: TP_EXTRACTION_DESC,
+          imgSrc: TP_EXTRACTION_IMG,
+          ctaText: "Ouvrir le TP (4 sections) →"
+        })
+      );
+    }
+
+    if (!document.getElementById("tp-card-" + TP_FOLIN_KEY)) {
+      tpGrid.appendChild(
+        createTPCard({
+          key: TP_FOLIN_KEY,
+          title: TP_FOLIN_TITLE,
+          desc: TP_FOLIN_DESC,
+          imgSrc: TP_FOLIN_IMG,
+          ctaText: "Ouvrir le TP (4 sections) →"
+        })
+      );
+    }
+
+    if (!document.getElementById("tp-card-" + TP_MICRO_KEY)) {
+      tpGrid.appendChild(
+        createTPCard({
+          key: TP_MICRO_KEY,
+          title: TP_MICRO_TITLE,
+          desc: TP_MICRO_DESC,
+          imgSrc: TP_MICRO_IMG,
+          ctaText: "Ouvrir le TP (4 sections) →"
         })
       );
     }

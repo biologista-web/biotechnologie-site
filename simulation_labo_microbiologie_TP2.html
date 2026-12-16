@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulation Laboratoire de Microbiologie — TP2 : Microscopie, Colorations &amp; Colonies</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-fr: 'Inter', sans-serif;
+    }
+    body {
+      font-family: var(--font-fr);
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .lab-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white border-b-4 border-teal-600 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center text-white font-bold text-lg shadow">
+          μB
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight">
+            Simulation Travaux Pratiques — TP2 : Microscopie, Colorations &amp; Colonies
+          </h1>
+          <p class="text-xs text-slate-300">
+            Travaux Pratiques de Microbiologie (S3) — État frais, Coloration de Gram &amp; Étude macroscopique
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs bg-slate-800 border border-slate-700 px-3 py-2 rounded-lg">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span>Paillasse TP2 : <strong id="tp2StatusBadge" class="text-emerald-300">Prête</strong></span>
+      </div>
+    </div>
+
+    <!-- 4-Module Navigation Bar -->
+    <nav class="bg-slate-800/95 border-t border-slate-700">
+      <div class="max-w-7xl mx-auto px-3 py-2 grid grid-cols-2 lg:grid-cols-4 gap-2" id="tp2Nav">
+        <button data-mod="microscopy" class="tp2-tab flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-teal-600 text-white shadow">
+          <span>1. Microscope &amp; État frais</span>
+          <span class="text-[11px] opacity-90 hidden sm:inline">Microscopie</span>
+        </button>
+        <button data-mod="gram" class="tp2-tab flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-700 text-slate-200 hover:bg-slate-600">
+          <span>2. Frottis &amp; Coloration de Gram</span>
+          <span class="text-[11px] opacity-85 hidden sm:inline">Gram</span>
+        </button>
+        <button data-mod="colonies" class="tp2-tab flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-700 text-slate-200 hover:bg-slate-600">
+          <span>3. Colonies &amp; Repiquage</span>
+          <span class="text-[11px] opacity-85 hidden sm:inline">Macroscopie</span>
+        </button>
+        <button data-mod="quiz" class="tp2-tab flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-700 text-slate-200 hover:bg-slate-600">
+          <span>4. Quiz TP2</span>
+          <span class="text-[11px] opacity-85 hidden sm:inline">Quiz TP2</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: Microscope optique & État frais                             -->
+    <!-- ===================================================================== -->
+    <section id="mod-microscopy" class="tp2-section space-y-6">
+      <div class="lab-card p-5">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              1. Microscope optique &amp; observation à l'état frais
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Sélectionnez un échantillon biologique, réglez le grossissement (objectif ×10, ×40 ou ×100 à huile à immersion) et la mise au point pour distinguer <strong>mobilité vraie</strong> et <strong>mouvement brownien</strong>.
+            </p>
+          </div>
+          <div class="bg-sky-50 border border-sky-300 rounded-xl p-3 max-w-md text-xs text-sky-950">
+            <div class="font-bold mb-1">Repère TP2 — État frais :</div>
+            <p>
+              <strong>Mobilité vraie :</strong> déplacement orienté et actif grâce à des flagelles.<br />
+              <strong>Mouvement brownien :</strong> vibration/trépidation sur place due aux chocs moléculaires du liquide.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Controls -->
+          <div class="lg:col-span-5 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Échantillon à observer :</label>
+              <select id="microSampleSelect" onchange="renderMicroscopeView()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white font-semibold">
+                <option value="mobile_bacille">Bacille mobile (ex. flagellé — déplacement directionnel)</option>
+                <option value="immobile_coque">Coques immobiles (mouvement brownien sur place)</option>
+                <option value="levure_bourgeon">Levures bourgeonnantes (formes ovales + bourgeons)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">2. Objectif (Grossissement total = Oculaire ×10 × Objectif) :</label>
+              <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+                <button onclick="setObjective(10)" id="objBtn-10" class="py-2 px-3 rounded-xl border bg-slate-200 text-slate-800">×10 (G×100)</button>
+                <button onclick="setObjective(40)" id="objBtn-40" class="py-2 px-3 rounded-xl border bg-slate-200 text-slate-800">×40 (G×400)</button>
+                <button onclick="setObjective(100)" id="objBtn-100" class="py-2 px-3 rounded-xl border bg-teal-600 text-white">×100 Huile (G×1000)</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>3. Mise au point (vis micrométrique) :</span>
+                <span id="focusValLabel" class="text-teal-700">100 % (Nette)</span>
+              </div>
+              <input id="focusSlider" type="range" min="0" max="100" value="100" oninput="renderMicroscopeView()" class="w-full accent-teal-600" />
+            </div>
+
+            <div id="microInterpretationBox" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed"></div>
+          </div>
+
+          <!-- Circular Eyepiece View -->
+          <div class="lg:col-span-7 flex flex-col items-center justify-center bg-slate-900 rounded-2xl p-5 text-white">
+            <div class="text-xs text-slate-300 mb-3 font-semibold" id="microHeaderInfo">
+              Champ microscopique — Grossissement total : ×1000 (Huile à immersion)
+            </div>
+            <svg id="microscopeSvg" width="270" height="270" viewBox="0 0 280 280" class="rounded-full border-8 border-slate-700 shadow-2xl bg-amber-50"></svg>
+            <div class="mt-3 text-[11px] text-slate-400">
+              Astuce : à ×100, l'<strong>huile à immersion</strong> réduit la réfraction de la lumière entre la lentille et la lamelle.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: Frottis, Fixation & Coloration de Gram                      -->
+    <!-- ===================================================================== -->
+    <section id="mod-gram" class="tp2-section hidden space-y-6">
+      <div class="lab-card p-5">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              2. Préparation du frottis &amp; étapes de la Coloration de Gram
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Suivez l'ordre des réactifs de Gram sur un mélange de bactéries <strong>Gram positif (+)</strong> et <strong>Gram négatif (−)</strong>, et vérifiez l'impact d'une décoloration excessive ou insuffisante.
+            </p>
+          </div>
+          <button onclick="resetGramProtocol()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold">
+            Réinitialiser le frottis
+          </button>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Reagent Steps -->
+          <div class="lg:col-span-6 space-y-2.5 text-xs">
+            <div class="font-bold text-slate-800 mb-1">Appliquez les étapes dans l'ordre :</div>
+
+            <button onclick="applyGramStep('fixation')" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 font-bold">
+              Étape 0 : Séchage &amp; Fixation sur lame (passage rapide près du bec Bunsen)
+            </button>
+            <button onclick="applyGramStep('crystal')" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 font-bold">
+              Étape 1 : Violet de gentiane / Cristal violet (~1 min) → Rinçage
+            </button>
+            <button onclick="applyGramStep('lugol')" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 font-bold">
+              Étape 2 : Lugol (mordançage — fixe le colorant, ~1 min) → Rinçage
+            </button>
+            <button onclick="applyGramStep('alcohol')" class="w-full text-left p-3 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100 font-bold text-rose-950">
+              Étape 3 : Décoloration à l'alcool / acétone (étape critique — quelques secondes) → Rinçage
+            </button>
+            <button onclick="applyGramStep('fuchsine')" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 font-bold">
+              Étape 4 : Contre-coloration à la Fuchsine / Safranine → Rinçage &amp; Séchage
+            </button>
+
+            <div class="pt-2 flex items-center gap-2">
+              <label class="font-bold text-slate-700">Durée de décoloration (Étape 3) :</label>
+              <select id="alcoholDurationSelect" onchange="updateGramExplanation()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold">
+                <option value="short">Trop courte (décoloration incomplète)</option>
+                <option value="optimal" selected>Optimale (brève, juste ce qu'il faut)</option>
+                <option value="excessive">Trop longue (excès d'alcool)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Slide & Microscopic Result -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="p-4 rounded-xl bg-slate-900 text-white flex flex-col items-center">
+              <div class="text-xs text-slate-300 mb-2 font-semibold" id="gramStepLabel">
+                Frottis non fixé — En attente de préparation
+              </div>
+              <svg id="gramSlideSvg" width="240" height="150" viewBox="0 0 240 150" class="rounded-xl border border-slate-700 bg-slate-100"></svg>
+            </div>
+
+            <div id="gramFeedbackBox" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Commencez par la <strong>fixation</strong> du frottis puis suivez les étapes 1 à 4 pour observer la différenciation <strong>Gram +</strong> (violet) et <strong>Gram −</strong> (rose/rouge).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: Aspects macroscopiques des colonies & Repiquage             -->
+    <!-- ===================================================================== -->
+    <section id="mod-colonies" class="tp2-section hidden space-y-6">
+      <div class="lab-card p-5">
+        <div class="border-b border-slate-200 pb-4">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+            3. Aspects macroscopiques des colonies &amp; Repiquage (Purification)
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Décrivez une colonie isolée sur <strong>Gélose Nutritive</strong> selon ses critères macroscopiques (forme, bords, relief, couleur) et effectuez un <strong>repiquage</strong> pour obtenir une culture pure.
+          </p>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Type de colonie observée sur G.N. :</label>
+              <select id="colonyTypeSelect" onchange="renderColonyInspector()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+                <option value="round_yellow">Colonie ronde, bombée, bords réguliers, jaune</option>
+                <option value="irregular_white">Colonie irrégulière, plate, bords découpés, blanchâtre</option>
+                <option value="small_translucent">Petite colonie circulaire, convexe, translucide/grisâtre</option>
+              </select>
+            </div>
+
+            <div id="colonyTraitsBox" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-slate-700"></div>
+
+            <button onclick="performSubculture()" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold transition">
+              Repiquer une colonie isolée sur nouvelle G.N. (Culture pure)
+            </button>
+            <div id="subcultureResultBox" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 font-medium">
+              Prêt pour le repiquage : touchez délicatement <strong>une seule colonie isolée</strong> avec l'anse stérile refroidie dans la Zone Aseptique.
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-2xl p-5">
+            <div class="text-xs font-bold text-slate-800 mb-2">Vue rapprochée de la colonie sur Gélose Nutritive</div>
+            <svg id="colonyMacroSvg" width="220" height="220" viewBox="0 0 220 220"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: Quiz TP2                                                    -->
+    <!-- ===================================================================== -->
+    <section id="mod-quiz" class="tp2-section hidden space-y-6">
+      <div class="lab-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              4. Quiz TP2 — Microscopie, Gram &amp; Colonies
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Testez vos acquis sur les techniques d'observation et d'identification de base du TP2.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="tp2QuizScore" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold">
+              Score : 0 / 5
+            </div>
+            <button onclick="resetTp2Quiz()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold">
+              Recommencer
+            </button>
+          </div>
+        </div>
+
+        <div id="tp2QuizContainer" class="mt-5 space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-900 text-slate-300 text-xs py-3 px-4 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span>Simulation pédagogique — <strong>TP2 : Microscopie, Coloration de Gram &amp; Colonies (S3)</strong></span>
+      <span>État frais • Objectif ×100 (Huile) • Violet / Lugol / Alcool / Fuchsine • Colonie isolée</span>
+    </div>
+  </footer>
+
+  <script>
+    const tp2State = {
+      activeMod: 'microscopy',
+      objective: 100,
+      gramHistory: [],
+      quizAnswers: {}
+    };
+
+    // Navigation
+    function switchTp2Module(modId) {
+      tp2State.activeMod = modId;
+      document.querySelectorAll('.tp2-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== 'mod-' + modId);
+      });
+      document.querySelectorAll('.tp2-tab').forEach(btn => {
+        const active = btn.dataset.mod === modId;
+        btn.className = `tp2-tab flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+          active ? 'bg-teal-600 text-white shadow' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+        }`;
+      });
+    }
+
+    document.querySelectorAll('.tp2-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTp2Module(btn.dataset.mod));
+    });
+
+    // Module 1: Microscope
+    function setObjective(obj) {
+      tp2State.objective = obj;
+      [10, 40, 100].forEach(val => {
+        const b = document.getElementById('objBtn-' + val);
+        b.className = `py-2 px-3 rounded-xl border text-xs font-bold ${
+          val === obj ? 'bg-teal-600 text-white border-teal-700' : 'bg-slate-200 text-slate-800 border-slate-300'
+        }`;
+      });
+      renderMicroscopeView();
+    }
+
+    function renderMicroscopeView() {
+      const sample = document.getElementById('microSampleSelect').value;
+      const focus = parseInt(document.getElementById('focusSlider').value, 10);
+      const blurPx = Math.abs(focus - 100) * 0.08;
+      const totalMag = tp2State.objective * 10;
+
+      document.getElementById('focusValLabel').textContent =
+        focus === 100 ? '100 % (Nette)' : `${focus} % (${blurPx > 2 ? 'Floue' : 'Légèrement floue'})`;
+      document.getElementById('microHeaderInfo').textContent =
+        `Champ microscopique — Grossissement total : ×${totalMag}${tp2State.objective === 100 ? ' (Huile à immersion)' : ''}`;
+
+      const scale = tp2State.objective === 100 ? 1.45 : (tp2State.objective === 40 ? 1.0 : 0.65);
+      const svg = document.getElementById('microscopeSvg');
+      let shapes = `<g style="filter: blur(${blurPx.toFixed(1)}px);">`;
+
+      if (sample === 'mobile_bacille') {
+        const rods = [
+          { x: 95, y: 105, rot: -20, flag: true },
+          { x: 165, y: 135, rot: 15, flag: true },
+          { x: 130, y: 185, rot: -45, flag: true },
+          { x: 175, y: 85, rot: 35, flag: false }
+        ];
+        rods.forEach(r => {
+          shapes += `<g transform="translate(${r.x},${r.y}) rotate(${r.rot}) scale(${scale})">`;
+          shapes += `<rect x="-14" y="-5" width="28" height="10" rx="5" fill="#475569" />`;
+          if (r.flag) {
+            shapes += `<path d="M 14 0 Q 24 -7, 32 0 T 46 0" stroke="#334155" stroke-width="1.3" fill="none" />`;
+          }
+          shapes += `</g>`;
+        });
+        document.getElementById('microInterpretationBox').innerHTML =
+          '<strong>Observation (État frais — Bacille mobile) :</strong> bâtonnets (bacilles) présentant un déplacement orienté/progressif (<strong>mobilité vraie</strong>), mieux résolu à l’objectif <strong>×100 à huile</strong>.';
+      } else if (sample === 'immobile_coque') {
+        const pts = [[90,100],[115,125],[155,105],[135,155],[175,150],[110,170]];
+        pts.forEach(([x,y]) => {
+          shapes += `<circle cx="${x}" cy="${y}" r="${(6.5 * scale).toFixed(1)}" fill="#334155" />`;
+        });
+        document.getElementById('microInterpretationBox').innerHTML =
+          '<strong>Observation (État frais — Coques immobiles) :</strong> sphères (coques) vibrant ou oscillant sur place sans déplacement global (<strong>mouvement brownien</strong>).';
+      } else {
+        const yeasts = [
+          { x: 110, y: 120, bx: 123, by: 112 },
+          { x: 165, y: 145, bx: 176, by: 155 },
+          { x: 135, y: 175, bx: null, by: null }
+        ];
+        yeasts.forEach(y => {
+          shapes += `<ellipse cx="${y.x}" cy="${y.y}" rx="${(11 * scale).toFixed(1)}" ry="${(8 * scale).toFixed(1)}" fill="#78350f" opacity="0.85" />`;
+          if (y.bx) {
+            shapes += `<circle cx="${y.bx}" cy="${y.by}" r="${(5 * scale).toFixed(1)}" fill="#92400e" opacity="0.85" />`;
+          }
+        });
+        document.getElementById('microInterpretationBox').innerHTML =
+          '<strong>Observation (État frais — Levures) :</strong> cellules eucaryotes ovales de plus grande taille que les bactéries, souvent accompagnées de <strong>bourgeons</strong>.';
+      }
+
+      shapes += `</g>`;
+      svg.innerHTML = shapes;
+    }
+
+    // Module 2: Gram
+    function applyGramStep(step) {
+      if (!tp2State.gramHistory.includes(step)) {
+        tp2State.gramHistory.push(step);
+      }
+      updateGramExplanation();
+    }
+
+    function resetGramProtocol() {
+      tp2State.gramHistory = [];
+      updateGramExplanation();
+    }
+
+    function updateGramExplanation() {
+      const h = tp2State.gramHistory;
+      const alcMode = document.getElementById('alcoholDurationSelect').value;
+      const slide = document.getElementById('gramSlideSvg');
+      const label = document.getElementById('gramStepLabel');
+      const fb = document.getElementById('gramFeedbackBox');
+
+      const hasFix = h.includes('fixation');
+      const hasCrystal = h.includes('crystal');
+      const hasLugol = h.includes('lugol');
+      const hasAlcohol = h.includes('alcohol');
+      const hasFuchsine = h.includes('fuchsine');
+
+      let posColor = '#cbd5e1';
+      let negColor = '#cbd5e1';
+      let summary = 'Frottis en attente de fixation.';
+
+      if (!hasFix && h.length > 0) {
+        summary = '<span class="text-amber-700 font-bold">Attention :</span> fixez le frottis avant les colorations pour éviter le décollement des bactéries.';
+      }
+
+      if (hasCrystal) {
+        posColor = '#7e22ce';
+        negColor = '#7e22ce';
+        summary = 'Violet de gentiane appliqué : toutes les bactéries sont colorées en violet.';
+      }
+      if (hasLugol) {
+        posColor = '#6b21a8';
+        negColor = '#6b21a8';
+        summary = 'Lugol appliqué : formation d’un complexe violet-iode à l’intérieur des cellules.';
+      }
+      if (hasAlcohol) {
+        if (alcMode === 'optimal') {
+          posColor = '#6b21a8';
+          negColor = '#e2e8f0';
+          summary = 'Alcool (durée optimale) : les bactéries Gram − sont décolorées, tandis que les Gram + conservent le violet.';
+        } else if (alcMode === 'excessive') {
+          posColor = '#e9d5ff';
+          negColor = '#e2e8f0';
+          summary = '<span class="text-rose-700 font-bold">Décoloration excessive :</span> l’alcool a trop lavé les Gram +, risquant de faux Gram −.';
+        } else {
+          posColor = '#6b21a8';
+          negColor = '#a855f7';
+          summary = '<span class="text-amber-700 font-bold">Décoloration insuffisante :</span> les Gram − restent partiellement violettes.';
+        }
+      }
+      if (hasFuchsine) {
+        if (alcMode === 'optimal') {
+          posColor = '#6b21a8';
+          negColor = '#e11d48';
+          summary = '<strong>Coloration de Gram terminée :</strong> <strong>Gram +</strong> en <strong>violet</strong> et <strong>Gram −</strong> en <strong>rose/rouge</strong> (contre-coloration par la fuchsine).';
+        } else if (alcMode === 'excessive') {
+          posColor = '#e11d48';
+          negColor = '#e11d48';
+          summary = '<strong>Résultat faussé (excès d’alcool) :</strong> les deux types apparaissent roses/rouges.';
+        } else {
+          posColor = '#6b21a8';
+          negColor = '#9333ea';
+          summary = '<strong>Résultat faussé (décoloration trop courte) :</strong> les Gram − restent violacées.';
+        }
+      }
+
+      label.textContent = `Étapes réalisées : ${h.length ? h.join(' → ') : 'aucune'}`;
+      slide.innerHTML = `
+        <rect x="20" y="25" width="200" height="100" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+        <text x="68" y="46" font-size="11" font-weight="bold" fill="#334155">Gram (+)</text>
+        <circle cx="58" cy="75" r="9" fill="${posColor}" stroke="#1e293b" stroke-width="1" />
+        <circle cx="80" cy="75" r="9" fill="${posColor}" stroke="#1e293b" stroke-width="1" />
+        <circle cx="69" cy="96" r="9" fill="${posColor}" stroke="#1e293b" stroke-width="1" />
+
+        <text x="145" y="46" font-size="11" font-weight="bold" fill="#334155">Gram (−)</text>
+        <rect x="136" y="66" width="26" height="10" rx="5" fill="${negColor}" stroke="#1e293b" stroke-width="1" />
+        <rect x="142" y="86" width="26" height="10" rx="5" fill="${negColor}" stroke="#1e293b" stroke-width="1" />
+      `;
+      fb.innerHTML = summary;
+    }
+
+    // Module 3: Colonies
+    function renderColonyInspector() {
+      const type = document.getElementById('colonyTypeSelect').value;
+      const box = document.getElementById('colonyTraitsBox');
+      const svg = document.getElementById('colonyMacroSvg');
+
+      if (type === 'round_yellow') {
+        box.innerHTML = `
+          <div><strong>Forme :</strong> circulaire / ronde</div>
+          <div><strong>Bords :</strong> réguliers</div>
+          <div><strong>Relief :</strong> bombé / convexe</div>
+          <div><strong>Couleur :</strong> jaune</div>
+        `;
+        svg.innerHTML = `
+          <circle cx="110" cy="110" r="98" fill="#fef9c3" stroke="#94a3b8" stroke-width="4" />
+          <circle cx="110" cy="110" r="42" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
+          <circle cx="100" cy="98" r="10" fill="#fef08a" opacity="0.6" />
+        `;
+      } else if (type === 'irregular_white') {
+        box.innerHTML = `
+          <div><strong>Forme :</strong> irrégulière</div>
+          <div><strong>Bords :</strong> lobés / découpés</div>
+          <div><strong>Relief :</strong> plat</div>
+          <div><strong>Couleur :</strong> blanchâtre / crème</div>
+        `;
+        svg.innerHTML = `
+          <circle cx="110" cy="110" r="98" fill="#fef9c3" stroke="#94a3b8" stroke-width="4" />
+          <path d="M 110 62 C 138 60, 156 80, 152 104 C 166 122, 146 152, 118 150 C 92 162, 64 142, 68 114 C 54 92, 78 64, 110 62 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+        `;
+      } else {
+        box.innerHTML = `
+          <div><strong>Forme :</strong> ponctiforme / circulaire</div>
+          <div><strong>Bords :</strong> réguliers</div>
+          <div><strong>Relief :</strong> convexe</div>
+          <div><strong>Aspect :</strong> translucide / grisâtre</div>
+        `;
+        svg.innerHTML = `
+          <circle cx="110" cy="110" r="98" fill="#fef9c3" stroke="#94a3b8" stroke-width="4" />
+          <circle cx="110" cy="110" r="24" fill="#cbd5e1" opacity="0.65" stroke="#64748b" stroke-width="1.5" />
+        `;
+      }
+    }
+
+    function performSubculture() {
+      document.getElementById('subcultureResultBox').innerHTML =
+        '<strong>Repiquage effectué :</strong> la colonie isolée a été transférée sur une nouvelle gélose nutritive stérile pour obtenir une <strong>culture pure</strong>.';
+    }
+
+    // Module 4: Quiz TP2
+    const tp2QuizData = [
+      {
+        q: 'Quelle différence distingue la mobilité vraie du mouvement brownien à l’état frais ?',
+        options: [
+          'La mobilité vraie correspond à un déplacement orienté, alors que le mouvement brownien est une oscillation sur place',
+          'Le mouvement brownien nécessite obligatoirement une coloration à la fuchsine',
+          'Il n’existe aucune différence entre les deux'
+        ],
+        correct: 0,
+        explain: 'La mobilité vraie traduit un déplacement actif/orienté (souvent flagellaire), contrairement au mouvement brownien qui est une agitation aléatoire sur place.'
+      },
+      {
+        q: 'Quelle est la couleur finale des bactéries Gram positif (+) après une coloration de Gram correcte ?',
+        options: [
+          'Violette',
+          'Rose / rouge',
+          'Incolore'
+        ],
+        correct: 0,
+        explain: 'Les bactéries Gram (+) retiennent le complexe violet de gentiane / lugol et apparaissent violettes.'
+      },
+      {
+        q: 'Quel est le rôle du Lugol dans la coloration de Gram ?',
+        options: [
+          'Fixer/mordancer le colorant violet à l’intérieur des cellules',
+          'Décolorer uniquement les bactéries Gram (+)',
+          'Remplacer l’étape de fixation thermique'
+        ],
+        correct: 0,
+        explain: 'Le Lugol agit comme mordant en formant un complexe plus volumineux avec le violet de gentiane.'
+      },
+      {
+        q: 'À quel objectif utilise-t-on généralement l’huile à immersion en TP2 ?',
+        options: [
+          'À l’objectif ×100',
+          'À l’objectif ×10 uniquement',
+          'À l’œil nu avant fixation'
+        ],
+        correct: 0,
+        explain: 'L’huile à immersion s’emploie avec l’objectif ×100 pour limiter la réfraction lumineuse et augmenter la résolution.'
+      },
+      {
+        q: 'Pourquoi prélève-t-on une seule colonie isolée lors d’un repiquage de purification ?',
+        options: [
+          'Pour obtenir une culture pure issue d’une même population clonale',
+          'Pour mélanger plusieurs espèces différentes dans le même tube',
+          'Pour sécher la gélose nutritive'
+        ],
+        correct: 0,
+        explain: 'Partir d’une colonie bien isolée permet d’obtenir une culture pure homogène.'
+      }
+    ];
+
+    function renderTp2Quiz() {
+      const container = document.getElementById('tp2QuizContainer');
+      container.innerHTML = tp2QuizData.map((item, idx) => {
+        const picked = tp2State.quizAnswers[idx];
+        const answered = picked !== undefined;
+        const ok = picked === item.correct;
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+            <div class="font-bold text-xs sm:text-sm text-slate-900">${idx + 1}. ${item.q}</div>
+            <div class="space-y-1.5">
+              ${item.options.map((opt, oIdx) => {
+                let cls = 'bg-white border-slate-300 text-slate-800 hover:border-teal-500';
+                if (answered) {
+                  if (oIdx === item.correct) cls = 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold';
+                  else if (oIdx === picked) cls = 'bg-rose-100 border-rose-500 text-rose-950 font-bold';
+                }
+                return `<button onclick="answerTp2Quiz(${idx}, ${oIdx})" class="w-full text-left px-3.5 py-2 rounded-lg border text-xs sm:text-sm transition ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${answered ? `<div class="p-2.5 rounded-lg text-xs ${ok ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-amber-50 text-amber-950 border border-amber-200'}"><strong>${ok ? 'Bonne réponse :' : 'Explication :'}</strong> ${item.explain}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const score = Object.entries(tp2State.quizAnswers).filter(([k, v]) => tp2QuizData[Number(k)].correct === v).length;
+      document.getElementById('tp2QuizScore').textContent = `Score : ${score} / ${tp2QuizData.length}`;
+    }
+
+    function answerTp2Quiz(qIdx, oIdx) {
+      tp2State.quizAnswers[qIdx] = oIdx;
+      renderTp2Quiz();
+    }
+
+    function resetTp2Quiz() {
+      tp2State.quizAnswers = {};
+      renderTp2Quiz();
+    }
+
+    renderMicroscopeView();
+    updateGramExplanation();
+    renderColonyInspector();
+    renderTp2Quiz();
+  </script>
+</body>
+</html>

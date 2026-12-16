@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur 100 TD & Examen — Microbiologie (TP1 & TP2)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-hover: #334155;
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --accent: #38bdf8;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+  .container { max-width: 960px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #064e3b 0%, #1e293b 100%);
+    border: 1px solid var(--primary);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  }
+  header h1 { font-size: 1.6rem; color: #fff; margin-bottom: 6px; }
+  header p { color: #a7f3d0; font-size: 0.95rem; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    background: var(--surface); padding: 16px; border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 20px;
+  }
+  select, button {
+    padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 0.95rem; cursor: pointer;
+    transition: all 0.2s;
+  }
+  button.primary { background: var(--primary); color: #022c22; font-weight: 700; border: none; }
+  button.primary:hover { background: #34d399; }
+  button.secondary:hover { background: var(--surface-hover); }
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 14px; border-radius: 12px; text-align: center;
+  }
+  .stat-card .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+  .stat-card .lbl { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+  .question-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; margin-bottom: 18px;
+    transition: border-color 0.2s;
+  }
+  .question-card.answered-correct { border-color: var(--primary); }
+  .question-card.answered-wrong { border-color: var(--danger); }
+  .q-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; font-size: 0.82rem; color: var(--accent); font-weight: 600;
+  }
+  .badge {
+    background: rgba(56, 189, 248, 0.15); padding: 3px 10px; border-radius: 999px;
+  }
+  .q-text { font-size: 1.08rem; font-weight: 600; margin-bottom: 16px; color: #fff; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: var(--bg); border: 1px solid var(--border);
+    padding: 12px 16px; border-radius: 10px; color: var(--text);
+    display: flex; align-items: center; gap: 12px; font-size: 0.96rem;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: #162238; }
+  .option-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--primary); color: #a7f3d0; font-weight: 600; }
+  .option-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: #fecaca; }
+  .option-btn:disabled { cursor: default; }
+  .explanation {
+    margin-top: 14px; padding: 12px 16px; border-radius: 8px;
+    background: rgba(15, 23, 42, 0.8); border-left: 4px solid var(--accent);
+    font-size: 0.92rem; color: #cbd5e1; display: none;
+  }
+  .explanation.show { display: block; }
+  #timer-box { font-weight: 700; color: var(--warning); margin-left: auto; }
+  .result-banner {
+    display: none; background: linear-gradient(135deg, #064e3b, #1e293b);
+    border: 2px solid var(--primary); border-radius: 14px; padding: 24px;
+    text-align: center; margin-bottom: 24px;
+  }
+  .result-banner h2 { font-size: 1.6rem; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Simulateur 100 Questions TD &amp; Examen — Microbiologie (TP1 &amp; TP2)</h1>
+    <p>Stérilisation, Désinfection, Zone Aseptique, Isolement, Contamination, Microscopie &amp; Coloration de Gram</p>
+  </header>
+
+  <div class="controls">
+    <select id="modeSelect">
+      <option value="td">Mode TD Entraînement (Correction immédiate - 100 QCM)</option>
+      <option value="exam">Mode Examen Blanc (20 QCM aléatoires - Chrono 20 min)</option>
+    </select>
+    <select id="topicFilter">
+      <option value="all">Toutes les parties (100 QCM)</option>
+      <option value="P1">Partie 1 : Stérilisation, Désinfection &amp; Agents (25 QCM)</option>
+      <option value="P2">Partie 2 &amp; 3 : Poste de travail &amp; Synthèse (20 QCM)</option>
+      <option value="P4">Partie 4 : Transferts aseptiques &amp; Isolement (20 QCM)</option>
+      <option value="P5">Partie 5 : Contamination environnementale (15 QCM)</option>
+      <option value="P6">Partie 6 : TP2 Microscopie, Gram &amp; Repiquage (20 QCM)</option>
+    </select>
+    <button class="primary" onclick="startSession()">Démarrer / Réinitialiser</button>
+    <button class="secondary" id="submitExamBtn" style="display:none;" onclick="finishExam()">Soumettre l'Examen</button>
+    <div id="timer-box" style="display:none;">⏱️ 20:00</div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="val" id="stat-total">100</div><div class="lbl">Questions</div></div>
+    <div class="stat-card"><div class="val" id="stat-answered">0</div><div class="lbl">Répondues</div></div>
+    <div class="stat-card"><div class="val" id="stat-correct">0</div><div class="lbl">Correctes</div></div>
+    <div class="stat-card"><div class="val" id="stat-score">0%</div><div class="lbl">Score</div></div>
+  </div>
+
+  <div class="result-banner" id="resultBanner">
+    <h2 id="finalScoreText"></h2>
+    <p id="finalCommentText"></p>
+  </div>
+
+  <div id="quizContainer"></div>
+</div>
+
+<script>
+const questions = [
+  // PARTIE 1 : Stérilisation, Désinfection et Agents Antimicrobiens (25 questions)
+  { p: "P1", t: "Définitions", q: "Quelle est la définition exacte de la stérilisation ?", opts: ["La destruction totale des germes et microorganismes", "La destruction partielle des germes pathogènes", "L'inhibition temporaire de la croissance bactérienne", "L'élimination uniquement des formes végétatives"], a: 0, exp: "La stérilisation correspond à la destruction totale de tous les germes et microorganismes (formes végétatives et spores)." },
+  { p: "P1", t: "Définitions", q: "Comment définit-on la désinfection en microbiologie ?", opts: ["Destruction totale des spores bactériennes", "Destruction partielle des germes", "Élimination mécanique par membrane de 0,2 µm", "Stérilisation par chaleur sèche au four Pasteur"], a: 1, exp: "Contrairement à la stérilisation (totale), la désinfection correspond à une destruction partielle des germes." },
+  { p: "P1", t: "Classification", q: "Selon la nature de l'agent, quelles sont les 4 catégories d'agents antimicrobiens ?", opts: ["Thermiques, mécaniques, physiques et chimiques", "Acides, basiques, neutres et gazeux", "Solides, liquides, gazeux et plasmatiques", "Bactéricides, virucides, fongicides et sporicides"], a: 0, exp: "On distingue quatre natures d'agents : thermiques, mécaniques, physiques et chimiques." },
+  { p: "P1", t: "Agents thermiques", q: "Quel appareil utilise la chaleur sèche pour stériliser le verre et les instruments métalliques ?", opts: ["L'autoclave", "Le four Pasteur", "L'appareil de Clevenger", "La fiole à vide"], a: 1, exp: "Le four Pasteur (ainsi que le bec Bunsen par flambage) réalise une stérilisation par chaleur sèche." },
+  { p: "P1", t: "Agents thermiques", q: "Quel procédé thermique utilise la vapeur d'eau sous pression ?", opts: ["La tyndallisation", "Le flambage", "L'autoclave", "Le four Pasteur"], a: 2, exp: "L'autoclave utilise la chaleur humide (vapeur d'eau sous pression) pour les milieux et solutions thermostables." },
+  { p: "P1", t: "Agents thermiques", q: "Quelle est la limite majeure de la stérilisation à l'autoclave ?", opts: ["Elle ne détruit pas les bactéries", "Elle ne convient pas aux substances thermolabiles", "Elle est réservée uniquement au verre vide", "Elle nécessite des pores de 0,45 µm"], a: 1, exp: "La chaleur humide de l'autoclave altère les substances thermolabiles (sensibles à la chaleur)." },
+  { p: "P1", t: "Agents thermiques", q: "En quoi consiste la tyndallisation ?", opts: ["Une filtration sous vide à froid", "Des chauffages répétés espacés pour détruire formes végétatives puis spores germées", "Une exposition aux rayons UV pendant 15 minutes", "Un trempage dans l'eau de Javel concentrée"], a: 1, exp: "La tyndallisation repose sur des chauffages répétés espacés permettant d'éliminer les formes végétatives puis les spores ayant germé entre les cycles." },
+  { p: "P1", t: "Agents mécaniques", q: "Quand la stérilisation par filtration est-elle obligatoire ?", opts: ["Pour stériliser la verrerie sale", "Lorsque les milieux contiennent des substances thermolabiles altérables par la chaleur", "Pour décontaminer l'air de la paillasse", "Pour stériliser l'anse de platine"], a: 1, exp: "La filtration est obligatoire pour les milieux renfermant des composés thermolabiles qui ne peuvent pas être autoclavés." },
+  { p: "P1", t: "Agents mécaniques", q: "Quel est l'intervalle du diamètre des pores d'une membrane filtrante stérilisante ?", opts: ["2 à 4,5 µm", "0,2 à 0,45 µm", "0,01 à 0,05 µm", "20 à 45 µm"], a: 1, exp: "Les membranes poreuses de filtration stérilisante ont des pores de 0,2 à 0,45 µm." },
+  { p: "P1", t: "Agents mécaniques", q: "Quel diamètre de pores choisit-on spécifiquement pour éliminer les bactéries vs tous les microorganismes ?", opts: ["0,4 µm pour les bactéries et 0,2 µm pour les microorganismes", "0,2 µm pour les bactéries et 0,4 µm pour les virus", "4,5 µm pour les bactéries et 2 µm pour les levures", "0,45 µm pour les virus et 0,2 µm pour les champignons"], a: 0, exp: "On retient 0,4 µm (ou 0,45 µm) pour retenir les bactéries et 0,2 µm pour éliminer l'ensemble des microorganismes." },
+  { p: "P1", t: "Agents mécaniques", q: "À quel dispositif la filtration sur membrane est-elle souvent couplée ?", opts: ["Un bain-marie à 45 °C", "Un système à vide (fiole à vide stérile) ou un filtre à micropores", "Un bec Bunsen", "Un four Pasteur"], a: 1, exp: "La filtration est fréquemment couplée à un système à vide (fiole à vide stérile) ou à un filtre à micropores." },
+  { p: "P1", t: "Agents physiques", q: "Quel agent physique est utilisé pour la stérilisation de l'air et des surfaces dans les locaux de travail ?", opts: ["Les ultrasons", "Les radiations UV (lampes germicides)", "L'ozone liquide", "La tyndallisation"], a: 1, exp: "Les radiations UV émises par des lampes spéciales à propriétés germicides décontaminent l'air et les surfaces des locaux." },
+  { p: "P1", t: "Agents chimiques", q: "Quelle est la différence entre une substance bactériostatique et une substance bactéricide ?", opts: ["Bactériostatique tue les germes ; bactéricide stimule leur croissance", "Bactériostatique empêche le développement des germes ; bactéricide les détruit ou les tue", "Les deux détruisent totalement les spores", "Bactériostatique agit par chaleur ; bactéricide agit par filtration"], a: 1, exp: "Une substance bactériostatique inhibe la multiplication des germes sans forcément les tuer, tandis qu'un bactéricide les détruit." },
+  { p: "P1", t: "Agents chimiques", q: "Quel est le rôle principal des antibiotiques dans les milieux de culture au laboratoire ?", opts: ["Acidifier la gélose nutritive", "Conserver certains produits ou inhiber certaines espèces dans les milieux sélectifs", "Remplacer le bec Bunsen", "Colorer les bactéries Gram négatif"], a: 1, exp: "Les antibiotiques servent à la conservation de certains produits ou sont incorporés aux milieux sélectifs pour inhiber certaines espèces." },
+  { p: "P1", t: "Agents chimiques", q: "Parmi ces agents chimiques, lesquels sont des gaz utilisés surtout en industrie pour désinfecter les locaux ?", opts: ["Eau de Javel, formol, alcool", "Oxyde d'éthylène, formaldéhyde, ozone", "Éthanol 70 %, lugol, fuchsine", "Cristal violet, acétone, eau distillée"], a: 1, exp: "L'oxyde d'éthylène, le formaldéhyde et l'ozone sont des gaz désinfectants utilisés principalement en milieu industriel." },
+  { p: "P1", t: "Agents chimiques", q: "Pour quel usage utilise-t-on principalement l'eau de Javel et l'alcool au laboratoire ?", opts: ["Stériliser les milieux thermolabiles", "Désinfecter le petit matériel et les surfaces", "Remplacer l'autoclave pour les milieux liquides", "Fixer les frottis sur lame"], a: 1, exp: "L'eau de Javel et l'alcool sont des agents chimiques liquides utilisés pour la désinfection du petit matériel et des surfaces." },
+  { p: "P1", t: "Application pratique", q: "Vous devez stériliser une solution de vitamines sensibles à la chaleur. Quelle méthode choisissez-vous ?", opts: ["Autoclave à 121 °C", "Four Pasteur", "Filtration sur membrane de 0,2 µm", "Flambage direct"], a: 2, exp: "Les vitamines étant thermolabiles, seule la filtration sur membrane (0,2 µm) préserve leur intégrité tout en stérilisant la solution." },
+  { p: "P1", t: "Application pratique", q: "Vous devez stériliser des boîtes de Pétri en verre vides et des pipettes en verre. Quel appareil thermique sec utilisez-vous ?", opts: ["Four Pasteur", "Bain-marie à 45 °C", "Membrane 0,45 µm", "Étuve à 37 °C"], a: 0, exp: "Le four Pasteur stérilise par chaleur sèche le matériel en verre et les instruments métalliques résistants à la chaleur." },
+  { p: "P1", t: "Application pratique", q: "Quel agent est classé parmi les agents mécaniques de stérilisation ?", opts: ["L'autoclave", "La filtration sur membrane poreuse", "Les rayons UV", "L'ozone"], a: 1, exp: "La filtration est un procédé mécanique qui retient physiquement les microorganismes à la surface d'une membrane poreuse." },
+  { p: "P1", t: "Application pratique", q: "Le flambage au bec Bunsen appartient à quelle catégorie d'agent ?", opts: ["Agent thermique (chaleur sèche)", "Agent thermique (chaleur humide)", "Agent physique (radiations)", "Agent chimique gazeux"], a: 0, exp: "Le bec Bunsen assure une stérilisation par chaleur sèche directe (flambage)." },
+  { p: "P1", t: "Application pratique", q: "Quelle proposition est VRAIE concernant la filtration stérilisante ?", opts: ["Les germes sont détruits par la chaleur de la membrane", "Le liquide traverse une membrane poreuse qui bloque les germes à sa surface", "Elle nécessite toujours une température de 100 °C", "Elle ne retient que les levures et jamais les bactéries"], a: 1, exp: "C'est une séparation mécanique : le liquide passe à travers les pores (0,2–0,45 µm) et les germes restent bloqués en surface." },
+  { p: "P1", t: "Application pratique", q: "Le formol liquide fait partie de quelle catégorie ?", opts: ["Agent chimique liquide", "Agent physique", "Agent mécanique", "Agent thermique humide"], a: 0, exp: "L'eau de Javel, le formol, l'alcool et les antibiotiques sont des agents chimiques liquides." },
+  { p: "P1", t: "Application pratique", q: "Pourquoi ne doit-on jamais autoclaver un milieu contenant une enzyme ou un antibiotique thermolabile ?", opts: ["Car l'autoclave va dénaturer et détruire la substance thermolabile", "Car l'autoclave ne détruit pas les bactéries", "Car le verre fond dans l'autoclave", "Car la filtration est plus lente"], a: 0, exp: "La chaleur humide élevée de l'autoclave dégrade irréversiblement les composés thermolabiles." },
+  { p: "P1", t: "Application pratique", q: "Un produit qui stoppe la division des bactéries sans les tuer est qualifié de :", opts: ["Bactériostatique", "Bactéricide", "Sporicide", "Thermolabile"], a: 0, exp: "Bactériostatique = arrêt de la multiplication/développement ; bactéricide = mort des bactéries." },
+  { p: "P1", t: "Application pratique", q: "L'autoclave est la méthode de référence pour :", opts: ["Les milieux et solutions thermostables", "Les poudres sèches sensibles à l'humidité", "L'air ambiant du laboratoire", "Les vitamines thermolabiles"], a: 0, exp: "L'autoclave (vapeur d'eau sous pression) est la référence pour tout milieu ou solution thermostable." },
+
+  // PARTIE 2 & 3 : Poste de travail, Règles de sécurité & Synthèse (20 questions)
+  { p: "P2", t: "Zone Aseptique", q: "Quel est le rayon approximatif de la Zone Aseptique (ZA) autour du bec Bunsen allumé ?", opts: ["1 à 2 cm", "10 à 15 cm", "50 à 60 cm", "1 mètre"], a: 1, exp: "La Zone Aseptique s'étend dans un rayon d'environ 10 à 15 cm autour de la flamme du bec Bunsen." },
+  { p: "P2", t: "Zone Aseptique", q: "Combien de temps avant le début de la manipulation faut-il allumer le bec Bunsen ?", opts: ["Immédiatement au moment d'ouvrir le tube", "Environ 15 minutes avant la manipulation", "1 heure avant la manipulation", "Uniquement après l'ensemencement"], a: 1, exp: "On allume le bec Bunsen environ 15 minutes avant de manipuler pour créer une désinfection locale de l'air par convection et pouvoir flamber les instruments." },
+  { p: "P2", t: "Organisation paillasse", q: "Où se situe le bec Bunsen sur le poste de travail ?", opts: ["À l'extrême gauche", "Au centre de la paillasse", "À l'extrême droite", "Dans l'étuve"], a: 1, exp: "Le bec Bunsen est placé au centre du poste de travail pour délimiter la ZA autour de lui." },
+  { p: "P2", t: "Organisation paillasse", q: "Quel matériel place-t-on À GAUCHE du bec Bunsen sur la paillasse ?", opts: ["Les pipettes graduées et l'anse de platine", "Le récipient d'eau de Javel", "Le matériel sur lequel on travaille : erlenmeyers, flacons, boîtes de Pétri, lames, milieux et solutions stériles", "Le microscope optique"], a: 2, exp: "À gauche se trouve le matériel sur lequel on travaille (boîtes de Pétri, erlenmeyers, flacons, milieux stériles, portoirs, lames)." },
+  { p: "P2", t: "Organisation paillasse", q: "Quel matériel place-t-on À DROITE du bec Bunsen ?", opts: ["Les instruments de travail : pipettes graduées/Pasteur stériles, anse de platine, pince en bois", "Les boîtes de Pétri contenant la gélose", "Le bain-marie à 45 °C", "Les flacons de milieux de culture"], a: 0, exp: "À droite sont disposés les instruments de manipulation (pipettes stériles, anse de platine, pince en bois)." },
+  { p: "P2", t: "Organisation paillasse", q: "Que trouve-t-on DERRIÈRE le bec Bunsen ?", opts: ["Un récipient à large ouverture contenant de l'eau de Javel", "Une lampe UV allumée", "Les boîtes de Pétri vierges", "Le cahier de laboratoire"], a: 0, exp: "Derrière le bec Bunsen se trouve un récipient à large ouverture rempli d'eau de Javel." },
+  { p: "P2", t: "Sécurité & Matériel", q: "Quel est le rôle du récipient contenant de l'eau de Javel placé derrière le bec Bunsen ?", opts: ["Rincer les lames avant coloration", "Recueillir et désinfecter les pipettes et matériels utilisés", "Refroidir l'anse de platine", "Préparer les dilutions en série"], a: 1, exp: "Ce récipient recueille et désinfecte immédiatement les pipettes et petits matériels souillés après usage." },
+  { p: "P2", t: "Sécurité & Matériel", q: "À quelle température est réglé le bain-marie utilisé près du poste de travail ?", opts: ["25 °C", "37 °C", "45 °C", "100 °C"], a: 2, exp: "Le bain-marie est réglé à 45 °C." },
+  { p: "P2", t: "Sécurité & Matériel", q: "Pourquoi maintient-on certains milieux (comme la gélose) dans un bain-marie à 45 °C ?", opts: ["Pour stériliser le milieu par chaleur humide", "Pour maintenir la gélose fondue/liquide à une température douce sans tuer les microorganismes lors de l'ensemencement", "Pour faire incuber les bactéries pendant 24 h", "Pour évaporer l'éthanol"], a: 1, exp: "À 45 °C, la gélose reste en surfusion (liquide) sans brûler ni tuer les microorganismes lors de la coulée ou de l'ensemencement." },
+  { p: "P2", t: "Organisation paillasse", q: "À quoi sert la pince en bois placée à droite du bec Bunsen ?", opts: ["À prélever les colonies sur gélose", "À tenir les lames et les tubes chauds en toute sécurité", "À boucher les erlenmeyers", "À filtrer les solutions thermolabiles"], a: 1, exp: "La pince en bois permet de manipuler les lames (lors de la fixation) et les tubes chauds sans se brûler." },
+  { p: "P2", t: "Organisation paillasse", q: "Pourquoi les boîtes de Pétri placées à gauche doivent-elles être ouvertes uniquement dans la ZA ?", opts: ["Pour éviter l'évaporation de la gélose", "Pour limiter les chutes de contaminants aériens grâce au courant ascendant chaud", "Pour éclairer la gélose", "Pour chauffer la gélose à 45 °C"], a: 1, exp: "La flamme crée un courant d'air chaud ascendant qui empêche les germes de l'air de retomber dans la boîte ouverte." },
+  { p: "P2", t: "Synthèse", q: "Comment stérilise-t-on directement une anse de platine et les cols de tubes en verre ?", opts: ["Par trempage dans l'eau de Javel", "Par flambage au bec Bunsen", "Par filtration sur 0,2 µm", "Par rayonnement UV"], a: 1, exp: "Le flambage direct à la flamme du bec Bunsen stérilise instantanément l'anse de platine et les cols de verrerie." },
+  { p: "P2", t: "Synthèse", q: "Quelle est la température et la durée standard d'incubation à l'étuve dans ces TP ?", opts: ["25 °C pendant 48 h", "37 °C pendant 24 h", "45 °C pendant 12 h", "60 °C pendant 2 h"], a: 1, exp: "L'incubation standard des milieux ensemencés se fait à l'étuve à 37 °C pendant 24 h." },
+  { p: "P2", t: "Synthèse", q: "Avant de prélever un inoculum avec une anse de platine fraîchement flambée au rouge, que faut-il impérativement faire ?", opts: ["La tremper dans l'eau de Javel", "La laisser refroidir dans la ZA pour ne pas tuer les microorganismes", "L'essuyer avec du papier", "La passer sous l'eau du robinet"], a: 1, exp: "Une anse brûlante tuerait les bactéries au contact ; il faut la laisser refroidir dans la ZA avant prélèvement." },
+  { p: "P2", t: "Organisation paillasse", q: "Où sont rangés les portoirs maintenant les tubes liquides et les lames d'observation ?", opts: ["À gauche sur la paillasse", "Derrière le bec Bunsen", "Dans le récipient d'eau de Javel", "Dans le four Pasteur"], a: 0, exp: "Les portoirs et lames font partie du matériel de travail placé à gauche du bec Bunsen." },
+  { p: "P2", t: "Synthèse", q: "Associez correctement chaque méthode à son principe :", opts: ["Autoclave = chaleur sèche ; Four Pasteur = vapeur sous pression", "Autoclave = vapeur d'eau sous pression ; Four Pasteur = chaleur sèche élevée", "Filtration = chaleur humide ; Tyndallisation = membrane poreuse", "Bec Bunsen = radiations UV ; Lampe UV = flambage"], a: 1, exp: "Autoclave = chaleur humide (vapeur sous pression) ; Four Pasteur = chaleur sèche." },
+  { p: "P2", t: "Sécurité", q: "Les pipettes graduées ou Pasteur stériles sont sorties de leur emballage :", opts: ["N'importe où dans la salle", "Uniquement dans la Zone Aseptique (ZA)", "À côté de la fenêtre ouverte", "Dans le récipient d'eau de Javel"], a: 1, exp: "Elles doivent être sorties et manipulées exclusivement dans la Zone Aseptique pour conserver leur stérilité." },
+  { p: "P2", t: "Zone Aseptique", q: "Si un étudiant manipule à 40 cm du bec Bunsen, dans quelle zone se trouve-t-il ?", opts: ["Dans la Zone Aseptique", "Hors de la Zone Aseptique (risque élevé de contamination aérienne)", "Dans la zone de flambage", "Dans la zone stérile"], a: 1, exp: "La ZA ne s'étend que sur 10 à 15 cm de rayon autour du bec ; à 40 cm, on est hors ZA." },
+  { p: "P2", t: "Synthèse", q: "Quel est l'effet des courants convectifs créés par la flamme du bec Bunsen ?", opts: ["Ils attirent les poussières vers la paillasse", "Ils créent un flux d'air ascendant qui assainit localement l'air autour de la flamme", "Ils refroidissent les tubes à 4 °C", "Ils remplacent l'incubation à 37 °C"], a: 1, exp: "La chaleur de la flamme génère des courants convectifs ascendants repoussant les contaminants aériens hors de la ZA." },
+  { p: "P2", t: "Organisation paillasse", q: "Sur une paillasse bien organisée, quel est l'ordre de gauche à droite ?", opts: ["Instruments -> Bec Bunsen -> Matériel/Milieux", "Matériel/Milieux -> Bec Bunsen -> Instruments", "Eau de Javel -> Matériel -> Bec Bunsen", "Bec Bunsen -> Eau de Javel -> Instruments"], a: 1, exp: "De gauche à droite : Matériel & milieux (gauche), Bec Bunsen (centre), Instruments (droite), et Eau de Javel (derrière)." },
+
+  // PARTIE 4 : Transferts aseptiques & Isolement sur gélose (20 questions)
+  { p: "P4", t: "Transfert liquide-liquide", q: "Dans un transfert liquide-liquide (bouillon nutritif), quelle est la première action sur le tube/flacon avant le prélèvement ?", opts: ["Le secouer vigoureusement bouchon ouvert", "Flammer le col du tube/flacon près du bec Bunsen", "Le plonger dans l'eau de Javel", "Le placer à 45 °C"], a: 1, exp: "On flambe toujours le col du tube/flacon avant et après le prélèvement/transfert." },
+  { p: "P4", t: "Transfert liquide-liquide", q: "Lors d'un transfert liquide-liquide avec une pipette stérile, quelle précaution faut-il respecter ?", opts: ["Toucher les parois internes du tube pour égoutter", "Transférer dans le milieu liquide sans toucher les bords ni l'air extérieur (rester dans la ZA)", "Souffler fort dans la pipette hors de la ZA", "Poser la pipette sur la paillasse entre deux tubes"], a: 1, exp: "Il faut transférer l'inoculum dans la ZA sans toucher les bords du tube ni exposer la pipette à l'air extérieur." },
+  { p: "P4", t: "Transfert liquide-liquide", q: "Que fait-on immédiatement après avoir transféré l'inoculum dans le tube de bouillon nutritif ?", opts: ["On laisse le tube ouvert à l'air", "On flambe à nouveau le col et on rebouche soigneusement", "On filtre le bouillon", "On ajoute de l'eau de Javel"], a: 1, exp: "On flambe à nouveau le col du tube et on le rebouche soigneusement avant de le mettre à l'étuve." },
+  { p: "P4", t: "Transfert liquide-liquide", q: "Quel résultat macroscopique attend-on après 24 h à 37 °C dans un bouillon nutritif ensemencé ?", opts: ["Des colonies rondes isolées en surface", "Un trouble homogène témoignant d'une croissance bactérienne en milieu liquide", "Une coloration bleue du liquide", "Un liquide parfaitement limpide"], a: 1, exp: "En milieu liquide, la croissance bactérienne se traduit par l'apparition d'un trouble homogène." },
+  { p: "P4", t: "Isolement 4 quadrants", q: "Quel est le principe de la méthode d'isolement sur gélose nutritive en 4 quadrants ?", opts: ["L'épuisement de la semence par stries serrées afin d'obtenir des colonies isolées", "La mesure de la densité optique", "L'extraction des composés phénoliques", "La coloration différentielle des parois"], a: 0, exp: "La technique des 4 quadrants vise à diluer/épuiser progressivement l'inoculum à la surface de la gélose pour isoler des colonies pures." },
+  { p: "P4", t: "Isolement 4 quadrants", q: "Que doit-on faire entre le quadrant 1 (Q1) et le quadrant 2 (Q2) ?", opts: ["Ajouter une nouvelle goutte d'inoculum", "Flamber l'anse de platine (et la laisser refroidir) avant de tirer les stries de Q2", "Retourner la boîte à l'envers", "Changer de boîte de Pétri"], a: 1, exp: "Entre chaque quadrant (avant Q2, avant Q3, avant Q4), on flambe l'anse et on la laisse refroidir pour réduire la charge bactérienne." },
+  { p: "P4", t: "Isolement 4 quadrants", q: "Combien de fois flambons-nous l'anse lors d'un isolement complet en 4 quadrants (avant incubation) ?", opts: ["1 seule fois au début", "Avant Q1, avant Q2, avant Q3, avant Q4 (et à la fin avant de la reposer)", "Jamais, pour ne pas tuer les bactéries", "Uniquement entre Q3 et Q4"], a: 1, exp: "L'anse est flambée avant le prélèvement initial (Q1), entre chaque quadrant (Q2, Q3, Q4) et en fin de manipulation." },
+  { p: "P4", t: "Isolement 4 quadrants", q: "Quelle est l'apparence attendue des colonies en Q1 versus en Q4 après 24 h à 37 °C ?", opts: ["Colonies isolées en Q1 et colonies jointives en Q4", "Colonies jointives (en nappe) en Q1 et colonies isolées nettes en Q4", "Aucune colonie en Q1 et Q4", "Colonies uniquement sur le couvercle"], a: 1, exp: "L'inoculum étant concentré au départ, on obtient des colonies jointives en Q1, puis des colonies bien isolées en Q4." },
+  { p: "P4", t: "Isolement 4 quadrants", q: "Que se passe-t-il si l'on oublie de flamber l'anse entre les quadrants ou si l'on travaille hors ZA ?", opts: ["On obtient une croissance confluente ou un isolement incomplet (contaminations)", "Les bactéries deviennent Gram positif", "La gélose devient liquide à 37 °C", "Les colonies deviennent toutes fluorescentes"], a: 0, exp: "L'absence de flambage intermédiaire empêche l'épuisement de la semence, entraînant une croissance confluente sans colonies isolées." },
+  { p: "P4", t: "Isolement 4 quadrants", q: "Quel milieu solide est utilisé pour cet isolement ?", opts: ["Gélose Nutritive (GN)", "Bouillon nutritif liquide", "Acétate d'éthyle", "Hexane"], a: 0, exp: "L'isolement par stries se réalise sur milieu solide en boîte de Pétri : la Gélose Nutritive (GN)." },
+  { p: "P4", t: "Transferts", q: "Où jette-t-on la pipette Pasteur stérile après avoir réalisé le transfert liquide-liquide ?", opts: ["Dans la poubelle papier", "Dans le récipient contenant de l'eau de Javel derrière le bec Bunsen", "Dans l'évier", "Dans le four Pasteur"], a: 1, exp: "Toute pipette utilisée est immédiatement immergée dans le récipient d'eau de Javel." },
+  { p: "P4", t: "Isolement 4 quadrants", q: "Lors de l'ensemencement sur gélose en boîte de Pétri, comment maintient-on le couvercle de la boîte ?", opts: ["Posé face interne sur la paillasse hors ZA", "Entrouvert uniquement dans la Zone Aseptique (ZA)", "Complètement retiré pendant 15 minutes", "Fermé hermétiquement avec du scotch avant les stries"], a: 1, exp: "La boîte est entrouverte uniquement dans la ZA pour limiter les contaminations aériennes." },
+  { p: "P4", t: "Isolement 4 quadrants", q: "Pourquoi trace-t-on des stries serrées dans chaque quadrant ?", opts: ["Pour casser la gélose", "Pour répartir et épuiser progressivement les cellules bactériennes à la surface de la gélose", "Pour mesurer la mobilité vraie", "Pour fixer le frottis"], a: 1, exp: "Des stries serrées permettent de déposer et d'épuiser progressivement la semence sur toute la surface disponible." },
+  { p: "P4", t: "Transferts", q: "Lorsqu'on prélève dans Q1 pour ensemencer Q2 (après flambage et refroidissement de l'anse), comment procède-t-on ?", opts: ["On repique dans le tube d'inoculum initial", "On traverse légèrement les dernières stries de Q1 pour entraîner quelques bactéries vers Q2", "On gratte le fond de la boîte", "On ajoute de l'eau distillée"], a: 1, exp: "On passe l'anse stérile refroidie sur l'extrémité des stries de Q1 afin d'entraîner une fraction réduite de bactéries vers Q2." },
+  { p: "P4", t: "Transferts", q: "Un étudiant obtient une boîte avec des colonies isolées en Q4 mais une grosse colonie moisie en bordure de boîte. Quelle est la cause la plus probable ?", opts: ["Une contamination aérienne due à une sortie de la Zone Aseptique", "Un excès de flambage de l'anse", "Une incubation à 37 °C", "L'utilisation d'une pipette stérile"], a: 0, exp: "Une contamination périphérique traduit généralement une ouverture ou une manipulation hors de la Zone Aseptique." },
+  { p: "P4", t: "Transferts", q: "Quel est l'objectif final de l'obtention d'une colonie isolée en Q4 ?", opts: ["Obtenir une souche pure (issue d'une seule cellule) pour l'identifier ou la repiquer", "Mesurer la densité optique directement sur la boîte", "Stériliser la boîte de Pétri", "Tester la résistance à l'autoclave"], a: 0, exp: "Une colonie isolée provient théoriquement d'une seule cellule mère et permet d'obtenir une culture pure." },
+  { p: "P4", t: "Transferts", q: "Dans quel sens place-t-on généralement les boîtes de Pétri gélosées dans l'étuve à 37 °C ?", opts: ["Couvercle en bas (retournées) pour éviter que la condensation ne retombe sur les colonies", "Couvercle grand ouvert", "Verticalement sur la tranche", "Immergées dans l'eau"], a: 0, exp: "Les boîtes gélosées sont incubées retournées afin d'éviter que les gouttelettes d'eau de condensation ne coulent sur la gélose et ne mélangent les colonies." },
+  { p: "P4", t: "Transferts", q: "Si aucune croissance n'apparaît ni en Q1, ni en Q2, ni en Q3, ni en Q4 après 24 h à 37 °C, quelle erreur technique est suspectée ?", opts: ["L'anse de platine n'a pas été refroidie après flambage et a tué l'inoculum", "On a oublié de flamber l'anse entre Q1 et Q2", "On a manipulé hors ZA", "La gélose contenait trop de nutriments"], a: 0, exp: "Prélever l'inoculum avec une anse encore brûlante tue immédiatement les bactéries, donnant une boîte stérile." },
+  { p: "P4", t: "Transferts", q: "Quelle différence fondamentale sépare le transfert en bouillon nutritif de l'isolement sur gélose ?", opts: ["Le bouillon permet une croissance en masse (trouble) sans séparation spatiale ; la gélose immobilise les cellules pour former des colonies distinctes", "Le bouillon se fait à 100 °C ; la gélose à 4 °C", "Le bouillon ne nécessite pas de ZA", "La gélose ne permet pas la croissance bactérienne"], a: 0, exp: "Le milieu liquide donne un trouble homogène (pas de colonies), alors que le milieu gélosé fixe les bactéries en colonies isolables." },
+  { p: "P4", t: "Transferts", q: "Quel instrument utilise-t-on préférentiellement pour un transfert liquide-liquide précis ?", opts: ["Une pipette graduée ou pipette Pasteur stérile", "Une pince en bois", "Un four Pasteur", "Une membrane de 0,45 µm"], a: 0, exp: "Les transferts liquides s'effectuent à l'aide de pipettes graduées ou Pasteur stériles dans la ZA." },
+
+  // PARTIE 5 : Contamination environnementale & Comparaison milieux (15 questions)
+  { p: "P5", t: "Contamination air", q: "Quel est l'aspect de la Gélose Nutritive (GN) AVANT incubation dans toutes les expériences de contamination ?", opts: ["Gélose vierge, sans aucune colonie visible", "Gélose recouverte de colonies jaunes", "Gélose trouble", "Gélose fissurée"], a: 0, exp: "Avant incubation (t = 0), la gélose est stérile et vierge, sans colonie macroscopique visible." },
+  { p: "P5", t: "Contamination air", q: "Qu'observe-t-on après 24 h à 37 °C sur une boîte de GN exposée 15 min à l'air HORS Zone Aseptique ?", opts: ["Aucune colonie", "Présence de différents types de colonies avec une densité croissante selon la durée d'exposition", "Uniquement des levures", "Une disparition de la gélose"], a: 1, exp: "L'air ambiant contient des microorganismes qui retombent sur la gélose exposée hors ZA, formant des colonies variées." },
+  { p: "P5", t: "Contamination air", q: "Qu'observe-t-on après 24 h à 37 °C sur une boîte de GN ouverte dans la Zone Aseptique près du bec Bunsen ?", opts: ["Une contamination massive", "Aucune colonie (ou contamination très faible) grâce aux courants convectifs et à la ZA", "Un trouble homogène", "Des colonies uniquement au centre"], a: 1, exp: "La Zone Aseptique protège efficacement la boîte ouverte contre les contaminants aériens." },
+  { p: "P5", t: "Contamination eau", q: "Quelle différence observe-t-on sur GN (24 h à 37 °C) entre l'ensemencement d'une goutte d'eau du robinet et d'eau de rivière ?", opts: ["Eau du robinet : forte densité ; Eau de rivière : aucune colonie", "Eau du robinet : charge microbienne faible/limitée ; Eau de rivière : forte densité et diversité de colonies (flore aquatique abondante)", "Les deux sont totalement stériles", "L'eau de rivière empêche toute croissance"], a: 1, exp: "L'eau du robinet (traitée) présente une faible charge microbienne, contrairement à l'eau de rivière riche en flore aquatique." },
+  { p: "P5", t: "Contamination corps humain", q: "Qu'illustre le dépôt d'un doigt non lavé sur Gélose Nutritive après 24 h à 37 °C ?", opts: ["L'absence totale de bactéries sur la peau", "Des amas de colonies et une croissance marquée illustrant le microbiote cutané", "La stérilité de l'épiderme", "Uniquement la flore buccale"], a: 1, exp: "Le doigt non lavé révèle la richesse du microbiote cutané normal par une croissance abondante de colonies." },
+  { p: "P5", t: "Contamination corps humain", q: "Quel est l'effet d'un lavage au savon versus une désinfection par solution hydro-alcoolique ou eau de Javel diluée sur l'empreinte du doigt ?", opts: ["Savon : nette diminution (voire aucune colonie) ; Solution hydro-alcoolique / Eau de Javel diluée : aucune colonie", "Le savon augmente le nombre de colonies", "La solution hydro-alcoolique n'a aucun effet", "L'eau de Javel diluée favorise les champignons"], a: 0, exp: "Le lavage au savon réduit fortement la flore (action mécanique + détergente), tandis que les antiseptiques/désinfectants (SHA, Javel diluée) éliminent les germes (0 colonie)." },
+  { p: "P5", t: "Contamination corps humain", q: "Qu'observe-t-on lorsqu'on dépose un cheveu sur GN après 24 h à 37 °C ?", opts: ["Aucune croissance", "Différents types de colonies se développant autour du cheveu (flore capillaire)", "Uniquement un trouble liquide", "La dissolution du cheveu"], a: 1, exp: "Les cheveux véhiculent de nombreux microorganismes (flore capillaire), justifiant le port de charlotte ou d'attacher ses cheveux au labo." },
+  { p: "P5", t: "Contamination corps humain", q: "Quel prélèvement met en évidence la flore buccale sur GN ?", opts: ["Un prélèvement dentaire par tige-coton stérile", "Une goutte d'eau du robinet", "Un cheveu", "L'exposition à l'air de la ZA"], a: 0, exp: "Le prélèvement dentaire à l'aide d'une tige-coton stérile donne des colonies bactériennes buccales variées." },
+  { p: "P5", t: "Comparaison milieux", q: "Sous quelle forme se manifeste la croissance microbienne en milieu liquide ?", opts: ["Formation de colonies circulaires bombées", "Apparition d'un trouble homogène, d'un voile superficiel ou d'un culot sans colonies distinctes", "Apparition de stries en 4 quadrants", "Changement de diamètre des pores"], a: 1, exp: "En milieu liquide, il n'y a pas de colonies distinctes mais un trouble homogène, un voile en surface ou un dépôt (culot)." },
+  { p: "P5", t: "Comparaison milieux", q: "Quel milieu est adapté à la mesure de la densité optique (DO) et à la production de biomasse ?", opts: ["Le milieu liquide", "Le milieu gélosé (solide)", "La membrane de 0,2 µm", "Le four Pasteur"], a: 0, exp: "Le milieu liquide permet une croissance rapide homogène, idéale pour suivre la cinétique par densité optique (DO) et produire de la biomasse." },
+  { p: "P5", t: "Comparaison milieux", q: "Quel milieu est indispensable pour le dénombrement des colonies, l'isolement et l'observation des aspects macroscopiques ?", opts: ["Le milieu gélosé (solide)", "Le bouillon nutritif liquide", "L'eau distillée stérile", "L'acétone"], a: 0, exp: "Le milieu gélosé immobilise les cellules et permet d'observer la morphologie des colonies, de les dénombrer et d'obtenir des cultures pures." },
+  { p: "P5", t: "Hygiène laboratoire", q: "Quelle conclusion pratique tire-t-on des essais de contamination (air, doigt, cheveux, dents) ?", opts: ["On peut manipuler sans blouse ni lavage des mains", "Il est indispensable de travailler dans la ZA, de se laver/désinfecter les mains, d'attacher ses cheveux et de ne pas parler/tousser au-dessus des boîtes", "L'eau de rivière est stérile", "Le bec Bunsen est inutile"], a: 1, exp: "Ces essais démontrent concrètement les sources de contamination humaines et environnementales et justifient toutes les règles d'asepsie." },
+  { p: "P5", t: "Contamination eau", q: "Comment réalise-t-on l'ensemencement de la goutte d'eau (robinet ou rivière) sur la GN ?", opts: ["Hors de la ZA avec une pipette usagée", "Dans la ZA avec une pipette stérile", "En plongeant la boîte dans la rivière", "Après passage à l'autoclave de l'eau de rivière"], a: 1, exp: "L'ensemencement se fait obligatoirement dans la ZA avec une pipette stérile afin que les colonies observées proviennent uniquement de l'eau testée." },
+  { p: "P5", t: "Comparaison milieux", q: "Où observe-t-on une vitesse de croissance généralement plus rapide ?", opts: ["En milieu liquide", "Sur gélose sèche", "Dans l'eau de Javel", "Sous lampe UV"], a: 0, exp: "En milieu liquide, la diffusion des nutriments est optimale, permettant une croissance plus rapide qu'en milieu solide." },
+  { p: "P5", t: "Contamination corps humain", q: "Quel désinfectant utilisé sur le doigt donne 0 colonie après incubation ?", opts: ["Solution hydro-alcoolique ou eau de Javel diluée", "Eau de rivière", "Bouillon nutritif", "Huile à immersion"], a: 0, exp: "La solution hydro-alcoolique et l'eau de Javel diluée éliminent efficacement les germes cutanés." },
+
+  // PARTIE 6 : TP2 Microscopie, Coloration de Gram & Repiquage (20 questions)
+  { p: "P6", t: "Microscopie", q: "Comment calcule-t-on le grossissement total d'un microscope optique ?", opts: ["Grossissement oculaire + Grossissement objectif", "Grossissement oculaire (×10) × Grossissement objectif (×10, ×40 ou ×100)", "Grossissement objectif / Grossissement oculaire", "Toujours égal à ×100"], a: 1, exp: "G_total = G_oculaire (×10) × G_objectif, donnant G×100, G×400 ou G×1000." },
+  { p: "P6", t: "Microscopie", q: "Quel est le rôle de l'huile à immersion utilisée avec l'objectif ×100 (G×1000) ?", opts: ["Colorer les bactéries en violet", "Réduire la réfraction de la lumière entre la lentille et la lamelle", "Tuer les bactéries mobiles", "Fixer le frottis à chaud"], a: 1, exp: "L'huile à immersion possède un indice de réfraction proche de celui du verre, limitant la perte de rayons lumineux à G×1000." },
+  { p: "P6", t: "Observation état frais", q: "Quelle est la différence entre la mobilité vraie et le mouvement brownien à l'état frais ?", opts: ["Mobilité vraie : déplacement orienté et actif grâce à des flagelles ; Mouvement brownien : vibration/trépidation sur place due aux chocs moléculaires", "Mobilité vraie : vibration sur place ; Mouvement brownien : nage rapide en ligne droite", "Les coques ont toujours une mobilité vraie", "Le mouvement brownien nécessite des flagelles"], a: 0, exp: "La mobilité vraie est un déplacement actif orienté (flagelles), tandis que le mouvement brownien est une agitation thermique sur place sans déplacement global." },
+  { p: "P6", t: "Observation état frais", q: "À quoi ressemblent des bacilles mobiles à G×1000 à l'état frais ?", opts: ["Des sphères immobiles", "Des bâtonnets présentant un déplacement orienté/progressif grâce à leurs flagelles", "De grandes cellules ovales avec bourgeons", "Des filaments verts"], a: 1, exp: "Les bacilles mobiles sont des bâtonnets se déplaçant activement à travers le champ microscopique." },
+  { p: "P6", t: "Observation état frais", q: "Quel mouvement présentent les coques immobiles observées à l'état frais ?", opts: ["Un mouvement brownien (vibration ou oscillation sur place sans déplacement global)", "Une nage rapide grâce à des cils", "Aucun mouvement ni vibration même à 25 °C", "Un bourgeonnement rapide"], a: 0, exp: "Les sphères (coques) immobiles subissent les chocs des molécules du liquide et vibrent sur place (mouvement brownien)." },
+  { p: "P6", t: "Observation état frais", q: "Comment reconnaît-on des levures bourgeonnantes au microscope ?", opts: ["Petits bâtonnets très fins", "Cellules eucaryotes ovales de plus grande taille que les bactéries, souvent accompagnées de bourgeons", "Petites sphères en chaînettes", "Cristaux violets"], a: 1, exp: "Les levures sont des eucaryotes unicellulaires ovales nettement plus volumineux que les bactéries, présentant souvent un ou plusieurs bourgeons." },
+  { p: "P6", t: "Coloration de Gram", q: "Quelle est l'étape 0 préalable à l'application des colorants de Gram ?", opts: ["Décoloration à l'alcool", "Séchage et fixation du frottis sur lame (passage rapide près du bec Bunsen)", "Ajout d'huile à immersion", "Rinçage au lugol"], a: 1, exp: "Il faut d'abord étaler, sécher puis fixer le frottis à la flamme du bec Bunsen pour faire adhérer les bactéries à la lame." },
+  { p: "P6", t: "Coloration de Gram", q: "Quel est l'ordre exact des 4 réactifs de la coloration de Gram ?", opts: ["Violet de gentiane -> Lugol -> Alcool/Acétone -> Fuchsine/Safranine", "Fuchsine -> Alcool -> Lugol -> Violet de gentiane", "Lugol -> Violet de gentiane -> Fuchsine -> Alcool", "Alcool -> Violet de gentiane -> Lugol -> Fuchsine"], a: 0, exp: "Ordre strict : 1. Violet de gentiane (cristal violet), 2. Lugol (mordançage), 3. Alcool/acétone (décoloration), 4. Fuchsine/safranine (contre-coloration)." },
+  { p: "P6", t: "Coloration de Gram", q: "Quel est le rôle du Lugol (étape 2) dans la coloration de Gram ?", opts: ["Décolorer les Gram négatif", "Mordançage : il fixe le colorant primaire (violet de gentiane) dans la paroi", "Contre-colorer en rose", "Dissoudre l'huile à immersion"], a: 1, exp: "Le Lugol agit comme mordant en formant un complexe insoluble avec le violet de gentiane." },
+  { p: "P6", t: "Coloration de Gram", q: "Quelle est l'étape la plus critique de la coloration de Gram et quelle doit être sa durée ?", opts: ["La décoloration à l'alcool/acétone : durée optimale brève (quelques secondes)", "Le violet de gentiane : 30 minutes", "Le séchage : 24 heures", "Le rinçage à l'eau de Javel : 10 minutes"], a: 0, exp: "La décoloration à l'alcool/acétone est critique : trop longue, elle décolore aussi les Gram+ (faux Gram-) ; trop courte, elle laisse les Gram- violets (faux Gram+)." },
+  { p: "P6", t: "Coloration de Gram", q: "Quelle est la couleur finale des bactéries Gram positif (+) et Gram négatif (-) après une coloration de Gram réussie ?", opts: ["Gram (+) en violet et Gram (-) en rose/rouge", "Gram (+) en rose/rouge et Gram (-) en violet", "Toutes les bactéries en bleu", "Gram (+) incolores et Gram (-) en noir"], a: 0, exp: "Les bactéries Gram (+) retiennent le violet de gentiane (violettes), tandis que les Gram (-) sont décolorées puis recolorées en rose/rouge par la fuchsine/safranine." },
+  { p: "P6", t: "Coloration de Gram", q: "Quel réactif assure la contre-coloration finale (étape 4) en rose/rouge ?", opts: ["La fuchsine ou la safranine", "Le lugol", "Le violet de gentiane", "L'éthanol 96 %"], a: 0, exp: "La fuchsine (ou la safranine) recolore en rose/rouge les bactéries Gram négatif préalablement décolorées." },
+  { p: "P6", t: "Coloration de Gram", q: "Après chaque étape de réactif (violet, lugol, alcool, fuchsine), quelle action intermédiaire est indispensable ?", opts: ["Un rinçage à l'eau", "Un passage à l'autoclave", "Une filtration sur 0,2 µm", "Une incubation à 37 °C"], a: 0, exp: "Chaque étape réactive est suivie d'un rinçage doux à l'eau pour éliminer l'excès de réactif et stopper son action (surtout après l'alcool)." },
+  { p: "P6", t: "Coloration de Gram", q: "Combien de temps laisse-t-on agir le violet de gentiane (étape 1) et le lugol (étape 2) ?", opts: ["Environ 1 minute chacun", "10 secondes chacun", "15 minutes chacun", "1 heure chacun"], a: 0, exp: "Le violet de gentiane et le lugol agissent chacun environ 1 minute." },
+  { p: "P6", t: "Aspects macroscopiques", q: "Quels sont les 4 critères macroscopiques standards utilisés pour décrire une colonie sur Gélose Nutritive ?", opts: ["Forme, bords, relief et couleur", "Mobilité, flagelles, Gram et spore", "Densité optique, pH, masse et volume", "Température, pression, solvant et pores"], a: 0, exp: "On décrit macroscopiquement une colonie par sa forme (ex: circulaire), ses bords (ex: réguliers), son relief (ex: bombé/convexe) et sa couleur (ex: jaune)." },
+  { p: "P6", t: "Aspects macroscopiques", q: "Dans l'exemple de la fiche de révision, comment est décrite la colonie observée sur G.N. ?", opts: ["Forme circulaire/ronde, bords réguliers, relief bombé/convexe, couleur jaune", "Forme filamenteuse, bords dentelés, relief plat, couleur verte", "Forme étoilée, bords irréguliers, couleur noire", "Forme ovale bourgeonnante, couleur rouge"], a: 0, exp: "L'exemple type donne : forme circulaire/ronde, bords réguliers, relief bombé/convexe, couleur jaune." },
+  { p: "P6", t: "Repiquage", q: "Quel est le protocole exact du repiquage (purification) d'une colonie sur Gélose Nutritive ?", opts: ["Toucher délicatement une seule colonie isolée avec l'anse stérile refroidie dans la ZA pour l'ensemencer sur une nouvelle Gélose Nutritive", "Mélanger toutes les colonies de la boîte avec une pipette", "Ajouter de l'alcool sur la colonie puis la filtrer", "Prendre une colonie avec les doigts"], a: 0, exp: "Le repiquage consiste à prélever délicatement une seule colonie isolée avec une anse stérile refroidie dans la ZA et à l'ensemencer sur une nouvelle GN." },
+  { p: "P6", t: "Repiquage", q: "Pourquoi doit-on toucher une SEULE colonie isolée lors d'un repiquage ?", opts: ["Pour garantir l'obtention d'une culture pure (monospécifique)", "Parce que l'anse de platine est trop petite", "Pour éviter que la gélose ne fonde", "Pour mesurer le mouvement brownien"], a: 0, exp: "Toucher plusieurs colonies risquerait de mélanger deux espèces différentes et de perdre la pureté de la souche." },
+  { p: "P6", t: "Coloration de Gram", q: "Si l'étape de décoloration à l'alcool est prolongée pendant 2 minutes au lieu de quelques secondes, que risque-t-il d'arriver ?", opts: ["Les bactéries Gram (+) perdent aussi le violet et apparaissent roses (faux Gram -)", "Les bactéries Gram (-) deviennent violettes", "La lame fond", "Les levures deviennent mobiles"], a: 0, exp: "Une décoloration excessive extrait le complexe violet-lugol même chez les Gram (+), faussant le résultat." },
+  { p: "P6", t: "Microscopie", q: "Quel grossissement total obtient-on avec un oculaire ×10 et un objectif ×40 ?", opts: ["G×400", "G×100", "G×1000", "G×50"], a: 0, exp: "10 × 40 = G×400 (utilisé notamment pour vérifier l'état frais avant de passer à l'objectif ×100 à immersion)." }
+];
+
+let currentList = [];
+let userAnswers = {};
+let timerInterval = null;
+let secondsLeft = 1200;
+let isExamFinished = false;
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startSession() {
+  clearInterval(timerInterval);
+  const mode = document.getElementById("modeSelect").value;
+  const topic = document.getElementById("topicFilter").value;
+  userAnswers = {};
+  isExamFinished = false;
+  document.getElementById("resultBanner").style.display = "none";
+
+  let filtered = topic === "all" ? [...questions] : questions.filter(q => q.p === topic);
+
+  if (mode === "exam") {
+    currentList = shuffle(filtered).slice(0, Math.min(20, filtered.length));
+    document.getElementById("submitExamBtn").style.display = "inline-block";
+    document.getElementById("timer-box").style.display = "block";
+    secondsLeft = 1200;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      secondsLeft--;
+      updateTimerDisplay();
+      if (secondsLeft <= 0) finishExam();
+    }, 1000);
+  } else {
+    currentList = filtered;
+    document.getElementById("submitExamBtn").style.display = "none";
+    document.getElementById("timer-box").style.display = "none";
+  }
+
+  renderQuestions();
+  updateStats();
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const s = String(secondsLeft % 60).padStart(2, "0");
+  document.getElementById("timer-box").textContent = `⏱️ ${m}:${s}`;
+}
+
+function renderQuestions() {
+  const mode = document.getElementById("modeSelect").value;
+  const container = document.getElementById("quizContainer");
+  container.innerHTML = "";
+
+  currentList.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "question-card";
+    card.id = `q-card-${idx}`;
+
+    let optsHtml = item.opts.map((opt, oIdx) => `
+      <button class="option-btn" id="opt-${idx}-${oIdx}" onclick="selectOption(${idx}, ${oIdx})">
+        <strong>${String.fromCharCode(65 + oIdx)}.</strong> <span>${opt}</span>
+      </button>
+    `).join("");
+
+    card.innerHTML = `
+      <div class="q-meta">
+        <span>Question ${idx + 1} / ${currentList.length}</span>
+        <span class="badge">${item.p} — ${item.t}</span>
+      </div>
+      <div class="q-text">${item.q}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="explanation" id="exp-${idx}"><strong>Explication :</strong> ${item.exp}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qIdx, oIdx) {
+  const mode = document.getElementById("modeSelect").value;
+  if (mode === "td" && userAnswers[qIdx] !== undefined) return;
+  if (mode === "exam" && isExamFinished) return;
+
+  userAnswers[qIdx] = oIdx;
+  const item = currentList[qIdx];
+
+  if (mode === "td") {
+    revealQuestion(qIdx);
+  } else {
+    item.opts.forEach((_, i) => {
+      const btn = document.getElementById(`opt-${qIdx}-${i}`);
+      btn.style.borderColor = (i === oIdx) ? "var(--accent)" : "var(--border)";
+      btn.style.background = (i === oIdx) ? "#162238" : "var(--bg)";
+    });
+  }
+  updateStats();
+}
+
+function revealQuestion(qIdx) {
+  const item = currentList[qIdx];
+  const chosen = userAnswers[qIdx];
+  const card = document.getElementById(`q-card-${qIdx}`);
+
+  item.opts.forEach((_, i) => {
+    const btn = document.getElementById(`opt-${qIdx}-${i}`);
+    btn.disabled = true;
+    btn.style.borderColor = "";
+    btn.style.background = "";
+    if (i === item.a) btn.classList.add("correct");
+    else if (i === chosen && chosen !== item.a) btn.classList.add("wrong");
+  });
+
+  if (chosen === item.a) card.classList.add("answered-correct");
+  else card.classList.add("answered-wrong");
+
+  document.getElementById(`exp-${qIdx}`).classList.add("show");
+}
+
+function finishExam() {
+  clearInterval(timerInterval);
+  isExamFinished = true;
+  document.getElementById("submitExamBtn").style.display = "none";
+
+  currentList.forEach((_, idx) => revealQuestion(idx));
+  updateStats();
+
+  const total = currentList.length;
+  let correct = 0;
+  currentList.forEach((item, idx) => {
+    if (userAnswers[idx] === item.a) correct++;
+  });
+  const note20 = ((correct / total) * 20).toFixed(2);
+  const banner = document.getElementById("resultBanner");
+  banner.style.display = "block";
+  document.getElementById("finalScoreText").textContent = `Note d'Examen : ${note20} / 20 (${correct}/${total})`;
+  document.getElementById("finalCommentText").textContent = note20 >= 14
+    ? "Excellent travail ! Tu maîtrises parfaitement les TP1 & TP2 de Microbiologie."
+    : note20 >= 10
+    ? "Validé ! Révise les explications en rouge pour sécuriser le 16+/20."
+    : "Continue l'entraînement en mode TD pour mémoriser chaque protocole.";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateStats() {
+  const mode = document.getElementById("modeSelect").value;
+  const total = currentList.length;
+  const answered = Object.keys(userAnswers).length;
+  let correct = 0;
+
+  if (mode === "td" || isExamFinished) {
+    currentList.forEach((item, idx) => {
+      if (userAnswers[idx] === item.a) correct++;
+    });
+  }
+
+  document.getElementById("stat-total").textContent = total;
+  document.getElementById("stat-answered").textContent = answered;
+  document.getElementById("stat-correct").textContent = (mode === "exam" && !isExamFinished) ? "?" : correct;
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  document.getElementById("stat-score").textContent = (mode === "exam" && !isExamFinished) ? "En cours" : `${pct}%`;
+}
+
+startSession();
+</script>
+</body>
+</html>

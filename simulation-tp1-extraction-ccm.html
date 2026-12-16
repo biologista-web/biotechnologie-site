@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulation TP1 : Extraction Liquide-Liquide & CCM — FSA Nador</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-light: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --uv-bg: #12082b;
+    --success: #22c55e;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #0284c7, #1e3a8a);
+    padding: 20px;
+    text-align: center;
+    border-bottom: 2px solid var(--accent);
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  header p { margin: 0; color: #e0f2fe; font-size: 0.95rem; }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px;
+    background: #0b1120;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--panel-light);
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  .container {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 0 15px;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--panel-light);
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--panel-light);
+    padding-bottom: 8px;
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  label { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+  select, button.action-btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-light);
+    background: #0f172a;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+  button.action-btn {
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    transition: 0.2s;
+  }
+  button.action-btn:hover { opacity: 0.9; }
+  button.secondary-btn {
+    background: var(--panel-light);
+    color: var(--text);
+  }
+
+  /* Ampoule à décanter */
+  .lab-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 360px;
+    background: #0b1120;
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+  }
+  .funnel-wrapper {
+    position: relative;
+    width: 140px;
+    height: 290px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stopper {
+    width: 34px;
+    height: 18px;
+    background: #cbd5e1;
+    border-radius: 4px 4px 0 0;
+    border: 2px solid #64748b;
+  }
+  .funnel-body {
+    width: 130px;
+    height: 180px;
+    border: 3px solid rgba(255,255,255,0.6);
+    border-radius: 50% 50% 45% 45% / 30% 30% 70% 70%;
+    overflow: hidden;
+    position: relative;
+    background: rgba(255,255,255,0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: transform 0.3s;
+  }
+  .shaking { animation: shake 0.4s infinite; }
+  @keyframes shake {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(12deg); }
+    50% { transform: rotate(0deg); }
+    75% { transform: rotate(-12deg); }
+    100% { transform: rotate(0deg); }
+  }
+  .phase-org {
+    width: 100%;
+    height: 45%;
+    transition: background 0.8s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+  }
+  .phase-aq {
+    width: 100%;
+    height: 45%;
+    border-top: 2px solid rgba(255,255,255,0.4);
+    transition: background 0.8s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+  }
+  .funnel-stem {
+    width: 14px;
+    height: 75px;
+    border-left: 3px solid rgba(255,255,255,0.6);
+    border-right: 3px solid rgba(255,255,255,0.6);
+    position: relative;
+  }
+  .stopcock {
+    width: 38px;
+    height: 10px;
+    background: #ef4444;
+    position: absolute;
+    top: 22px;
+    left: -15px;
+    border-radius: 3px;
+  }
+
+  /* CCM Plate */
+  .tlc-chamber {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: #0b1120;
+    border-radius: 10px;
+    transition: background 0.4s;
+  }
+  .tlc-chamber.uv-on {
+    background: var(--uv-bg);
+    box-shadow: inset 0 0 40px #4c1d95;
+  }
+  .tlc-plate {
+    width: 340px;
+    height: 360px;
+    background: #f1f5f9;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    position: relative;
+    color: #0f172a;
+    transition: all 0.4s;
+    overflow: hidden;
+  }
+  .tlc-chamber.uv-on .tlc-plate {
+    background: #1e1b4b;
+    border-color: #6366f1;
+    color: #e0e7ff;
+  }
+  .solvent-front {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 35px;
+    height: 2px;
+    background: rgba(56, 189, 248, 0.7);
+    border-top: 1px dashed #0284c7;
+    transition: bottom 2s linear;
+  }
+  .baseline {
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    bottom: 35px;
+    height: 1px;
+    background: #475569;
+  }
+  .lanes {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: 100%;
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+  .lane {
+    position: relative;
+    border-right: 1px dashed rgba(148, 163, 184, 0.25);
+  }
+  .lane:last-child { border-right: none; }
+  .spot {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 30px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    opacity: 0;
+    transition: bottom 2s ease-out, opacity 0.5s, box-shadow 0.4s, background 0.4s;
+  }
+  .spot.deposited { opacity: 0.9; }
+  .streak {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 35px;
+    width: 8px;
+    height: 0px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: height 2s ease-out, opacity 0.5s;
+  }
+
+  .beakers-row {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+  }
+  .beaker-item {
+    text-align: center;
+    background: #0f172a;
+    padding: 10px;
+    border-radius: 8px;
+    width: 120px;
+    border: 1px solid var(--panel-light);
+  }
+  .beaker-glass {
+    width: 48px;
+    height: 60px;
+    margin: 0 auto 8px;
+    border: 2px solid #cbd5e1;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .beaker-liquid { width: 100%; height: 65%; }
+  .info-box {
+    background: rgba(56, 189, 248, 0.1);
+    border-left: 4px solid var(--accent);
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-top: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.88rem;
+  }
+  th, td {
+    border: 1px solid var(--panel-light);
+    padding: 8px;
+    text-align: left;
+  }
+  th { background: #0f172a; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FSA Nador | Techniques d'Analyse — L2 S3</h1>
+  <p>Simulation Interactive : TP 1 — Extraction Liquide-Liquide & Chromatographie sur Couche Mince (CCM)</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('materiel', this)">1. Matériel & Échantillons</button>
+  <button class="tab-btn" onclick="switchTab('extraction', this)">2. Extraction Liquide-Liquide</button>
+  <button class="tab-btn" onclick="switchTab('ccm', this)">3. Chromatographie (CCM)</button>
+  <button class="tab-btn" onclick="switchTab('bilan', this)">4. Bilan & Interprétation</button>
+</div>
+
+<div class="container">
+
+  <!-- ONGLET 1 : MATÉRIEL & ÉCHANTILLONS -->
+  <div id="materiel" class="section active">
+    <div class="card">
+      <h2>Matériel et Réactifs Utilisés au Laboratoire</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Verrerie & Appareillage</h3>
+          <ul>
+            <li><strong>Ampoule à décanter (125 mL)</strong> avec bouchon et robinet en Téflon + support métallique.</li>
+            <li><strong>Béchers (1 à 4)</strong> numérotés pour les extraits végétaux.</li>
+            <li><strong>Cuve chromatographique</strong> avec couvercle pour saturation en vapeur d'éluant.</li>
+            <li><strong>Plaque CCM sur gel de silice</strong> (phase stationnaire polaire).</li>
+            <li><strong>Capillaires / pipettes Pasteur</strong> (dépôt de 1 goutte par échantillon).</li>
+            <li><strong>Lampe UV (254 nm / 365 nm)</strong> pour la révélation des taches fluorescentes.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Solvants & Systèmes d'Élution</h3>
+          <ul>
+            <li><strong>Solvants d'extraction :</strong> Eau distillée (polaire), n-Hexane (apolaire, d = 0,66), Acétate d'éthyle (EtOAc, moyennement polaire, d = 0,90).</li>
+            <li><strong>Solution test :</strong> Diiode en solution aqueuse (I₂ / KI).</li>
+            <li><strong>S1 :</strong> Acétate d'éthyle / Éthanol (80 / 20 v/v)</li>
+            <li><strong>S2 :</strong> Acétate d'éthyle / Hexane (80 / 20 v/v)</li>
+            <li><strong>S3 :</strong> Acétate d'éthyle / Acétone (80 / 20 v/v)</li>
+            <li><strong>Essai complémentaire :</strong> EtOAc / Hexane / Éthanol / Acétone / Eau (8/2/2/2/2).</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Les 5 Extraits Végétaux (Dépôts CCM)</h3>
+      <div class="beakers-row">
+        <div class="beaker-item">
+          <div class="beaker-glass"><div class="beaker-liquid" style="background:#d4b483;"></div></div>
+          <strong>1. Pyrèthre</strong><br><small>Extrait alcoolique</small>
+        </div>
+        <div class="beaker-item">
+          <div class="beaker-glass"><div class="beaker-liquid" style="background:#c5ca7b;"></div></div>
+          <strong>2. Ashwagandha</strong><br><small>Extrait alcoolique</small>
+        </div>
+        <div class="beaker-item">
+          <div class="beaker-glass"><div class="beaker-liquid" style="background:#7f2a24;"></div></div>
+          <strong>3. Thé</strong><br><small>Extrait aqueux</small>
+        </div>
+        <div class="beaker-item">
+          <div class="beaker-glass"><div class="beaker-liquid" style="background:#d96b27;"></div></div>
+          <strong>4. Curcuma</strong><br><small>Extrait alcoolique</small>
+        </div>
+        <div class="beaker-item">
+          <div class="beaker-glass"><div class="beaker-liquid" style="background:#166534;"></div></div>
+          <strong>5. Spiruline</strong><br><small>Essai complémentaire</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET 2 : EXTRACTION LIQUIDE-LIQUIDE -->
+  <div id="extraction" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Paramètres de l'Extraction</h2>
+        <div class="controls">
+          <label>1. Choisir la solution aqueuse initiale :</label>
+          <select id="aqSelect" onchange="resetExtraction()">
+            <option value="iode">Solution aqueuse de diiode (I₂ / KI — jaune-brun)</option>
+            <option value="the">Extrait aqueux de Thé (polyphénols polaires — brun-rouge)</option>
+          </select>
+
+          <label>2. Choisir le solvant organique extracteur :</label>
+          <select id="orgSelect" onchange="resetExtraction()">
+            <option value="hexane">n-Hexane (Solvant apolaire, d = 0,66)</option>
+            <option value="etoac">Acétate d'éthyle (Solvant moyennement polaire, d = 0,90)</option>
+          </select>
+
+          <button class="action-btn" onclick="agiterAmpoule()">Étape 1 : Agiter & Dégazer sous hotte</button>
+          <button class="action-btn secondary-btn" onclick="decanterAmpoule()">Étape 2 : Laisser décanter les phases</button>
+        </div>
+
+        <div class="info-box" id="extExplanation">
+          Sélectionnez une solution et un solvant organique, puis cliquez sur <strong>Agiter & Dégazer</strong>.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ampoule à Décanter (Observation)</h2>
+        <div class="lab-stage">
+          <div class="funnel-wrapper">
+            <div class="stopper"></div>
+            <div class="funnel-body" id="funnelBody">
+              <div class="phase-org" id="phaseOrg" style="background: rgba(255,255,255,0.15);">Phase Supérieure</div>
+              <div class="phase-aq" id="phaseAq" style="background: #b45309;">Phase Inférieure</div>
+            </div>
+            <div class="funnel-stem">
+              <div class="stopcock"></div>
+            </div>
+          </div>
+          <p id="densityNote" style="font-size:0.85rem; color:var(--muted); margin-top:10px; text-align:center;">
+            Les deux solvants organiques ayant une densité &lt; 1, la phase organique se situe toujours au-dessus de la phase aqueuse.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET 3 : CHROMATOGRAPHIE SUR COUCHE MINCE (CCM) -->
+  <div id="ccm" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Protocole CCM sur Plaque de Silice</h2>
+        <div class="controls">
+          <label>Système d'élution (Phase mobile) :</label>
+          <select id="eluentSelect" onchange="resetCCM()">
+            <option value="S1">S1 : Acétate d'éthyle / Éthanol (80 / 20)</option>
+            <option value="S2">S2 : Acétate d'éthyle / Hexane (80 / 20)</option>
+            <option value="S3">S3 : Acétate d'éthyle / Acétone (80 / 20)</option>
+          </select>
+
+          <button class="action-btn" onclick="deposerEchantillons()">1. Déposer 1 goutte de chaque extrait (1 à 5)</button>
+          <button class="action-btn" onclick="lancerElution()">2. Placer dans la cuve & Lancer l'élution</button>
+          <button class="action-btn secondary-btn" id="uvBtn" onclick="toggleUV()">3. Allumer / Éteindre la Lampe UV</button>
+        </div>
+
+        <div class="info-box" id="ccmExplanation">
+          Commencez par déposer 1 goutte de chacun des 5 extraits sur la ligne de dépôt (à 1 cm du bas de la plaque de silice).
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Plaque CCM (Silice) — <span id="uvStatus">Lumière Visible</span></h2>
+        <div class="tlc-chamber" id="tlcChamber">
+          <div class="tlc-plate">
+            <div class="solvent-front" id="solventFront"></div>
+            <div class="baseline"></div>
+            <div class="lanes">
+              <div class="lane">
+                <div>1<br><small>Pyrèthre</small></div>
+                <div class="streak" id="streak1"></div>
+                <div class="spot" id="spot1b"></div>
+                <div class="spot" id="spot1"></div>
+              </div>
+              <div class="lane">
+                <div>2<br><small>Ashwag.</small></div>
+                <div class="streak" id="streak2"></div>
+                <div class="spot" id="spot2"></div>
+              </div>
+              <div class="lane">
+                <div>3<br><small>Thé</small></div>
+                <div class="streak" id="streak3"></div>
+                <div class="spot" id="spot3"></div>
+              </div>
+              <div class="lane">
+                <div>4<br><small>Curcuma</small></div>
+                <div class="streak" id="streak4"></div>
+                <div class="spot" id="spot4"></div>
+              </div>
+              <div class="lane">
+                <div>5<br><small>Spiruline</small></div>
+                <div class="streak" id="streak5"></div>
+                <div class="spot" id="spot5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET 4 : BILAN & INTERPRÉTATION -->
+  <div id="bilan" class="section">
+    <div class="card">
+      <h2>Synthèse des Observations Expérimentales (Compte Rendu)</h2>
+      <h3>A. Extraction Liquide-Liquide</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Essai / Solvant</th>
+            <th>Couleur Phase Aqueuse</th>
+            <th>Couleur Phase Organique</th>
+            <th>Interprétation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>I₂ / KI + Hexane</strong></td>
+            <td>Jaune pâle / décolorée</td>
+            <td>Violette / rose violacé</td>
+            <td>Le diiode (I₂) apolaire migre préférentiellement vers l'hexane apolaire.</td>
+          </tr>
+          <tr>
+            <td><strong>I₂ / KI + Acétate d'éthyle</strong></td>
+            <td>Jaune pâle / jaunâtre</td>
+            <td>Brune / foncée</td>
+            <td>Solubilisation de I₂ dans l'acétate d'éthyle avec formation d'un complexe brun.</td>
+          </tr>
+          <tr>
+            <td><strong>Thé + Hexane</strong></td>
+            <td>Brun-rouge foncé</td>
+            <td>Incolore à jaune très pâle</td>
+            <td>Les composés colorés du thé (polyphénols polaires) sont insolubles dans l'hexane apolaire.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:20px;">B. Chromatographie sur Couche Mince (CCM sur Silice sous UV)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Extrait végétal</th>
+            <th>Migration</th>
+            <th>Intensité</th>
+            <th>Fluorescence UV</th>
+            <th>Couleur observée sous UV</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Pyrèthre</strong> (alcoolique)</td>
+            <td>Oui</td>
+            <td>Moy. à Forte</td>
+            <td>Oui</td>
+            <td>Bleue (tache nette vers le front) et jaune/rosée</td>
+          </tr>
+          <tr>
+            <td><strong>2. Ashwagandha</strong> (alcoolique)</td>
+            <td>Oui</td>
+            <td>Moyenne</td>
+            <td>Oui</td>
+            <td>Jaune-vert pâle / bleutée</td>
+          </tr>
+          <tr>
+            <td><strong>3. Thé</strong> (aqueux)</td>
+            <td>Oui</td>
+            <td>Faible</td>
+            <td>Non / Faible</td>
+            <td>Tache sombre près du dépôt (traînée bleutée très faible)</td>
+          </tr>
+          <tr>
+            <td><strong>4. Curcuma</strong> (alcoolique)</td>
+            <td>Oui</td>
+            <td>Forte</td>
+            <td>Oui</td>
+            <td>Jaune / jaune-vert fluorescente intense jusqu'au front</td>
+          </tr>
+          <tr>
+            <td><strong>5. Spiruline</strong> (essai compl.)</td>
+            <td>Oui</td>
+            <td>Forte</td>
+            <td>Oui</td>
+            <td>Rose / rouge fluorescente près du front</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  let isShaken = false;
+
+  function resetExtraction() {
+    isShaken = false;
+    const aq = document.getElementById('aqSelect').value;
+    const org = document.getElementById('orgSelect').value;
+    const phaseOrg = document.getElementById('phaseOrg');
+    const phaseAq = document.getElementById('phaseAq');
+
+    phaseOrg.style.background = 'rgba(255,255,255,0.18)';
+    phaseOrg.style.color = '#fff';
+    phaseOrg.textContent = org === 'hexane' ? 'Hexane (incolore)' : "Acétate d'éthyle (incolore)";
+
+    if (aq === 'iode') {
+      phaseAq.style.background = '#b45309';
+      phaseAq.style.color = '#fff';
+      phaseAq.textContent = 'I₂ / KI (brun-jaune)';
+    } else {
+      phaseAq.style.background = '#7f2a24';
+      phaseAq.style.color = '#fff';
+      phaseAq.textContent = 'Thé aqueux (brun-rouge)';
+    }
+    document.getElementById('extExplanation').innerHTML =
+      "Les deux phases non miscibles sont prêtes dans l'ampoule. Cliquez sur <strong>Étape 1 : Agiter & Dégazer</strong>.";
+  }
+
+  function agiterAmpoule() {
+    const body = document.getElementById('funnelBody');
+    body.classList.add('shaking');
+    document.getElementById('extExplanation').innerHTML =
+      'Agitation douce en cours avec dégazages réguliers sous hotte pour évacuer la surpression...';
+    setTimeout(() => {
+      body.classList.remove('shaking');
+      isShaken = true;
+      document.getElementById('extExplanation').innerHTML =
+        'Agitation terminée ! Cliquez maintenant sur <strong>Étape 2 : Laisser décanter les phases</strong>.';
+    }, 1200);
+  }
+
+  function decanterAmpoule() {
+    if (!isShaken) {
+      document.getElementById('extExplanation').innerHTML =
+        "⚠️ Veuillez d'abord agiter l'ampoule à décanter (Étape 1).";
+      return;
+    }
+    const aq = document.getElementById('aqSelect').value;
+    const org = document.getElementById('orgSelect').value;
+    const phaseOrg = document.getElementById('phaseOrg');
+    const phaseAq = document.getElementById('phaseAq');
+    const exp = document.getElementById('extExplanation');
+
+    if (aq === 'iode' && org === 'hexane') {
+      phaseOrg.style.background = '#9333ea';
+      phaseOrg.textContent = 'Hexane + I₂ (Violet)';
+      phaseAq.style.background = '#fef08a';
+      phaseAq.style.color = '#0f172a';
+      phaseAq.textContent = 'Phase aq. (Jaune pâle)';
+      exp.innerHTML = "<strong>Résultat :</strong> Le diiode (I₂), molécule apolaire, est fortement extrait par l'hexane (apolaire) en donnant une phase supérieure <strong>violette / rose violacé</strong>.";
+    } else if (aq === 'iode' && org === 'etoac') {
+      phaseOrg.style.background = '#78350f';
+      phaseOrg.textContent = 'EtOAc + I₂ (Brun foncé)';
+      phaseAq.style.background = '#fde047';
+      phaseAq.style.color = '#0f172a';
+      phaseAq.textContent = 'Phase aq. (Jaune pâle)';
+      exp.innerHTML = "<strong>Résultat :</strong> L'acétate d'éthyle extrait le diiode en prenant une coloration <strong>brune / jaune-brun</strong>.";
+    } else if (aq === 'the' && org === 'hexane') {
+      phaseOrg.style.background = 'rgba(254, 249, 195, 0.25)';
+      phaseOrg.textContent = 'Hexane (Incolore)';
+      phaseAq.style.background = '#7f2a24';
+      phaseAq.style.color = '#fff';
+      phaseAq.textContent = 'Thé aq. (Brun-rouge)';
+      exp.innerHTML = "<strong>Conclusion :</strong> Absence de coloration dans l'hexane. Les polyphénols et pigments majoritaires du thé sont <strong>polaires</strong> et restent dans l'eau.";
+    } else {
+      phaseOrg.style.background = '#d97706';
+      phaseOrg.textContent = 'EtOAc (Jaune-orangé)';
+      phaseAq.style.background = '#991b1b';
+      phaseAq.style.color = '#fff';
+      phaseAq.textContent = 'Thé aq. (Brun)';
+      exp.innerHTML = "<strong>Résultat :</strong> L'acétate d'éthyle (moyennement polaire) extrait partiellement certains composés phénoliques du thé.";
+    }
+  }
+
+  let deposited = false;
+  let eluted = false;
+  let uvActive = false;
+
+  const spotIds = ['spot1', 'spot1b', 'spot2', 'spot3', 'spot4', 'spot5'];
+  const streakIds = ['streak1', 'streak2', 'streak3', 'streak4', 'streak5'];
+
+  function resetCCM() {
+    deposited = false;
+    eluted = false;
+    document.getElementById('solventFront').style.bottom = '35px';
+    spotIds.forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('deposited');
+      el.style.bottom = '30px';
+    });
+    streakIds.forEach(id => {
+      const el = document.getElementById(id);
+      el.style.opacity = '0';
+      el.style.height = '0px';
+    });
+    updateCCMColors();
+    document.getElementById('ccmExplanation').innerHTML =
+      'Plaque réinitialisée. Cliquez sur <strong>1. Déposer 1 goutte de chaque extrait</strong>.';
+  }
+
+  function deposerEchantillons() {
+    deposited = true;
+    eluted = false;
+    document.getElementById('solventFront').style.bottom = '35px';
+    spotIds.forEach(id => {
+      const el = document.getElementById(id);
+      el.style.bottom = '30px';
+      el.classList.add('deposited');
+    });
+    streakIds.forEach(id => {
+      const el = document.getElementById(id);
+      el.style.opacity = '0';
+      el.style.height = '0px';
+    });
+    updateCCMColors();
+    document.getElementById('ccmExplanation').innerHTML =
+      "Dépôts effectués (1 goutte par piste : 1 Pyrèthre, 2 Ashwagandha, 3 Thé, 4 Curcuma, 5 Spiruline). Lancez maintenant l'élution.";
+  }
+
+  function lancerElution() {
+    if (!deposited) {
+      document.getElementById('ccmExplanation').innerHTML =
+        "⚠️ Déposez d'abord les échantillons sur la ligne de dépôt (Étape 1).";
+      return;
+    }
+    eluted = true;
+    const eluent = document.getElementById('eluentSelect').value;
+    const frontHeight = eluent === 'S2' ? 265 : 295;
+    document.getElementById('solventFront').style.bottom = frontHeight + 'px';
+
+    document.getElementById('spot1').style.bottom = (frontHeight - 22) + 'px';
+    document.getElementById('spot1b').style.bottom = (frontHeight - 95) + 'px';
+    document.getElementById('spot2').style.bottom = (frontHeight - 135) + 'px';
+    document.getElementById('spot3').style.bottom = '48px';
+    document.getElementById('spot4').style.bottom = (frontHeight - 14) + 'px';
+    document.getElementById('spot5').style.bottom = (frontHeight - 14) + 'px';
+
+    const s1 = document.getElementById('streak1');
+    s1.style.height = (frontHeight - 55) + 'px';
+    s1.style.opacity = '0.45';
+
+    const s4 = document.getElementById('streak4');
+    s4.style.height = (frontHeight - 48) + 'px';
+    s4.style.opacity = '0.6';
+
+    updateCCMColors();
+    document.getElementById('ccmExplanation').innerHTML =
+      'Élution terminée avec <strong>' + eluent + '</strong> ! Allumez la <strong>Lampe UV (Étape 3)</strong> pour observer la fluorescence des composés séparés.';
+  }
+
+  function toggleUV() {
+    uvActive = !uvActive;
+    const chamber = document.getElementById('tlcChamber');
+    const status = document.getElementById('uvStatus');
+    if (uvActive) {
+      chamber.classList.add('uv-on');
+      status.textContent = 'Sous Lampe UV (Fluorescence)';
+    } else {
+      chamber.classList.remove('uv-on');
+      status.textContent = 'Lumière Visible';
+    }
+    updateCCMColors();
+  }
+
+  function updateCCMColors() {
+    const s1 = document.getElementById('spot1');
+    const s1b = document.getElementById('spot1b');
+    const s2 = document.getElementById('spot2');
+    const s3 = document.getElementById('spot3');
+    const s4 = document.getElementById('spot4');
+    const s5 = document.getElementById('spot5');
+    const st1 = document.getElementById('streak1');
+    const st4 = document.getElementById('streak4');
+
+    if (uvActive) {
+      s1.style.background = '#38bdf8';
+      s1.style.boxShadow = '0 0 12px #38bdf8';
+      s1b.style.background = '#facc15';
+      s1b.style.boxShadow = '0 0 8px #facc15';
+
+      s2.style.background = '#bef264';
+      s2.style.boxShadow = '0 0 10px #bef264';
+
+      s3.style.background = '#312e81';
+      s3.style.boxShadow = '0 0 4px #6366f1';
+
+      s4.style.background = '#fde047';
+      s4.style.boxShadow = '0 0 16px #eab308';
+
+      s5.style.background = '#fb7185';
+      s5.style.boxShadow = '0 0 14px #f43f5e';
+
+      st1.style.background = 'linear-gradient(to top, rgba(147,197,253,0.2), rgba(56,189,248,0.7))';
+      st4.style.background = 'linear-gradient(to top, rgba(253,224,71,0.15), rgba(234,179,8,0.75))';
+    } else {
+      s1.style.background = '#a3a375';
+      s1.style.boxShadow = 'none';
+      s1b.style.background = '#b5b589';
+      s1b.style.boxShadow = 'none';
+
+      s2.style.background = '#a8a29e';
+      s2.style.boxShadow = 'none';
+
+      s3.style.background = '#78350f';
+      s3.style.boxShadow = 'none';
+
+      s4.style.background = '#f59e0b';
+      s4.style.boxShadow = 'none';
+
+      s5.style.background = '#15803d';
+      s5.style.boxShadow = 'none';
+
+      st1.style.background = 'rgba(163, 163, 117, 0.25)';
+      st4.style.background = 'rgba(245, 158, 11, 0.35)';
+    }
+  }
+</script>
+
+</body>
+</html>

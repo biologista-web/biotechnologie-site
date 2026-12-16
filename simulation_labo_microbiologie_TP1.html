@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulation Laboratoire de Microbiologie — TP1: Techniques microbiologiques de base</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-fr: 'Inter', sans-serif;
+    }
+    body {
+      font-family: var(--font-fr);
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .lab-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .flame-glow {
+      animation: pulseFlame 1.3s infinite alternate;
+    }
+    @keyframes pulseFlame {
+      0% { transform: scaleY(0.95); filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.7)); }
+      100% { transform: scaleY(1.06); filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.95)); }
+    }
+    .za-ring {
+      animation: zaPulse 2.4s infinite ease-in-out;
+    }
+    @keyframes zaPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.35), inset 0 0 18px rgba(13, 148, 136, 0.12); }
+      50% { box-shadow: 0 0 0 8px rgba(13, 148, 136, 0), inset 0 0 24px rgba(13, 148, 136, 0.22); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white border-b-4 border-teal-600 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center text-white font-bold text-lg shadow">
+          μB
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight">
+            Simulation Travaux Pratiques — TP1: Techniques microbiologiques de base
+          </h1>
+          <p class="text-xs text-slate-300">
+            Travaux Pratiques de Microbiologie (S3) — Techniques microbiologiques de base
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs bg-slate-800 border border-slate-700 px-3 py-2 rounded-lg">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span>État du labo : <strong id="globalLabStatus" class="text-emerald-300">Prêt à travailler</strong></span>
+      </div>
+    </div>
+
+    <!-- 4-Module Navigation Bar -->
+    <nav class="bg-slate-800/95 border-t border-slate-700">
+      <div class="max-w-7xl mx-auto px-3 py-2 grid grid-cols-2 lg:grid-cols-4 gap-2" id="moduleNav">
+        <button data-mod="sterilization" class="mod-tab active flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-teal-600 text-white shadow">
+          <span>1. Stérilisation &amp; outils</span>
+          <span class="text-[11px] opacity-90 hidden sm:inline">Stérilisation</span>
+        </button>
+        <button data-mod="workstation" class="mod-tab flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-700 text-slate-200 hover:bg-slate-600">
+          <span>2. Poste &amp; transferts aseptiques</span>
+          <span class="text-[11px] opacity-85 hidden sm:inline">Poste &amp; Transferts</span>
+        </button>
+        <button data-mod="environment" class="mod-tab flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-700 text-slate-200 hover:bg-slate-600">
+          <span>3. Contamination environnementale</span>
+          <span class="text-[11px] opacity-85 hidden sm:inline">Environnement</span>
+        </button>
+        <button data-mod="quiz" class="mod-tab flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-700 text-slate-200 hover:bg-slate-600">
+          <span>4. Quiz TP1</span>
+          <span class="text-[11px] opacity-85 hidden sm:inline">Quiz TP1</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: Stérilisation & outils                                      -->
+    <!-- ===================================================================== -->
+    <section id="mod-sterilization" class="module-section space-y-6">
+      <div class="lab-card p-5">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              1. Stérilisation &amp; outils de laboratoire <span class="text-sm font-semibold text-teal-700">(Outils et stérilisation)</span>
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Sélectionnez une méthode ou un agent de stérilisation, puis testez son efficacité sur les échantillons et matériels de laboratoire pour observer le résultat immédiat.
+            </p>
+          </div>
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 max-w-md text-xs text-amber-950">
+            <div class="font-bold mb-1">Différence fondamentale entre désinfection et stérilisation :</div>
+            <p>
+              <strong>Désinfection :</strong> destruction partielle des microorganismes pathogènes sur des surfaces/matériaux (n'élimine pas nécessairement toutes les <strong>spores</strong> bactériennes).
+              <br />
+              <strong>Stérilisation :</strong> destruction ou élimination totale de toute forme de vie microbienne, y compris les spores.
+            </p>
+          </div>
+        </div>
+
+        <!-- Method / Agent Selector -->
+        <div class="mt-5">
+          <h3 class="text-sm font-bold text-slate-700 mb-3">Choisissez une méthode ou un agent de stérilisation :</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="sterilMethodGrid"></div>
+        </div>
+
+        <!-- Active Method Details -->
+        <div id="selectedMethodBanner" class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3"></div>
+
+        <!-- Target Samples Grid -->
+        <div class="mt-6">
+          <h3 class="text-sm font-bold text-slate-700 mb-3">Testez sur un échantillon ou matériel :</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="sterilTargetsGrid"></div>
+        </div>
+
+        <!-- Immediate Feedback Box -->
+        <div id="sterilFeedbackBox" class="mt-5 rounded-xl border p-4 bg-slate-50 border-slate-300">
+          <div class="text-sm font-bold text-slate-800">Résultat immédiat du test :</div>
+          <p class="text-sm text-slate-600 mt-1">Cliquez sur « Tester » pour n'importe quel échantillon ci-dessus afin d'observer l'état de stérilisation, d'altération thermique ou de contamination.</p>
+        </div>
+      </div>
+
+      <!-- Reference Summary of Chemical & Physical Agents -->
+      <div class="lab-card p-5">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">
+          Résumé des agents physiques et chimiques <span class="text-xs font-semibold text-slate-500">(Agents physiques &amp; chimiques)</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200">
+            <div class="font-bold text-teal-900 mb-1">Chaleur sèche</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700">
+              <li><strong>Four Pasteur :</strong> verrerie et instruments métalliques résistants aux hautes températures sèches.</li>
+              <li><strong>Bec Bunsen (flammage) :</strong> stérilisation rapide de l'<strong>anse de platine</strong> et des cols de tubes.</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200">
+            <div class="font-bold text-sky-900 mb-1">Chaleur humide &amp; Filtration</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700">
+              <li><strong>Autoclave :</strong> vapeur d'eau sous pression pour les milieux et solutions <strong>thermostables</strong>.</li>
+              <li><strong>Tyndallisation :</strong> chauffage fractionné pour certains milieux sensibles.</li>
+              <li><strong>Filtration :</strong> membranes à pores de <strong class="font-semibold">0,45 µm</strong> et <strong class="font-semibold">0,2 µm</strong> pour les composés <strong>thermolabiles</strong>.</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+            <div class="font-bold text-indigo-900 mb-1">UV &amp; Agents chimiques</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700">
+              <li><strong>Radiations UV :</strong> agent physique pour l'air et les surfaces des locaux/zones avant manipulation (pénétration limitée).</li>
+              <li><strong>Bactéricide</strong> (tue les germes) vs <strong>Bactériostatique</strong> (inhibe leur multiplication).</li>
+              <li><strong>Exemples :</strong> eau de Javel, alcool, formol, gaz (oxyde d'éthylène, formaldéhyde, ozone) et antibiotiques.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: Poste & transferts aseptiques                               -->
+    <!-- ===================================================================== -->
+    <section id="mod-workstation" class="module-section hidden space-y-6">
+      <!-- Part 2: Interactive Poste de Travail -->
+      <div class="lab-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              2. Poste de travail &amp; transferts aseptiques <span class="text-sm font-semibold text-teal-700">(Poste de travail &amp; Transferts aseptiques)</span>
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Organisation de la paillasse autour du <strong>bec Bunsen</strong> allumé (~15 min de préchauffage) pour établir une <strong>Zone Aseptique (ZA)</strong> d'environ 10–15 cm de rayon.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="toggleBunsenBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white transition">
+              Allumer / Éteindre le bec Bunsen
+            </button>
+            <button id="preheatBunsenBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white transition">
+              Préchauffer (15 min)
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Workstation Layout -->
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Left: Matériel sur lequel le travail est effectué -->
+          <div class="lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-bold text-sm text-slate-900">À gauche : Matériel &amp; milieux</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700">À gauche</span>
+              </div>
+              <p class="text-xs text-slate-600 mb-3">Matériel sur lequel le travail est effectué :</p>
+              <div class="space-y-2 text-xs">
+                <button onclick="inspectStationItem('petri')" class="w-full text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-teal-500 transition flex items-center justify-between">
+                  <span><strong>Boîtes de Pétri</strong></span>
+                  <span class="text-teal-700 font-bold">Inspecter</span>
+                </button>
+                <button onclick="inspectStationItem('racks')" class="w-full text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-teal-500 transition flex items-center justify-between">
+                  <span><strong>Portoirs &amp; lames</strong></span>
+                  <span class="text-teal-700 font-bold">Inspecter</span>
+                </button>
+                <button onclick="inspectStationItem('media')" class="w-full text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-teal-500 transition flex items-center justify-between">
+                  <span><strong>Milieux &amp; solutions stériles</strong></span>
+                  <span class="text-teal-700 font-bold">Inspecter</span>
+                </button>
+                <button onclick="inspectStationItem('bainmarie')" class="w-full text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-teal-500 transition flex items-center justify-between">
+                  <span><strong>Bain-marie à 45 °C</strong></span>
+                  <span class="text-teal-700 font-bold">Inspecter</span>
+                </button>
+              </div>
+            </div>
+            <div id="stationDetailBox" class="mt-3 p-3 rounded-lg bg-teal-50 border border-teal-200 text-xs text-teal-950">
+              Cliquez sur un élément du poste de travail pour voir son rôle dans le <strong>TP1</strong>.
+            </div>
+          </div>
+
+          <!-- Center + Back: Bec Bunsen + ZA + Bleach Jar -->
+          <div class="lg:col-span-4 bg-slate-900 text-white rounded-xl p-4 flex flex-col items-center justify-between relative overflow-hidden">
+            <!-- Behind Bec Bunsen -->
+            <div class="w-full bg-slate-800/90 border border-slate-700 rounded-xl p-2.5 text-center">
+              <div class="text-[11px] text-slate-300">Derrière le bec Bunsen</div>
+              <button onclick="inspectStationItem('bleach')" class="mt-1 w-full py-1.5 px-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-xs font-bold text-rose-200 transition">
+                Récipient à large ouverture contenant de l'eau de Javel + pipettes usagées
+              </button>
+            </div>
+
+            <!-- Zone Aseptique Ring -->
+            <div id="zaCircle" class="my-4 w-48 h-48 rounded-full border-2 border-dashed border-slate-600 flex flex-col items-center justify-center transition-all duration-300 p-3 text-center">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 mb-1" id="zaBadge">
+                Zone Aseptique (ZA) — Inactive
+              </span>
+              <!-- Bunsen SVG -->
+              <svg id="bunsenSvg" width="56" height="72" viewBox="0 0 60 80" class="my-1">
+                <g id="flameGroup" class="hidden flame-glow">
+                  <path d="M30 4 C38 16, 41 25, 30 34 C19 25, 22 16, 30 4 Z" fill="#38bdf8" />
+                  <path d="M30 14 C34 21, 35 27, 30 33 C25 27, 26 21, 30 14 Z" fill="#e0f2fe" />
+                </g>
+                <rect x="25" y="34" width="10" height="28" rx="2" fill="#94a3b8" />
+                <rect x="27" y="42" width="6" height="4" rx="1" fill="#334155" />
+                <path d="M14 72 L46 72 L40 62 L20 62 Z" fill="#64748b" />
+                <rect x="12" y="72" width="36" height="4" rx="2" fill="#475569" />
+              </svg>
+              <div class="text-xs font-bold">Bec Bunsen</div>
+              <div id="bunsenTimerText" class="text-[11px] text-slate-400 mt-0.5">Préchauffage : 0 / 15 min</div>
+            </div>
+
+            <div class="text-[11px] text-slate-300 text-center">
+              Rayon de la <strong>Zone Aseptique (ZA)</strong> : environ <strong>10–15 cm</strong> autour de la flamme lorsque le bec Bunsen fonctionne correctement.
+            </div>
+          </div>
+
+          <!-- Right: Instruments -->
+          <div class="lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-bold text-sm text-slate-900">À droite : Instruments</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700">À droite</span>
+              </div>
+              <p class="text-xs text-slate-600 mb-3">Instruments de prélèvement et de manipulation :</p>
+              <div class="space-y-2 text-xs">
+                <button onclick="inspectStationItem('pipettes')" class="w-full text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-teal-500 transition flex items-center justify-between">
+                  <span><strong>Pipettes graduées / Pasteur stériles</strong></span>
+                  <span class="text-teal-700 font-bold">Inspecter</span>
+                </button>
+                <button onclick="inspectStationItem('loop')" class="w-full text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-teal-500 transition flex items-center justify-between">
+                  <span><strong>Anse de platine</strong></span>
+                  <span class="text-teal-700 font-bold">Inspecter</span>
+                </button>
+                <button onclick="inspectStationItem('tongs')" class="w-full text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-teal-500 transition flex items-center justify-between">
+                  <span><strong>Pince en bois</strong> (lames et tubes)</span>
+                  <span class="text-teal-700 font-bold">Inspecter</span>
+                </button>
+              </div>
+            </div>
+            <div class="mt-3 p-3 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-700">
+              <strong>Règle d'or :</strong> ne posez jamais les bouchons de tubes ou couvercles de boîtes sur la paillasse ; maintenez-les dans la <strong>Zone Aseptique</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 2-1 & 2-2: Interactive Transferts Bactériens -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 2-1 Transfert liquide-liquide -->
+        <div class="lab-card p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+              2-1 Transfert liquide–liquide (Bouillon nutritif)
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Ensemencement d'un tube de <strong>bouillon nutritif</strong> à l'aide d'une pipette stérile dans la Zone Aseptique, suivi d'une incubation à l'<strong>étuve à 37 °C pendant 24 h</strong>.
+            </p>
+
+            <div class="mt-4 space-y-2 text-xs" id="liquidTransferSteps">
+              <button onclick="runLiquidStep(1)" class="w-full text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-teal-50 font-bold">
+                1. Flammer le col du tube/flacon près du bec Bunsen
+              </button>
+              <button onclick="runLiquidStep(2)" class="w-full text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-teal-50 font-bold">
+                2. Prélever l'inoculum liquide avec une pipette stérile dans la ZA
+              </button>
+              <button onclick="runLiquidStep(3)" class="w-full text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-teal-50 font-bold">
+                3. Transférer dans le milieu liquide sans toucher les bords ni l'air extérieur
+              </button>
+              <button onclick="runLiquidStep(4)" class="w-full text-left p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-teal-50 font-bold">
+                4. Flammer à nouveau le col et reboucher soigneusement
+              </button>
+              <button onclick="runLiquidStep(5)" class="w-full text-left p-2.5 rounded-lg border border-teal-200 bg-teal-600 hover:bg-teal-700 text-white font-bold">
+                5. Incuber à l'étuve (37 °C / 24 h) et observer le résultat
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+            <!-- Liquid Tube Visual -->
+            <div class="w-10 h-28 rounded-b-full border-2 border-slate-400 bg-white flex flex-col justify-end overflow-hidden shrink-0">
+              <div id="liquidBrothFill" class="w-full h-3/4 bg-amber-100/80 transition-all duration-500 flex items-center justify-center text-[10px] font-bold text-amber-900">
+                GN liq
+              </div>
+            </div>
+            <div id="liquidTransferFeedback" class="text-xs text-slate-700 leading-relaxed">
+              État actuel : tube prêt. Il est recommandé d'allumer le <strong>bec Bunsen</strong> et d'exécuter les étapes dans l'ordre.
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-2 Isolement sur milieu solide (Gélose Nutritive - 4 Quadrants) -->
+        <div class="lab-card p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+              2-2 Isolement sur milieu solide (Gélose Nutritive — 4 quadrants)
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Application du principe d'<strong>épuisement de la semence</strong> par <strong>stries serrées</strong> afin d'obtenir des <strong>colonies isolées</strong>.
+            </p>
+
+            <div class="mt-3 flex flex-wrap gap-2 text-xs">
+              <button onclick="flameLoopAction()" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold">
+                Flammer l'anse
+              </button>
+              <button onclick="streakQuadrant(1)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold">
+                Stries Q1
+              </button>
+              <button onclick="streakQuadrant(2)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold">
+                Stries Q2
+              </button>
+              <button onclick="streakQuadrant(3)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold">
+                Stries Q3
+              </button>
+              <button onclick="streakQuadrant(4)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold">
+                Stries Q4
+              </button>
+              <button onclick="incubateQuadrantPlate()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                Incuber 37 °C / 24 h
+              </button>
+              <button onclick="resetQuadrantPlate()" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">
+                Réinitialiser
+              </button>
+            </div>
+          </div>
+
+          <!-- Petri Dish SVG for Quadrants -->
+          <div class="mt-4 flex flex-col sm:flex-row items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <svg id="quadrantPetriSvg" width="180" height="180" viewBox="0 0 200 200" class="shrink-0 drop-shadow-sm">
+              <circle cx="100" cy="100" r="94" fill="#fef9c3" stroke="#94a3b8" stroke-width="5" />
+              <line x1="100" y1="6" x2="100" y2="194" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" />
+              <line x1="6" y1="100" x2="194" y2="100" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="142" y="34" font-size="13" font-weight="bold" fill="#334155">Q1</text>
+              <text x="142" y="176" font-size="13" font-weight="bold" fill="#334155">Q2</text>
+              <text x="44" y="176" font-size="13" font-weight="bold" fill="#334155">Q3</text>
+              <text x="44" y="34" font-size="13" font-weight="bold" fill="#334155">Q4</text>
+              <g id="streakPathsLayer"></g>
+              <g id="coloniesLayer"></g>
+            </svg>
+            <div id="quadrantFeedback" class="text-xs text-slate-700 space-y-1.5">
+              <div class="font-bold text-slate-900">Indicateurs de stries et d'état :</div>
+              <p id="qStatusText">Aucun ensemencement effectué. Allumez le <strong>bec Bunsen</strong>, flammez l'anse, puis réalisez les stries <strong>Q1 → Q2 → Q3 → Q4</strong>.</p>
+              <p class="text-[11px] text-slate-500">
+                Résultat attendu : <strong>colonies jointives</strong> en <strong>Q1</strong> et <strong>colonies isolées</strong> nettes en <strong>Q4</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: Contamination environnementale                                -->
+    <!-- ===================================================================== -->
+    <section id="mod-environment" class="module-section hidden space-y-6">
+      <div class="lab-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              3. Contamination environnementale sur <strong>Gélose Nutritive (GN)</strong>
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Comparez les observations <strong>Avant incubation</strong> et <strong>Après 24 h à 37 °C</strong> pour l'air, l'eau et le corps humain.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="viewBeforeIncBtn" onclick="setEnvIncubation(false)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white">
+              Avant incubation
+            </button>
+            <button id="viewAfterIncBtn" onclick="setEnvIncubation(true)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 text-white">
+              Après 24 h à 37 °C
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-1 Air Contamination -->
+        <div class="mt-5">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800 mb-3">
+            3-1 Contamination par l'air : boîte ouverte hors ZA vs boîte près du bec Bunsen (ZA)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+              <svg id="airExposedSvg" width="110" height="110" viewBox="0 0 120 120" class="shrink-0"></svg>
+              <div class="text-xs space-y-2">
+                <div class="font-bold text-slate-900">Boîte Air — hors Zone Aseptique (hors ZA)</div>
+                <div class="flex items-center gap-2">
+                  <label class="font-semibold">Durée d'exposition :</label>
+                  <select id="airExposureMins" onchange="renderEnvironmentPlates()" class="border border-slate-300 rounded-lg px-2 py-1 bg-white">
+                    <option value="5">5 min</option>
+                    <option value="10" selected>10 min</option>
+                    <option value="15">15 min</option>
+                  </select>
+                </div>
+                <p id="airExposedDesc" class="text-slate-600"></p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+              <svg id="airZaSvg" width="110" height="110" viewBox="0 0 120 120" class="shrink-0"></svg>
+              <div class="text-xs space-y-1.5">
+                <div class="font-bold text-slate-900">Boîte Zone Aseptique — près du bec Bunsen (ZA)</div>
+                <p id="airZaDesc" class="text-slate-600"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-2 Water Contamination -->
+        <div class="mt-6">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800 mb-3">
+            3-2 Contamination par l'eau : ensemencement de GN dans la ZA avec une goutte d'eau et incubation 24 h / 37 °C
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+              <svg id="waterTapSvg" width="110" height="110" viewBox="0 0 120 120" class="shrink-0"></svg>
+              <div class="text-xs space-y-1.5">
+                <div class="font-bold text-slate-900">Eau du robinet</div>
+                <p id="waterTapDesc" class="text-slate-600"></p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+              <svg id="waterRiverSvg" width="110" height="110" viewBox="0 0 120 120" class="shrink-0"></svg>
+              <div class="text-xs space-y-1.5">
+                <div class="font-bold text-slate-900">Eau de rivière</div>
+                <p id="waterRiverDesc" class="text-slate-600"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-3 Human Body Contamination -->
+        <div class="mt-6">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800 mb-3">
+            3-3 Contamination par le corps humain
+          </h3>
+          <div class="flex flex-wrap items-center gap-2 mb-3 text-xs">
+            <span class="font-bold text-slate-700">Méthode d'hygiène/antisepsie du doigt :</span>
+            <button onclick="setAntisepticMode('savon')" id="antiBtn-savon" class="anti-btn px-3 py-1.5 rounded-lg bg-teal-600 text-white font-bold">
+              Savon
+            </button>
+            <button onclick="setAntisepticMode('alcool')" id="antiBtn-alcool" class="anti-btn px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 font-bold">
+              Solution hydro-alcoolique
+            </button>
+            <button onclick="setAntisepticMode('javel')" id="antiBtn-javel" class="anti-btn px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 font-bold">
+              Eau de Javel diluée
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center text-center">
+              <svg id="bodyDirtyFingerSvg" width="105" height="105" viewBox="0 0 120 120"></svg>
+              <div class="font-bold text-xs text-slate-900 mt-2">Doigt non lavé</div>
+              <p id="bodyDirtyFingerDesc" class="text-[11px] text-slate-600 mt-1"></p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center text-center">
+              <svg id="bodyCleanFingerSvg" width="105" height="105" viewBox="0 0 120 120"></svg>
+              <div class="font-bold text-xs text-slate-900 mt-2">Doigt lavé / désinfecté</div>
+              <p id="bodyCleanFingerDesc" class="text-[11px] text-slate-600 mt-1"></p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center text-center">
+              <svg id="bodyHairSvg" width="105" height="105" viewBox="0 0 120 120"></svg>
+              <div class="font-bold text-xs text-slate-900 mt-2">Cheveux</div>
+              <p id="bodyHairDesc" class="text-[11px] text-slate-600 mt-1"></p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center text-center">
+              <svg id="bodyTeethSvg" width="105" height="105" viewBox="0 0 120 120"></svg>
+              <div class="font-bold text-xs text-slate-900 mt-2">Dents (tige-coton stérile)</div>
+              <p id="bodyTeethDesc" class="text-[11px] text-slate-600 mt-1"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Table: Milieu Liquide vs Milieu Gélosé -->
+      <div class="lab-card p-5">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">
+          Comparaison rapide : Milieu liquide vs Milieu gélosé
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-200">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800">
+                <th class="border border-slate-300 p-2.5 text-left">Critère</th>
+                <th class="border border-slate-300 p-2.5 text-left">Milieu liquide</th>
+                <th class="border border-slate-300 p-2.5 text-left">Milieu gélosé (solide)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-slate-200 p-2.5 font-bold">Aspect de la croissance</td>
+                <td class="border border-slate-200 p-2.5">Apparition d'un <strong>trouble</strong> homogène, voile superficiel ou culot sans colonies distinctes</td>
+                <td class="border border-slate-200 p-2.5">Formation de <strong>colonies</strong> présentant des formes, couleurs et tailles caractéristiques</td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 p-2.5 font-bold">Vitesse &amp; mesures</td>
+                <td class="border border-slate-200 p-2.5">Croissance plus rapide et adaptée à la mesure de la <strong>densité optique (DO)</strong></td>
+                <td class="border border-slate-200 p-2.5">Adapté au <strong>dénombrement</strong> et à l'<strong>isolement</strong> des microorganismes</td>
+              </tr>
+              <tr>
+                <td class="border border-slate-200 p-2.5 font-bold">Usage principal</td>
+                <td class="border border-slate-200 p-2.5">Production de biomasse et études physiologiques/cinétiques</td>
+                <td class="border border-slate-200 p-2.5">Observation des <strong>aspects macroscopiques</strong> et obtention de cultures pures</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: Quiz TP1                                                    -->
+    <!-- ===================================================================== -->
+    <section id="mod-quiz" class="module-section hidden space-y-6">
+      <div class="lab-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              4. Quiz TP1 <span class="text-sm font-semibold text-teal-700">(Auto-évaluation — Techniques microbiologiques de base)</span>
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Vérifiez vos connaissances sur les méthodes de stérilisation, l'organisation du poste de travail, l'isolement par quadrants et les sources de contamination.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="quizScoreBadge" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold">
+              Score : 0 / 6
+            </div>
+            <button onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold">
+              Recommencer
+            </button>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="mt-5 space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-900 text-slate-300 text-xs py-3 px-4 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span>Simulation pédagogique — <strong>TP1: Techniques microbiologiques de base (S3)</strong></span>
+      <span>Bec Bunsen • Zone Aseptique • 0,2 µm / 0,45 µm • Gélose Nutritive • Étuve 37 °C</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      activeModule: 'sterilization',
+      selectedMethodId: 'autoclave',
+      lastSterilResult: null,
+      bunsenOn: false,
+      preheatMinutes: 0,
+      liquidStep: 0,
+      liquidContaminated: false,
+      loopFlamed: false,
+      quadrantsStreaked: [],
+      quadrantMessy: false,
+      quadrantIncubated: false,
+      envAfterIncubation: true,
+      antisepticMode: 'savon',
+      quizAnswers: {}
+    };
+
+    // =========================================================================
+    // MODULE 1 DATA: STERILIZATION METHODS & TARGETS
+    // =========================================================================
+    const sterilMethods = [
+      {
+        id: 'four_pasteur',
+        name: 'Four Pasteur (Chaleur sèche)',
+        sub: 'Four Pasteur — Chaleur sèche',
+        desc: 'Stérilisation par chaleur sèche élevée pour la verrerie et les instruments métalliques non sensibles à la chaleur.'
+      },
+      {
+        id: 'bec_bunsen',
+        name: 'Bec Bunsen / Flammage',
+        sub: 'Bec Bunsen — Flammage',
+        desc: 'Stérilisation directe de l’anse de platine et des cols de tubes en verre, créant une zone aseptique locale autour de la flamme.'
+      },
+      {
+        id: 'autoclave',
+        name: 'Autoclave (Chaleur humide)',
+        sub: 'Autoclave — Chaleur humide',
+        desc: 'Vapeur d’eau sous pression ; méthode de référence pour les milieux et solutions thermostables.'
+      },
+      {
+        id: 'tyndallisation',
+        name: 'Tyndallisation',
+        sub: 'Tyndallisation — Chaleur humide fractionnée',
+        desc: 'Chauffages répétés espacés pour détruire les formes végétatives puis les spores germées dans certains milieux.'
+      },
+      {
+        id: 'filtration_02_045',
+        name: 'Filtration (0,2 µm / 0,45 µm)',
+        sub: 'Filtration — Membranes 0,45 µm et 0,2 µm',
+        desc: 'Séparation mécanique des microorganismes sur membrane filtrante (0,45 µm ou 0,2 µm) pour les composés thermolabiles.'
+      },
+      {
+        id: 'uv_radiation',
+        name: 'Radiations UV',
+        sub: 'Radiations UV — Agent physique',
+        desc: 'Décontamination de surface et de l’air des locaux/zones avant manipulation (faible pouvoir de pénétration).'
+      },
+      {
+        id: 'chemical_agents',
+        name: 'Agents chimiques (Javel / Alcool / Formol / Gaz / Antibiotiques)',
+        sub: 'Agents chimiques (Javel, alcool, formol, gaz, antibiotiques)',
+        desc: 'Action bactéricide ou bactériostatique selon la nature du produit, sa concentration, la température et le temps de contact.'
+      }
+    ];
+
+    const sterilTargets = [
+      {
+        id: 'thermostable_media',
+        name: 'Milieux de culture thermostables',
+        sub: 'Milieux thermostables (ex. GN / Bouillon)',
+        ideal: ['autoclave'],
+        damaged: ['four_pasteur', 'bec_bunsen'],
+        partialOrWrong: ['tyndallisation', 'uv_radiation', 'filtration_02_045', 'chemical_agents']
+      },
+      {
+        id: 'thermolabile_solutions',
+        name: 'Milieux et solutions thermolabiles',
+        sub: 'Milieux / solutions thermolabiles (vitamines, sérums)',
+        ideal: ['filtration_02_045'],
+        damaged: ['four_pasteur', 'bec_bunsen', 'autoclave', 'tyndallisation'],
+        partialOrWrong: ['uv_radiation', 'chemical_agents']
+      },
+      {
+        id: 'platinum_loop_glass',
+        name: 'Anse de platine, petit matériel & surfaces',
+        sub: 'Anse de platine / petit matériel / surfaces',
+        ideal: ['bec_bunsen', 'four_pasteur', 'autoclave'],
+        damaged: [],
+        partialOrWrong: ['uv_radiation', 'chemical_agents', 'tyndallisation', 'filtration_02_045']
+      },
+      {
+        id: 'room_air',
+        name: 'Air des locaux et zones de travail',
+        sub: 'Air des locaux / zones de travail',
+        ideal: ['uv_radiation'],
+        damaged: [],
+        partialOrWrong: ['chemical_agents', 'autoclave', 'four_pasteur', 'bec_bunsen', 'tyndallisation', 'filtration_02_045']
+      },
+      {
+        id: 'disinfectants_antibiotics',
+        name: 'Eau de Javel, alcool & antibiotiques',
+        sub: 'Eau de Javel / alcool / antibiotiques',
+        ideal: ['chemical_agents'],
+        damaged: ['four_pasteur', 'bec_bunsen', 'autoclave'],
+        partialOrWrong: ['filtration_02_045', 'uv_radiation', 'tyndallisation']
+      }
+    ];
+
+    function renderSterilizationModule() {
+      const methodGrid = document.getElementById('sterilMethodGrid');
+      methodGrid.innerHTML = sterilMethods.map(m => {
+        const active = m.id === state.selectedMethodId;
+        return `
+          <button onclick="selectSterilMethod('${m.id}')" class="text-left p-3 rounded-xl border transition ${
+            active
+              ? 'bg-teal-600 text-white border-teal-700 shadow'
+              : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-teal-400'
+          }">
+            <div class="font-bold text-xs sm:text-sm">${m.name}</div>
+            <div class="text-[11px] mt-0.5 ${active ? 'text-teal-100' : 'text-slate-500'}">${m.sub}</div>
+          </button>
+        `;
+      }).join('');
+
+      const curMethod = sterilMethods.find(m => m.id === state.selectedMethodId);
+      document.getElementById('selectedMethodBanner').innerHTML = `
+        <div>
+          <div class="text-xs font-bold text-teal-800">${curMethod.sub}</div>
+          <div class="text-sm font-extrabold text-slate-900">${curMethod.name}</div>
+          <p class="text-xs text-slate-600 mt-0.5">${curMethod.desc}</p>
+        </div>
+        <span class="text-xs px-3 py-1 rounded-full bg-teal-100 text-teal-900 font-bold shrink-0">Méthode sélectionnée</span>
+      `;
+
+      const targetsGrid = document.getElementById('sterilTargetsGrid');
+      targetsGrid.innerHTML = sterilTargets.map(t => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm text-slate-900">${t.name}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${t.sub}</div>
+          </div>
+          <button onclick="testSterilization('${t.id}')" class="w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-teal-700 text-white text-xs font-bold transition">
+            Tester
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function selectSterilMethod(id) {
+      state.selectedMethodId = id;
+      renderSterilizationModule();
+    }
+
+    function testSterilization(targetId) {
+      const method = sterilMethods.find(m => m.id === state.selectedMethodId);
+      const target = sterilTargets.find(t => t.id === targetId);
+      const box = document.getElementById('sterilFeedbackBox');
+
+      let badge = 'Inadapté / Incomplet';
+      let cssClass = 'bg-amber-50 border-amber-300 text-amber-950';
+      let detail = `La méthode (${method.name}) n'est pas la plus appropriée pour (${target.name}).`;
+
+      if (target.ideal.includes(method.id)) {
+        badge = 'Succès — Stérile / Adapté';
+        cssClass = 'bg-emerald-50 border-emerald-300 text-emerald-950';
+        if (method.id === 'filtration_02_045') {
+          detail = `Très adapté aux substances thermolabiles : le passage sur membrane de 0,2 µm (ou 0,45 µm selon l'application) retient les microorganismes sans dénaturation thermique.`;
+        } else if (method.id === 'chemical_agents') {
+          detail = `Usage chimique adapté au contexte : respectez la distinction entre action bactéricide (destruction) et bactériostatique (inhibition), ainsi qu'entre désinfection et stérilisation.`;
+        } else {
+          detail = `Traitement de (${target.name}) réussi par (${method.name}) sans dégradation thermique ni contamination.`;
+        }
+      } else if (target.damaged.includes(method.id)) {
+        badge = 'Échec — Altération thermique';
+        cssClass = 'bg-rose-50 border-rose-300 text-rose-950';
+        detail = `L'exposition de (${target.name}) à (${method.name}) provoque une dégradation, carbonisation ou perte d'activité. Privilégiez l'autoclave pour les milieux thermostables ou la filtration (0,2 µm / 0,45 µm) pour les composés thermolabiles.`;
+      } else {
+        detail = `Efficacité insuffisante pour stériliser (${target.name}) : risque de persistance microbienne/sporulée ou inadaptation au support.`;
+      }
+
+      box.className = `mt-5 rounded-xl border p-4 ${cssClass}`;
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-extrabold text-sm">${badge}</span>
+          <span class="text-xs font-bold">${method.name} → ${target.name}</span>
+        </div>
+        <p class="text-xs sm:text-sm mt-1.5 leading-relaxed">${detail}</p>
+      `;
+    }
+
+    // =========================================================================
+    // MODULE 2: WORKSTATION & ASEPTIC TRANSFERS
+    // =========================================================================
+    const stationDescriptions = {
+      petri: '<strong>Boîtes de Pétri :</strong> placées à gauche sur la paillasse et ouvertes uniquement dans la Zone Aseptique pour limiter les chutes de contaminants aériens.',
+      racks: '<strong>Portoirs &amp; lames :</strong> maintiennent les tubes liquides et lames d’observation de manière stable et sécurisée.',
+      media: '<strong>Milieux &amp; solutions stériles :</strong> préparés et stérilisés au préalable, manipulés près de la flamme lors des transferts.',
+      bainmarie: '<strong>Bain-marie à 45 °C :</strong> maintient la gélose fondue à une température douce sans tuer les microorganismes lors de l’ensemencement.',
+      bleach: '<strong>Récipient large contenant de l’eau de Javel :</strong> placé derrière le bec Bunsen pour recueillir les pipettes et matériels contaminés après usage.',
+      pipettes: '<strong>Pipettes graduées / Pasteur stériles :</strong> sorties de leur emballage et utilisées dans la ZA pour les transferts liquides précis.',
+      loop: '<strong>Anse de platine :</strong> flambée au rouge puis refroidie avant de prélever l’inoculum ou de réaliser des stries sur Gélose Nutritive.',
+      tongs: '<strong>Pince en bois :</strong> permet de manipuler les lames ou tubes chauds en toute sécurité.'
+    };
+
+    function inspectStationItem(key) {
+      document.getElementById('stationDetailBox').innerHTML = stationDescriptions[key] || '';
+    }
+
+    function updateBunsenVisual() {
+      const flame = document.getElementById('flameGroup');
+      const zaCircle = document.getElementById('zaCircle');
+      const zaBadge = document.getElementById('zaBadge');
+      const timerText = document.getElementById('bunsenTimerText');
+      const statusEl = document.getElementById('globalLabStatus');
+
+      if (state.bunsenOn) {
+        flame.classList.remove('hidden');
+        zaCircle.className = 'my-4 w-48 h-48 rounded-full border-2 border-teal-400 bg-teal-950/35 za-ring flex flex-col items-center justify-center transition-all duration-300 p-3 text-center';
+        zaBadge.textContent = 'Zone Aseptique (ZA) — Active (~10–15 cm)';
+        zaBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-teal-600 text-white mb-1';
+        statusEl.textContent = state.preheatMinutes >= 15 ? 'Bec Bunsen actif & ZA optimale' : 'Bec Bunsen en préchauffage';
+        statusEl.className = 'text-emerald-300';
+      } else {
+        flame.classList.add('hidden');
+        zaCircle.className = 'my-4 w-48 h-48 rounded-full border-2 border-dashed border-slate-600 flex flex-col items-center justify-center transition-all duration-300 p-3 text-center';
+        zaBadge.textContent = 'Zone Aseptique (ZA) — Inactive';
+        zaBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 mb-1';
+        statusEl.textContent = 'Bec Bunsen éteint';
+        statusEl.className = 'text-amber-300';
+      }
+      timerText.textContent = `Préchauffage : ${state.preheatMinutes} / 15 min`;
+    }
+
+    document.getElementById('toggleBunsenBtn').addEventListener('click', () => {
+      state.bunsenOn = !state.bunsenOn;
+      if (state.bunsenOn && state.preheatMinutes === 0) {
+        state.preheatMinutes = 5;
+      }
+      updateBunsenVisual();
+    });
+
+    document.getElementById('preheatBunsenBtn').addEventListener('click', () => {
+      state.bunsenOn = true;
+      state.preheatMinutes = 15;
+      updateBunsenVisual();
+    });
+
+    // 2-1 Liquid transfer logic
+    function runLiquidStep(step) {
+      const fb = document.getElementById('liquidTransferFeedback');
+      const fill = document.getElementById('liquidBrothFill');
+
+      if (!state.bunsenOn && step < 5) {
+        state.liquidContaminated = true;
+      }
+
+      if (step === 1) {
+        state.liquidStep = Math.max(state.liquidStep, 1);
+        fb.innerHTML = state.bunsenOn
+          ? 'Col du tube flambé dans la <strong>Zone Aseptique</strong>.'
+          : '<span class="text-rose-700 font-bold">Attention :</span> col flambé sans allumer le <strong>bec Bunsen</strong> — risque élevé de contamination aérienne.';
+      } else if (step === 2) {
+        state.liquidStep = Math.max(state.liquidStep, 2);
+        fb.innerHTML = 'Prélèvement de l’échantillon liquide avec une <strong>pipette stérile</strong> près de la flamme.';
+      } else if (step === 3) {
+        state.liquidStep = Math.max(state.liquidStep, 3);
+        fb.innerHTML = 'Transfert dans le <strong>bouillon nutritif</strong> sans toucher les parois externes.';
+      } else if (step === 4) {
+        state.liquidStep = Math.max(state.liquidStep, 4);
+        fb.innerHTML = 'Col flambé à nouveau et tube rebouché.';
+      } else if (step === 5) {
+        if (state.liquidStep < 3) {
+          fb.innerHTML = '<span class="text-amber-800 font-bold">Rappel :</span> effectuez d’abord les étapes de transfert (1 à 3) avant l’incubation.';
+          return;
+        }
+        fill.className = 'w-full h-3/4 transition-all duration-500 flex items-center justify-center text-[10px] font-bold ' +
+          (state.liquidContaminated ? 'bg-amber-400 text-slate-950' : 'bg-amber-200 text-amber-900');
+        fill.textContent = state.liquidContaminated ? 'Troublé' : 'Croissance';
+        fb.innerHTML = state.liquidContaminated
+          ? '<strong>Après 24 h à 37 °C à l’étuve :</strong> apparition d’un <strong>trouble</strong> pouvant inclure des contaminants extérieurs en l’absence de <strong>Zone Aseptique</strong>.'
+          : '<strong>Après 24 h à 37 °C à l’étuve :</strong> <strong>trouble homogène</strong> témoignant d’une croissance bactérienne en <strong>milieu liquide</strong>.';
+      }
+    }
+
+    // 2-2 Quadrant streaking logic
+    function flameLoopAction() {
+      state.loopFlamed = true;
+      document.getElementById('qStatusText').innerHTML =
+        '<strong>Anse de platine</strong> flambée et refroidie. Sélectionnez le quadrant suivant pour tracer les stries.';
+    }
+
+    function streakQuadrant(q) {
+      if (!state.bunsenOn) {
+        state.quadrantMessy = true;
+      }
+      if (!state.loopFlamed && q > 1) {
+        state.quadrantMessy = true;
+      }
+      if (!state.quadrantsStreaked.includes(q)) {
+        state.quadrantsStreaked.push(q);
+      }
+      state.loopFlamed = false;
+      drawQuadrantStreaks();
+      document.getElementById('qStatusText').innerHTML =
+        `Quadrants striés : <strong>${state.quadrantsStreaked.map(n => 'Q' + n).join(' → ')}</strong>. ` +
+        (state.quadrantMessy ? '<span class="text-rose-700 font-bold">Remarque : l’absence de flambage ou de ZA peut entraîner une croissance confluente.</span>' : 'Poursuivez l’<strong>épuisement de la semence</strong> puis cliquez sur Incuber 37 °C / 24 h.');
+    }
+
+    function drawQuadrantStreaks() {
+      const layer = document.getElementById('streakPathsLayer');
+      let svg = '';
+      const coords = {
+        1: 'M 105 92 L 158 38 M 112 96 L 166 48 M 118 100 L 172 60',
+        2: 'M 168 108 L 116 164 M 158 108 L 110 154 M 148 108 L 106 144',
+        3: 'M 94 166 L 38 114 M 94 156 L 46 108 M 94 146 L 54 104',
+        4: 'M 36 90 L 86 36 M 46 92 L 90 46 M 56 94 L 92 56'
+      };
+      state.quadrantsStreaked.forEach(q => {
+        svg += `<path d="${coords[q]}" stroke="#0284c7" stroke-width="2" fill="none" opacity="0.55" stroke-linecap="round" />`;
+      });
+      layer.innerHTML = svg;
+    }
+
+    function incubateQuadrantPlate() {
+      state.quadrantIncubated = true;
+      const colLayer = document.getElementById('coloniesLayer');
+      let cols = '';
+
+      if (state.quadrantsStreaked.length === 0) {
+        document.getElementById('qStatusText').textContent = 'Tracez au moins un quadrant avant l’incubation.';
+        return;
+      }
+
+      if (state.quadrantMessy || state.quadrantsStreaked.length < 3) {
+        for (let i = 0; i < 42; i++) {
+          const cx = 35 + ((i * 29) % 130);
+          const cy = 35 + ((i * 37) % 130);
+          cols += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#d97706" opacity="0.72" />`;
+        }
+        document.getElementById('qStatusText').innerHTML =
+          '<strong>Après 24 h à 37 °C :</strong> <strong>croissance confluente</strong> ou isolement incomplet faute d’épuisement suffisant de la semence ou de ZA.';
+      } else {
+        const q1Pts = [[125,45],[133,42],[141,47],[129,54],[138,56],[147,52],[134,63],[144,64],[152,58],[122,61],[139,71],[149,72]];
+        q1Pts.forEach(([x,y]) => {
+          cols += `<circle cx="${x}" cy="${y}" r="4.8" fill="#ca8a04" opacity="0.88" />`;
+        });
+        const q2Pts = [[135,122],[146,130],[126,136],[138,145],[120,150],[131,158]];
+        q2Pts.forEach(([x,y]) => {
+          cols += `<circle cx="${x}" cy="${y}" r="3.8" fill="#d97706" opacity="0.85" />`;
+        });
+        const q3Pts = [[76,132],[62,144],[52,126],[68,156]];
+        q3Pts.forEach(([x,y]) => {
+          cols += `<circle cx="${x}" cy="${y}" r="3.3" fill="#b45309" opacity="0.85" />`;
+        });
+        const q4Pts = [[64,54],[44,72],[78,76]];
+        q4Pts.forEach(([x,y]) => {
+          cols += `<circle cx="${x}" cy="${y}" r="3.2" fill="#92400e" opacity="0.92" />`;
+        });
+
+        document.getElementById('qStatusText').innerHTML =
+          '<strong>Après 24 h à 37 °C :</strong> isolement réussi sur <strong>Gélose Nutritive</strong> — <strong>colonies jointives</strong> en <strong>Q1</strong> et <strong>colonies isolées</strong> distinctes en <strong>Q4</strong>.';
+      }
+      colLayer.innerHTML = cols;
+    }
+
+    function resetQuadrantPlate() {
+      state.quadrantsStreaked = [];
+      state.quadrantMessy = false;
+      state.quadrantIncubated = false;
+      state.loopFlamed = false;
+      document.getElementById('streakPathsLayer').innerHTML = '';
+      document.getElementById('coloniesLayer').innerHTML = '';
+      document.getElementById('qStatusText').innerHTML =
+        'Boîte réinitialisée. Allumez le <strong>bec Bunsen</strong>, flammez l’anse, puis tracez les stries <strong>Q1 → Q2 → Q3 → Q4</strong>.';
+    }
+
+    // =========================================================================
+    // MODULE 3: ENVIRONMENTAL CONTAMINATION
+    // =========================================================================
+    function setEnvIncubation(after) {
+      state.envAfterIncubation = after;
+      document.getElementById('viewBeforeIncBtn').className =
+        `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold ${!after ? 'bg-slate-800 text-white' : 'bg-slate-200 text-slate-800'}`;
+      document.getElementById('viewAfterIncBtn').className =
+        `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold ${after ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-800'}`;
+      renderEnvironmentPlates();
+    }
+
+    function setAntisepticMode(mode) {
+      state.antisepticMode = mode;
+      ['savon', 'alcool', 'javel'].forEach(m => {
+        const btn = document.getElementById('antiBtn-' + m);
+        btn.className = `anti-btn px-3 py-1.5 rounded-lg font-bold ${
+          m === mode ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-800'
+        }`;
+      });
+      renderEnvironmentPlates();
+    }
+
+    function drawMiniPetri(svgId, coloniesSpec) {
+      const svg = document.getElementById(svgId);
+      let circles = `<circle cx="60" cy="60" r="54" fill="#fef9c3" stroke="#94a3b8" stroke-width="4" />`;
+      if (state.envAfterIncubation && coloniesSpec && coloniesSpec.length > 0) {
+        coloniesSpec.forEach(c => {
+          circles += `<circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="${c.color}" opacity="${c.op || 0.85}" />`;
+        });
+      }
+      svg.innerHTML = circles;
+    }
+
+    function renderEnvironmentPlates() {
+      const mins = parseInt(document.getElementById('airExposureMins').value, 10);
+      const after = state.envAfterIncubation;
+
+      const airCount = mins === 5 ? 7 : mins === 10 ? 14 : 22;
+      const airCols = [];
+      const palette = ['#d97706', '#f59e0b', '#ca8a04', '#e11d48', '#0284c7', '#65a30d'];
+      for (let i = 0; i < airCount; i++) {
+        const angle = i * 2.39996;
+        const rad = 10 + (i / airCount) * 34;
+        airCols.push({
+          x: Math.round(60 + Math.cos(angle) * rad),
+          y: Math.round(60 + Math.sin(angle) * rad),
+          r: (i % 3) + 2.5,
+          color: palette[i % palette.length]
+        });
+      }
+      drawMiniPetri('airExposedSvg', airCols);
+      document.getElementById('airExposedDesc').innerHTML = after
+        ? `Après 24 h à 37 °C (${mins} min hors ZA) : présence de <strong>différents types de colonies</strong> avec une densité croissante selon la durée d'exposition.`
+        : `Avant incubation : gélose nutritive (GN) vierge sans colonies visibles après ${mins} min d'exposition à l'air.`;
+
+      const zaCols = mins === 15 ? [{ x: 62, y: 58, r: 2.2, color: '#d97706', op: 0.65 }] : [];
+      drawMiniPetri('airZaSvg', zaCols);
+      document.getElementById('airZaDesc').innerHTML = after
+        ? `Après 24 h à 37 °C près du <strong>bec Bunsen</strong> : <strong>aucune colonie</strong> (ou contamination très faible) grâce aux courants convectifs et à la Zone Aseptique.`
+        : `Avant incubation : boîte GN placée dans la Zone Aseptique.`;
+
+      const tapCols = [
+        { x: 42, y: 46, r: 2.5, color: '#d97706' },
+        { x: 76, y: 68, r: 2.8, color: '#ca8a04' },
+        { x: 54, y: 78, r: 2.3, color: '#0284c7' }
+      ];
+      drawMiniPetri('waterTapSvg', tapCols);
+      document.getElementById('waterTapDesc').innerHTML = after
+        ? `Après 24 h à 37 °C : charge microbienne faible/limitée par rapport à l'eau de rivière.`
+        : `Avant incubation : ensemencement par une goutte d'<strong>eau du robinet</strong> en quadrants.`;
+
+      const riverCols = [];
+      for (let i = 0; i < 26; i++) {
+        const a = i * 1.9;
+        const rDist = 8 + (i % 7) * 5.2;
+        riverCols.push({
+          x: Math.round(60 + Math.cos(a) * rDist),
+          y: Math.round(60 + Math.sin(a) * rDist),
+          r: (i % 4) + 2.2,
+          color: palette[(i + 2) % palette.length]
+        });
+      }
+      drawMiniPetri('waterRiverSvg', riverCols);
+      document.getElementById('waterRiverDesc').innerHTML = after
+        ? `Après 24 h à 37 °C : <strong>forte densité et diversité</strong> de colonies reflétant une flore aquatique abondante dans l'eau de rivière.`
+        : `Avant incubation : ensemencement par une goutte d'<strong>eau de rivière</strong> en quadrants.`;
+
+      const dirtyCols = [];
+      for (let i = 0; i < 24; i++) {
+        const a = i * 2.1;
+        const dist = 6 + (i % 6) * 5.8;
+        dirtyCols.push({
+          x: Math.round(60 + Math.cos(a) * dist),
+          y: Math.round(60 + Math.sin(a) * dist),
+          r: 3.4,
+          color: i % 2 === 0 ? '#d97706' : '#f59e0b',
+          op: 0.9
+        });
+      }
+      drawMiniPetri('bodyDirtyFingerSvg', dirtyCols);
+      document.getElementById('bodyDirtyFingerDesc').innerHTML = after
+        ? `Après 24 h à 37 °C : <strong>amas de colonies</strong> et croissance marquée illustrant le microbiote cutané.`
+        : `Avant incubation : contact direct avec un <strong>doigt non lavé</strong>.`;
+
+      const cleanCols = state.antisepticMode === 'savon'
+        ? [{ x: 58, y: 62, r: 2.3, color: '#d97706', op: 0.65 }]
+        : [];
+      drawMiniPetri('bodyCleanFingerSvg', cleanCols);
+      document.getElementById('bodyCleanFingerDesc').innerHTML = after
+        ? (state.antisepticMode === 'savon'
+          ? `Après 24 h à 37 °C après lavage au <strong>savon</strong> : nette diminution (voire <strong>aucune colonie</strong>).`
+          : `Après 24 h à 37 °C après traitement par <strong>${state.antisepticMode === 'alcool' ? 'solution hydro-alcoolique' : 'eau de Javel'}</strong> : <strong>aucune colonie</strong>.`)
+        : `Avant incubation : contact avec un doigt traité (${state.antisepticMode}).`;
+
+      const hairCols = [
+        { x: 48, y: 45, r: 3, color: '#d97706' },
+        { x: 65, y: 52, r: 3.5, color: '#ca8a04' },
+        { x: 55, y: 68, r: 2.8, color: '#0284c7' },
+        { x: 72, y: 72, r: 3.2, color: '#e11d48' },
+        { x: 42, y: 64, r: 2.7, color: '#65a30d' }
+      ];
+      drawMiniPetri('bodyHairSvg', hairCols);
+      document.getElementById('bodyHairDesc').innerHTML = after
+        ? `Après 24 h à 37 °C : <strong>différents types de colonies autour du cheveu</strong>.`
+        : `Avant incubation : dépôt d'un <strong>cheveu</strong> sur la gélose nutritive.`;
+
+      const teethCols = [
+        { x: 45, y: 42, r: 3.2, color: '#f59e0b' },
+        { x: 64, y: 48, r: 3.5, color: '#d97706' },
+        { x: 52, y: 62, r: 3, color: '#ca8a04' },
+        { x: 74, y: 65, r: 3.3, color: '#eab308' },
+        { x: 48, y: 78, r: 2.9, color: '#b45309' },
+        { x: 68, y: 82, r: 3.1, color: '#d97706' }
+      ];
+      drawMiniPetri('bodyTeethSvg', teethCols);
+      document.getElementById('bodyTeethDesc').innerHTML = after
+        ? `Après 24 h à 37 °C : colonies bactériennes buccales variées issues du prélèvement dentaire par <strong>tige-coton stérile</strong>.`
+        : `Avant incubation : prélèvement sur les dents avec une <strong>tige-coton stérile</strong>.`;
+    }
+
+    // =========================================================================
+    // MODULE 4: QUIZ TP1
+    // =========================================================================
+    const quizQuestions = [
+      {
+        q: 'Quelle méthode est indispensable pour stériliser une solution thermolabile ne supportant pas l’autoclave ?',
+        fr: 'Milieu / solution thermolabile',
+        options: [
+          'Filtration sur membrane de 0,2 µm / 0,45 µm',
+          'Four Pasteur à chaleur sèche élevée',
+          'Ajout d’eau de Javel concentrée'
+        ],
+        correct: 0,
+        explain: 'La filtration sur membrane de 0,2 µm ou 0,45 µm retient les microorganismes sans exposer les molécules thermolabiles à la chaleur.'
+      },
+      {
+        q: 'Où se place le récipient contenant de l’eau de Javel par rapport au bec Bunsen sur le poste de travail ?',
+        fr: 'Poste de travail — Bec Bunsen',
+        options: [
+          'Derrière le bec Bunsen',
+          'Directement dans la flamme bleue',
+          'À l’intérieur d’une boîte de Pétri ouverte'
+        ],
+        correct: 0,
+        explain: 'Le récipient à large ouverture contenant de l’eau de Javel se place derrière le bec Bunsen pour garder l’espace de travail clair et sécurisé.'
+      },
+      {
+        q: 'Quel est l’objectif principal de l’ensemencement en 4 quadrants (Q1–Q4) avec des stries serrées ?',
+        fr: 'Épuisement de la semence — Colonies isolées',
+        options: [
+          'Épuiser la semence afin d’obtenir des colonies isolées dans le dernier quadrant',
+          'Épaissir la couche de gélose au centre de la boîte',
+          'Empêcher toute croissance bactérienne'
+        ],
+        correct: 0,
+        explain: 'La dilution progressive par stries (épuisement de la semence) permet d’obtenir des colonies isolées exploitables pour l’étude et le repiquage.'
+      },
+      {
+        q: 'Quelle est la différence entre un agent bactéricide et un agent bactériostatique ?',
+        fr: 'Bactéricide vs Bactériostatique',
+        options: [
+          'Un agent bactéricide tue les bactéries tandis qu’un agent bactériostatique bloque leur multiplication',
+          'Un agent bactéricide bloque la croissance uniquement tandis qu’un bactériostatique détruit les spores',
+          'Il n’existe aucune différence entre les deux termes'
+        ],
+        correct: 0,
+        explain: 'L’effet bactéricide entraîne la mort des cellules bactériennes, alors que l’effet bactériostatique inhibe temporairement leur division.'
+      },
+      {
+        q: 'Quel résultat observe-t-on après 24 h à 37 °C sur une boîte de Gélose Nutritive exposée à l’air hors Zone Aseptique ?',
+        fr: "Contamination par l'air",
+        options: [
+          'L’apparition de différents types de colonies',
+          'L’absence systématique de toute colonie',
+          'La liquéfaction complète de la gélose'
+        ],
+        correct: 0,
+        explain: 'Les particules et microorganismes en suspension dans l’air se déposent sur la gélose et forment des colonies variées après incubation.'
+      },
+      {
+        q: 'Qu’est-ce qui caractérise la croissance en milieu liquide par rapport au milieu gélosé ?',
+        fr: 'Milieu liquide vs Milieu gélosé',
+        options: [
+          'L’apparition d’un trouble et l’intérêt pour la mesure de DO / croissance rapide',
+          'La formation de colonies isolées de forme et couleur distinctes',
+          'L’impossibilité de croissance microbienne'
+        ],
+        correct: 0,
+        explain: 'En milieu liquide, la croissance se manifeste généralement par un trouble et se prête aux mesures de densité optique (DO) et à la multiplication rapide.'
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = quizQuestions.map((item, idx) => {
+        const picked = state.quizAnswers[idx];
+        const answered = picked !== undefined;
+        const isCorrect = picked === item.correct;
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-xs sm:text-sm text-slate-900">${idx + 1}. ${item.q}</div>
+              <span class="text-[11px] font-semibold text-teal-700">${item.fr}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${item.options.map((opt, oIdx) => {
+                let btnCls = 'bg-white border-slate-300 text-slate-800 hover:border-teal-500';
+                if (answered) {
+                  if (oIdx === item.correct) btnCls = 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold';
+                  else if (oIdx === picked) btnCls = 'bg-rose-100 border-rose-500 text-rose-950 font-bold';
+                }
+                return `
+                  <button onclick="answerQuiz(${idx}, ${oIdx})" class="w-full text-left px-3.5 py-2 rounded-lg border text-xs sm:text-sm transition ${btnCls}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${answered ? `
+              <div class="p-2.5 rounded-lg text-xs ${isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-amber-50 text-amber-950 border border-amber-200'}">
+                <strong>${isCorrect ? 'Bonne réponse :' : 'Explication :'}</strong> ${item.explain}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const score = Object.entries(state.quizAnswers).filter(([k, v]) => quizQuestions[Number(k)].correct === v).length;
+      document.getElementById('quizScoreBadge').textContent = `Score : ${score} / ${quizQuestions.length}`;
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      state.quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      state.quizAnswers = {};
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // MODULE TAB NAVIGATION & INITIALIZATION
+    // =========================================================================
+    function switchModule(modId) {
+      state.activeModule = modId;
+      document.querySelectorAll('.module-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== 'mod-' + modId);
+      });
+      document.querySelectorAll('.mod-tab').forEach(btn => {
+        const active = btn.dataset.mod === modId;
+        btn.className = `mod-tab flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+          active
+            ? 'bg-teal-600 text-white shadow'
+            : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+        }`;
+      });
+    }
+
+    document.querySelectorAll('.mod-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchModule(btn.dataset.mod));
+    });
+
+    // Initial render
+    renderSterilizationModule();
+    updateBunsenVisual();
+    renderEnvironmentPlates();
+    renderQuiz();
+  </script>
+</body>
+</html>

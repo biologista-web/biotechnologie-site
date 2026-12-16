@@ -5,10 +5,184 @@
 (function () {
   const STYLE_ID = "benahmed-ai-platform-styles";
   const MODAL_ID = "benahmedAiPlatformModal";
+  const FOLLOW_UP_TERMS = new Set([
+    "definition", "definir", "explique", "expliquer", "detail", "details",
+    "resume", "resumer", "exemple", "exemples", "formule", "calcul",
+    "methode", "developpe", "precise", "pourquoi", "comment"
+  ]);
+  const GENERIC_QUERY_TERMS = new Set([
+    "cours", "td", "quiz", "examen", "exercices", "simulation", "branche",
+    "plateforme", "contenu", "contenus", "site", "disponible", "disponibles",
+    "information", "informations", "definition", "definir", "explique",
+    "expliquer", "detail", "details", "resume", "resumer", "exemple",
+    "exemples", "formule", "calcul", "methode", "donne", "donner"
+  ]);
+  let lastConversationTopic = "";
+  let selectedBranch = "__auto__";
+  let platformIndexPromise = null;
+
+  const KNOWLEDGE_REFERENCES = {
+    libretexts: "https://bio.libretexts.org/Bookshelves/Cell_and_Molecular_Biology/Basic_Cell_and_Molecular_Biology_(Bergtrom)",
+    libretextsDna: "https://bio.libretexts.org/Bookshelves/Cell_and_Molecular_Biology/Basic_Cell_and_Molecular_Biology_(Bergtrom)/15%3A_DNA_Technologies",
+    libretextsPcr: "https://bio.libretexts.org/Bookshelves/Cell_and_Molecular_Biology/Basic_Cell_and_Molecular_Biology_(Bergtrom)/15%3A_DNA_Technologies/15.05%3A_The_Polymerase_Chain_Reaction_(PCR)",
+    libretextsCellCycle: "https://bio.libretexts.org/Bookshelves/Cell_and_Molecular_Biology/Basic_Cell_and_Molecular_Biology_(Bergtrom)/19%3A_Cell_Division_and_the_Cell_Cycle",
+    biologyOnlineCell: "https://www.biologyonline.com/dictionary/cell",
+    biologyOnlineMembrane: "https://www.biologyonline.com/dictionary/cell-membrane",
+    biologyOnlineGene: "https://www.biologyonline.com/dictionary/gene",
+    biologyOnlineDna: "https://www.biologyonline.com/dictionary/deoxyribonucleic-acid",
+    biologyOnlineAllele: "https://www.biologyonline.com/dictionary/allele",
+    biologyOnlineEnzyme: "https://www.biologyonline.com/dictionary/enzyme",
+    biologyOnlineMicrobiology: "https://www.biologyonline.com/dictionary/microbiology",
+    biologyOnlineVirus: "https://www.biologyonline.com/dictionary/virus",
+    biologyOnlineMendel: "https://www.biologyonline.com/articles/mendel-s-laws-definitions",
+    umnTextbook: "https://open.umn.edu/opentextbooks/textbooks/cell-biology-genetics-and-biochemistry-for-preclinical-students"
+  };
+  const LOCAL_KNOWLEDGE_BASE = [
+    {
+      branch: "Biologie cellulaire",
+      title: "Définition de la cellule",
+      tags: ["cellule", "unité fondamentale", "structure", "fonction"],
+      answer: "La cellule est l’unité structurale et fonctionnelle de base du vivant, capable d’assurer les fonctions nécessaires à son fonctionnement.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineCell, KNOWLEDGE_REFERENCES.libretexts, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biologie cellulaire",
+      title: "Cellules procaryotes et eucaryotes",
+      tags: ["procaryote", "eucaryote", "noyau", "bactérie", "comparaison"],
+      answer: "Une cellule eucaryote possède un noyau délimité par une enveloppe et des organites membranaires, tandis qu’une cellule procaryote n’a pas de noyau et porte généralement son ADN dans une région du cytoplasme.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineCell, KNOWLEDGE_REFERENCES.libretexts, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biologie cellulaire",
+      title: "Rôle de la membrane plasmique",
+      tags: ["membrane", "plasmique", "phospholipides", "transport", "perméabilité"],
+      answer: "La membrane plasmique sépare le contenu cellulaire du milieu extérieur et contrôle sélectivement les échanges grâce à une bicouche lipidique contenant notamment des protéines.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineMembrane, KNOWLEDGE_REFERENCES.libretexts, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biologie cellulaire",
+      title: "Transport passif et transport actif",
+      tags: ["transport", "diffusion", "passif", "actif", "gradient", "membrane"],
+      answer: "Le transport passif déplace des substances sans dépense directe d’énergie, généralement selon leur gradient, alors que le transport actif utilise de l’énergie pour déplacer certaines substances à contre-gradient.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineMembrane, KNOWLEDGE_REFERENCES.libretexts]
+    },
+    {
+      branch: "Génétique",
+      title: "Définition d’un gène",
+      tags: ["gène", "adn", "information génétique", "expression"],
+      answer: "Un gène est une séquence d’ADN qui contribue à la production d’un ARN fonctionnel ou, dans de nombreux cas, d’une protéine.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineGene, KNOWLEDGE_REFERENCES.biologyOnlineDna, KNOWLEDGE_REFERENCES.libretextsDna, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Génétique",
+      title: "Définition d’un allèle",
+      tags: ["allèle", "variant", "gène", "locus", "génétique"],
+      answer: "Un allèle est une version d’un même gène, située à un locus donné; des allèles différents peuvent porter des variantes de séquence.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineAllele, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Génétique",
+      title: "ADN et ARN : différences",
+      tags: ["adn", "arn", "nucléotide", "uracile", "thymine", "comparaison"],
+      answer: "L’ADN stocke l’information génétique et contient du désoxyribose avec la thymine, tandis que l’ARN contient du ribose et utilise l’uracile; les ARN remplissent plusieurs rôles, notamment dans l’expression des gènes.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineDna, KNOWLEDGE_REFERENCES.libretextsDna, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Génétique",
+      title: "Expression d’un gène",
+      tags: ["expression", "transcription", "traduction", "arn", "protéine"],
+      answer: "Pour un gène codant une protéine, l’information de l’ADN est d’abord transcrite en ARN, puis l’ARN messager est traduit par les ribosomes en une chaîne polypeptidique.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineGene, KNOWLEDGE_REFERENCES.libretextsDna, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Génétique",
+      title: "Lois de Mendel",
+      tags: ["mendel", "ségrégation", "assortiment indépendant", "hérédité", "génétique"],
+      answer: "La loi de ségrégation décrit la séparation des deux allèles d’un gène lors de la formation des gamètes; l’assortiment indépendant concerne des gènes non liés, dont les allèles se répartissent indépendamment.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineMendel, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Microbiologie",
+      title: "Définition de la microbiologie",
+      tags: ["microbiologie", "micro-organisme", "bactérie", "champignon", "protozoaire"],
+      answer: "La microbiologie étudie les micro-organismes et les agents biologiques microscopiques, ainsi que leurs activités et leurs relations avec leur environnement.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineMicrobiology, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Microbiologie",
+      title: "Virus et bactéries : différences",
+      tags: ["virus", "bactérie", "cellule", "infection", "comparaison"],
+      answer: "Une bactérie est une cellule procaryote capable de se multiplier par division, tandis qu’un virus est une entité acellulaire qui doit utiliser une cellule hôte pour produire de nouvelles particules virales.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineVirus, KNOWLEDGE_REFERENCES.biologyOnlineCell, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Microbiologie",
+      title: "Fermentation et respiration",
+      tags: ["fermentation", "respiration", "atp", "métabolisme", "microbiologie"],
+      answer: "La respiration utilise une chaîne de transport d’électrons pour produire de l’énergie, tandis que la fermentation réoxyde le NADH sans chaîne respiratoire et ne tire son ATP que de la phosphorylation au niveau du substrat.",
+      references: ["Contenu de microbiologie de la plateforme", KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biochimie",
+      title: "Définition d’une enzyme",
+      tags: ["enzyme", "catalyse", "catalyseur", "réaction", "biochimie"],
+      answer: "Une enzyme est un catalyseur biologique qui accélère une réaction en abaissant son énergie d’activation, sans être consommé au cours du bilan de la réaction.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineEnzyme, KNOWLEDGE_REFERENCES.libretexts, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biochimie",
+      title: "Enzyme, substrat et site actif",
+      tags: ["enzyme", "substrat", "site actif", "spécificité"],
+      answer: "Le substrat est la molécule sur laquelle agit une enzyme; il se fixe au site actif, dont les propriétés permettent une reconnaissance et une catalyse adaptées.",
+      references: [KNOWLEDGE_REFERENCES.biologyOnlineEnzyme, KNOWLEDGE_REFERENCES.libretexts, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biochimie",
+      title: "Glycolyse",
+      tags: ["glycolyse", "glucose", "pyruvate", "atp", "nadh"],
+      answer: "La glycolyse est une voie du cytosol qui transforme une molécule de glucose en deux pyruvates et produit un bilan net de deux ATP et deux NADH.",
+      references: ["Contenu de biologie cellulaire et microbiologie de la plateforme", KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biochimie",
+      title: "Rôle de l’ATP",
+      tags: ["atp", "énergie", "adp", "phosphate", "biochimie"],
+      answer: "L’ATP est une molécule qui transfère de l’énergie chimique entre des réactions cellulaires; son hydrolyse en ADP et phosphate peut être couplée à des processus nécessitant de l’énergie.",
+      references: ["Contenu de microbiologie de la plateforme", KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biotechnologie",
+      title: "PCR : principe et usage",
+      tags: ["pcr", "amplification", "adn", "amorces", "biotechnologie"],
+      answer: "La PCR amplifie in vitro une région ciblée d’ADN à l’aide d’amorces et d’une ADN polymérase, en répétant des cycles de séparation des brins, d’hybridation des amorces et d’élongation.",
+      references: [KNOWLEDGE_REFERENCES.libretextsPcr, KNOWLEDGE_REFERENCES.libretextsDna, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biotechnologie",
+      title: "PCR et séquençage : différences",
+      tags: ["pcr", "séquençage", "adn", "amplification", "comparaison"],
+      answer: "La PCR augmente le nombre de copies d’une région d’ADN ciblée, tandis que le séquençage détermine l’ordre des nucléotides dans un fragment d’ADN.",
+      references: [KNOWLEDGE_REFERENCES.libretextsDna, KNOWLEDGE_REFERENCES.libretextsPcr, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biotechnologie",
+      title: "ADN complémentaire et bibliothèque génomique",
+      tags: ["adnc", "bibliothèque", "génomique", "arn messager", "clonage"],
+      answer: "Une bibliothèque d’ADN complémentaire est construite à partir des ARN exprimés dans un type cellulaire et un état donnés, tandis qu’une bibliothèque génomique représente des fragments de l’ADN génomique, y compris des régions non codantes.",
+      references: [KNOWLEDGE_REFERENCES.libretextsDna, KNOWLEDGE_REFERENCES.umnTextbook]
+    },
+    {
+      branch: "Biologie cellulaire",
+      title: "Mitose et méiose : différences",
+      tags: ["mitose", "méiose", "division cellulaire", "chromosome", "comparaison"],
+      answer: "La mitose conserve généralement le nombre de chromosomes et produit deux cellules filles, tandis que la méiose comporte deux divisions successives et réduit de moitié le nombre de chromosomes pour former des cellules haploïdes.",
+      references: [KNOWLEDGE_REFERENCES.libretextsCellCycle, "Contenu de biologie cellulaire de la plateforme", KNOWLEDGE_REFERENCES.umnTextbook]
+    }
+  ];
 
   const STOP_WORDS = new Set(
     ("a au aux avec ce ces dans de des du elle en et eux il je la le leur lui ma mais me meme mes moi mon ne nos notre nous on ou par pas pour qu que quel quelle quels quelles qui sa sans se ses son sur ta te tes toi ton tu un une vos votre vous est sont " +
-      "comment pourquoi expliquer explique donne donner fais faire trouver cherche recherche veux voudrais pouvez peut quoi quest cest svp stp the what how explain tell me is are a an and or to in on " +
+      "comment pourquoi expliquer explique donne donner fais fait faire fonctionne sert trouver cherche recherche veux voudrais pouvez peut quoi qu quest cest svp stp the what how explain tell me is are a an and or to in on " +
       "ما ماذا كيف لماذا هل هو هي من في على الى عن مع هذا هذه تلك ذلك كان تكون اشرح اشرحلي اعطني اريد اريد ان ممكن")
       .split(/\s+/)
       .filter(Boolean)
@@ -98,6 +272,14 @@
       if (value) chunks.push(value);
     });
     return cleanText(chunks.join(" "));
+  }
+
+  function formulaElementText(el) {
+    const markup = el.innerHTML
+      .replace(/<sup\b[^>]*>([\s\S]*?)<\/sup>/gi, "^$1")
+      .replace(/<sub\b[^>]*>([\s\S]*?)<\/sub>/gi, "_$1");
+    const parsed = new DOMParser().parseFromString(markup, "text/html");
+    return cleanText(parsed.body.textContent);
   }
 
   function getElementSource(el, baseSource) {
@@ -193,7 +375,14 @@
         el.classList.contains("bai-hero-btn")
       ) return;
 
-      const text = elementText(el);
+      let text = elementText(el);
+      if (el.matches("[class*='formula'],[class*='equation']")) {
+        const formulaText = formulaElementText(el);
+        const previousLabel = el.previousElementSibling && el.previousElementSibling.matches("p")
+          ? elementText(el.previousElementSibling)
+          : "";
+        text = cleanText([previousLabel, formulaText].filter(Boolean).join(" "));
+      }
       if (el.matches("section,article,[role='region']") && text.length > 2600) return;
       const context = getElementSource(el, baseSource);
       let href = context.href;
@@ -209,7 +398,8 @@
         : el.matches("a[href]") ? "link"
           : el.matches("button") ? "control"
             : el.matches("iframe[src]") ? "iframe"
-              : "dom";
+                : el.matches("[class*='formula'],[class*='equation']") ? "formula"
+                  : "dom";
       addChunkedEntry(entries, seen, text, source, href, kind, 2);
 
       Array.from(el.attributes || []).forEach((attribute) => {
@@ -396,29 +586,43 @@
   }
 
   async function indexPlatformContent() {
-    const entries = [];
+    if (platformIndexPromise) return platformIndexPromise;
+    const entries = LOCAL_KNOWLEDGE_BASE.map((card) => ({
+      title: card.title,
+      text: card.answer,
+      source: `${card.branch} — Base éducative locale`,
+      href: "",
+      kind: "curated",
+      priority: 8,
+      keywords: card.tags,
+      references: card.references
+    }));
     const seen = new Set();
-    extractDomEntries(document, "", document.baseURI, entries, seen);
-    extractWindowData(entries, seen);
+    platformIndexPromise = (async () => {
+      extractDomEntries(document, "", document.baseURI, entries, seen);
+      extractWindowData(entries, seen);
 
-    const initialUrls = collectResourceUrls();
-    const firstPass = await Promise.all(initialUrls.map(loadResource));
-    const discoveredHtml = new Set();
-    firstPass.forEach((resource) => {
-      indexResource(resource, entries, seen);
-      if (/\.js$/i.test(new URL(resource.url).pathname) && resource.text) {
-        referencedHtmlUrls(resource.text, resource.url).forEach((url) => discoveredHtml.add(url));
-      }
-    });
+      const initialUrls = collectResourceUrls();
+      const firstPass = await Promise.all(initialUrls.map(loadResource));
+      const discoveredHtml = new Set();
+      firstPass.forEach((resource) => {
+        indexResource(resource, entries, seen);
+        if (/\.js$/i.test(new URL(resource.url).pathname) && resource.text) {
+          referencedHtmlUrls(resource.text, resource.url).forEach((url) => discoveredHtml.add(url));
+        }
+      });
 
-    const extraUrls = Array.from(discoveredHtml)
-      .filter((url) => !initialUrls.includes(url))
-      .slice(0, 30);
-    const secondPass = await Promise.all(extraUrls.map(loadResource));
-    secondPass.forEach((resource) => {
-      indexResource(resource, entries, seen);
+      const extraUrls = Array.from(discoveredHtml)
+        .filter((url) => !initialUrls.includes(url))
+        .slice(0, 30);
+      const secondPass = await Promise.all(extraUrls.map(loadResource));
+      secondPass.forEach((resource) => indexResource(resource, entries, seen));
+      return entries;
+    })().catch((error) => {
+      platformIndexPromise = null;
+      throw error;
     });
-    return entries;
+    return platformIndexPromise;
   }
 
   function queryTerms(query) {
@@ -448,17 +652,25 @@
     const body = normalizeText(entry.text);
     const title = normalizeText(entry.title);
     const source = normalizeText(entry.source);
+    const keywords = normalizeText((entry.keywords || []).join(" "));
     let score = 0;
     let hits = 0;
     terms.forEach((term) => {
       const inTitle = title.includes(term);
       const inSource = source.includes(term);
       const inBody = body.includes(term);
-      if (inTitle) score += 5;
-      if (inSource) score += 4;
+      const inKeywords = keywords.includes(term);
+      if (inTitle) score += 8;
+      if (inSource) score += 7;
       if (inBody) score += 1.5;
-      if (inTitle || inSource || inBody) hits += 1;
+      if (inKeywords) score += 4;
+      if (inTitle || inSource || inBody || inKeywords) hits += 1;
     });
+    if (normalizedQuery.length > 3 && (title.includes(normalizedQuery) || source.includes(normalizedQuery))) {
+      score += 14;
+    } else if (normalizedQuery.length > 3 && body.includes(normalizedQuery)) {
+      score += 8;
+    }
     if (
       intent === "Formule ou méthode" &&
       /[=≈]/.test(entry.text) &&
@@ -470,30 +682,60 @@
         /gtotal|grossissement|resolution|diametre/.test(body)
       ) hits += 1;
     }
-    if (normalizedQuery.length > 3 && (title.includes(normalizedQuery) || body.includes(normalizedQuery))) {
-      score += 7;
-    }
+    if (intent === "Formule ou méthode" && entry.kind === "formula") score += 30;
     score += entry.priority || 0;
     return { ...entry, score, coverage: terms.length ? hits / terms.length : 0 };
+  }
+
+  function getActiveBranch() {
+    const explorer = document.getElementById("explorateur");
+    const title = document.getElementById("exp-title");
+    if (explorer && !explorer.classList.contains("hidden") && title) {
+      return cleanText(title.textContent);
+    }
+    return "";
+  }
+
+  function getConversationQuery(prompt) {
+    const promptTerms = queryTerms(prompt);
+    const specificTerms = promptTerms.filter((term) => !GENERIC_QUERY_TERMS.has(term));
+    const isFollowUp = promptTerms.length === 0 ||
+      promptTerms.every((term) => FOLLOW_UP_TERMS.has(term) || GENERIC_QUERY_TERMS.has(term));
+    if (!isFollowUp && specificTerms.length) {
+      lastConversationTopic = specificTerms.join(" ");
+    }
+    const branchContext = selectedBranch !== "__auto__" ? selectedBranch : getActiveBranch();
+    const topic = isFollowUp ? branchContext || lastConversationTopic : "";
+    return {
+      query: [prompt, topic].filter(Boolean).join(" "),
+      topic
+    };
   }
 
   function rankSentences(entry, terms, intent) {
     const sentences = entry.text
       .split(/(?<=[.!?؟؛])\s+|\s*[•|]\s+|\s{2,}/)
       .map(cleanText)
-      .filter((sentence) => sentence.length >= 24);
+      .filter((sentence) => sentence.length >= 20);
     const candidates = sentences.length ? sentences : [entry.text];
     return candidates
       .map((sentence) => {
         const normalized = normalizeText(sentence);
         let score = terms.reduce((total, term) => total + (normalized.includes(term) ? 2 : 0), 0);
-        if (intent === "Formule ou méthode" && /[=≈×÷±µ%]|formule|calcul|etape|etapes|methode/.test(sentence)) score += 2;
+        const explanatoryLanguage = entry.kind === "curated" ||
+          /\b(est|sont|designe|correspond|constitue|consiste|etude|etudie|science|permet|comprend|inclut|represente|definit|se compose|joue un role)\b/.test(normalized) ||
+          /[:=]/.test(sentence) ||
+          (intent === "Formule ou méthode" && /[=≈×÷/]/.test(sentence));
+        score += explanatoryLanguage ? 4 : -4;
+        if (intent === "Formule ou méthode" && /[=≈]/.test(sentence) && /[×·*/]/.test(sentence)) score += 6;
+        if (intent === "Formule ou méthode" && /formule|calcul|etape|etapes|methode/.test(sentence)) score += 2;
         if (intent === "Comparaison" && /contrairement|alors que|tandis|difference|commun|compare|vs| versus/i.test(sentence)) score += 2;
         if (intent === "Définition" && /\best\b|\bdesigne\b|\bcorrespond\b|يعرف|هو عبارة/.test(normalized)) score += 2;
         return { sentence, score };
       })
       .sort((a, b) => b.score - a.score)
-      .slice(0, 2)
+      .filter((item) => item.score > 0)
+      .slice(0, 1)
       .map((item) => item.sentence);
   }
 
@@ -530,20 +772,50 @@
 
   async function buildSiteReply(prompt) {
     const entries = await indexPlatformContent();
-    const terms = queryTerms(prompt);
-    const normalizedQuery = normalizeText(prompt);
+    const context = getConversationQuery(prompt);
+    const terms = queryTerms(context.query);
+    const normalizedQuery = normalizeText(context.query);
     const intent = inferIntent(prompt);
+    const activeBranch = selectedBranch !== "__auto__"
+      ? selectedBranch
+      : getActiveBranch();
+    const normalizedBranch = normalizeText(activeBranch);
+    const branchTerms = queryTerms(activeBranch);
     const matches = entries
       .map((entry) => scoreEntry(entry, terms, normalizedQuery, intent))
       .filter((entry) => entry.score > 0 && !["heading", "link", "control", "iframe"].includes(entry.kind))
+      .map((entry) => {
+        const source = normalizeText(entry.source);
+        const body = normalizeText(entry.text);
+        const branchMatches = branchTerms.filter((term) => source.includes(term) || body.includes(term));
+        if (normalizedBranch && (source.includes(normalizedBranch) || body.includes(normalizedBranch))) {
+          entry.score += 12;
+        } else if (normalizedBranch && branchTerms.length && branchMatches.length === branchTerms.length) {
+          entry.score += 9;
+        }
+        if (context.topic) {
+          const contextHits = queryTerms(context.topic).filter((term) => source.includes(term) || body.includes(term));
+          entry.score += contextHits.length * 3;
+        }
+        return entry;
+      })
       .sort((a, b) => b.score - a.score || b.coverage - a.coverage);
-    const exactMatch = matches.find((entry) =>
-      entry.coverage >= (terms.length > 2 ? 0.34 : 0.5) &&
-      entry.score >= 3.5 &&
-      answerText(rankSentences(entry, terms, intent)[0] || entry.text)
-    );
+    const minimumCoverage = terms.length > 2 ? 0.5 : 0.5;
+    const exactMatch = matches.find((entry) => {
+      const sentenceMatches = rankSentences(entry, terms, intent);
+      const answer = sentenceMatches.join(" ");
+      const answerTerms = normalizeText(answer);
+      const subjectTerms = terms.filter((term) => !GENERIC_QUERY_TERMS.has(term));
+      const queryTermsInAnswer = subjectTerms.filter((term) => answerTerms.includes(term));
+      const answerIsRelevant = queryTermsInAnswer.length >= Math.min(subjectTerms.length, 2) ||
+        intent === "Formule ou méthode" && entry.kind === "formula" && entry.coverage >= minimumCoverage;
+      return entry.coverage >= minimumCoverage &&
+        entry.score >= 5 &&
+        (!subjectTerms.length || answerIsRelevant) &&
+        answerText(answer || entry.text);
+    });
     if (!exactMatch || !terms.length) return { text: noInformationReply(prompt) };
-    const excerpt = answerText(rankSentences(exactMatch, terms, intent)[0] || exactMatch.text);
+    const excerpt = answerText(rankSentences(exactMatch, terms, intent).join(" ") || exactMatch.text);
     return { text: excerpt || noInformationReply(prompt) };
   }
 
@@ -902,9 +1174,117 @@
         gap: 6px;
       }
 
+      .bai-window {
+        background: #f8f9fc;
+        border-color: #dfe3eb;
+        color: #202735;
+        box-shadow: 0 28px 90px rgba(13, 25, 45, 0.3);
+      }
+      .bai-topbar {
+        background: #ffffff;
+        border-bottom-color: #e7e9ef;
+      }
+      .bai-logo {
+        color: #fff;
+        background: linear-gradient(145deg, #5865d8, #4b8acb);
+        box-shadow: 0 5px 16px rgba(73, 105, 204, 0.2);
+      }
+      .bai-name { color: #202735; }
+      .bai-creator, .bai-sender, .bai-hint { color: #697386; }
+      .bai-status {
+        color: #2e6a51;
+        background: #edf7f0;
+        border-color: #d4eadb;
+      }
+      .bai-btn-close, .bai-icon-btn {
+        color: #465064;
+        background: #fff;
+        border-color: #dfe3eb;
+      }
+      .bai-main { background: #fff; }
+      .bai-aside {
+        background: #f3f5f8;
+        border-color: #e4e7ed;
+      }
+      .bai-section-label { color: #677184; }
+      .bai-topic-btn {
+        color: #384255;
+        background: #fff;
+        border-color: #e1e5ec;
+        border-radius: 999px;
+        font-weight: 650;
+      }
+      .bai-topic-btn:hover, .bai-topic-btn:focus-visible {
+        color: #3448a5;
+        background: #f3f5ff;
+        border-color: #b7c0ef;
+      }
+      .bai-branch-select {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 34px 10px 12px;
+        border: 1px solid #dfe3eb;
+        border-radius: 12px;
+        color: #354052;
+        background: #fff;
+        font: inherit;
+        font-size: 0.82rem;
+        outline: none;
+      }
+      .bai-branch-select:focus-visible {
+        border-color: #7885db;
+        box-shadow: 0 0 0 3px rgba(88, 101, 216, 0.12);
+      }
+      .bai-sim-box {
+        color: #596477;
+        background: #eef2fa;
+        border-color: #e0e6f3;
+      }
+      .bai-stream { background: #fff; }
+      .bai-bubble {
+        color: #30394a;
+        background: #f3f5f8;
+        border-color: #e7e9ef;
+        border-radius: 18px 18px 18px 5px;
+      }
+      .bai-row.user .bai-bubble {
+        color: #28334e;
+        background: #eef0ff;
+        border-color: #dfe2fb;
+        border-radius: 18px 18px 5px 18px;
+      }
+      .bai-footer {
+        background: #fff;
+        border-top-color: #e7e9ef;
+      }
+      .bai-input {
+        color: #263044;
+        background: #fff;
+        border-color: #dfe3eb;
+        border-radius: 16px;
+      }
+      .bai-input::placeholder { color: #8790a0; }
+      .bai-send {
+        color: #fff;
+        background: #5865d8;
+        border-radius: 999px;
+      }
+      .bai-send:hover { background: #4855c5; }
+      .bai-staged-item {
+        color: #374156;
+        background: #f3f5f8;
+        border-color: #dfe3eb;
+        overflow-wrap: anywhere;
+      }
+      .bai-row, .bai-row > div:last-child, .bai-bubble { min-width: 0; }
+      .bai-bubble { overflow-wrap: anywhere; word-break: normal; }
+      .bai-bubble mjx-container { max-width: 100%; overflow-x: auto; }
+      .bai-topic-btn:focus-visible, .bai-send:focus-visible, .bai-icon-btn:focus-visible,
+      .bai-btn-close:focus-visible { outline: 3px solid rgba(88, 101, 216, 0.35); outline-offset: 2px; }
+
       @media (max-width: 768px) {
         .bai-backdrop {
-          padding: 2px;
+          padding: 0;
         }
         .bai-window {
           width: 100%;
@@ -913,7 +1293,7 @@
           height: 96dvh;
           max-height: 96dvh;
           min-height: 0;
-          border-radius: 14px;
+          border-radius: 0;
         }
         .bai-topbar {
           flex: 0 0 auto;
@@ -963,7 +1343,7 @@
           gap: 8px;
           width: 100%;
           max-width: 100%;
-          max-height: 70px;
+          max-height: 94px;
           min-width: 0;
           padding: 7px 9px;
           overflow-x: auto;
@@ -976,6 +1356,12 @@
           flex: 0 0 auto;
           white-space: nowrap;
           font-size: 0.62rem;
+        }
+        .bai-branch-select {
+          flex: 0 0 170px;
+          width: 170px;
+          padding: 7px 28px 7px 9px;
+          font-size: 0.72rem;
         }
         .bai-topic-list {
           display: flex;
@@ -991,6 +1377,7 @@
           white-space: nowrap;
           font-size: 0.72rem;
         }
+        .bai-topic-btn, .bai-branch-select { max-width: 72vw; }
         .bai-sim-box {
           display: none;
         }
@@ -1036,6 +1423,7 @@
           padding: 9px 11px;
           resize: vertical;
         }
+        .bai-row > div:last-child { max-width: calc(100% - 42px); }
         .bai-icon-btn {
           order: 1;
           width: 38px;
@@ -1065,9 +1453,10 @@
           font-size: 0.84rem;
         }
         .bai-aside {
-          max-height: 62px;
+          max-height: 90px;
           padding: 5px 7px;
         }
+        .bai-branch-select { flex-basis: 145px; width: 145px; }
       }
     `;
     document.head.appendChild(style);
@@ -1101,6 +1490,10 @@
         <div class="bai-main">
           <aside class="bai-aside">
             <div class="bai-section-label">Contenus de la plateforme</div>
+            <label class="bai-section-label" for="baiBranchSelect">Rechercher dans</label>
+            <select class="bai-branch-select" id="baiBranchSelect" aria-label="Choisir une branche ou tous les contenus">
+              <option value="__auto__">Toutes les branches</option>
+            </select>
             <div class="bai-topic-list">
               <button type="button" class="bai-topic-btn" data-prompt="Quelles sont toutes les branches disponibles sur la plateforme ?">
                 🌿 Toutes les branches
@@ -1156,6 +1549,25 @@
     document.body.appendChild(backdrop);
 
     let staged = [];
+    const branchSelect = document.getElementById("baiBranchSelect");
+    const branchTitles = new Set();
+    document.querySelectorAll(
+      "#branches-grid h1, #branches-grid h2, #branches-grid h3, #branches-grid h4, [data-branch] h1, [data-branch] h2, [data-branch] h3"
+    ).forEach((heading) => {
+      const title = cleanText(heading.textContent);
+      if (title) branchTitles.add(title);
+    });
+    const activeBranch = getActiveBranch();
+    if (activeBranch) branchTitles.add(activeBranch);
+    Array.from(branchTitles).sort((a, b) => a.localeCompare(b, "fr")).forEach((title) => {
+      const option = document.createElement("option");
+      option.value = title;
+      option.textContent = title;
+      branchSelect.appendChild(option);
+    });
+    branchSelect.addEventListener("change", () => {
+      selectedBranch = branchSelect.value;
+    });
 
     function escapeHtml(value) {
       return String(value)
@@ -1163,6 +1575,31 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function formatMessageText(value) {
+      const atom = String.raw`(?:[A-Za-z](?:_[A-Za-z0-9]+)?|[0-9]+(?:[.,][0-9]+)?)`;
+      const product = `${atom}(?:\\s*[×·*/]\\s*${atom})*`;
+      const equation = `${product}\\s*(?:=|≈|≤|≥|≠)\\s*${product}`;
+      const fraction = `${atom}\\s*\\/\\s*${atom}`;
+      const expressionPattern = new RegExp(
+        `(^|[^A-Za-z0-9_$])(${equation}|${fraction})(?=$|[^A-Za-z0-9_$])`,
+        "g"
+      );
+      let html = "";
+      let cursor = 0;
+      let match;
+      while ((match = expressionPattern.exec(value))) {
+        html += escapeHtml(value.slice(cursor, match.index + match[1].length));
+        const tex = match[2]
+          .replace(/([A-Za-z])_([A-Za-z0-9]+)/g, "$1_{$2}")
+          .replace(/([A-Za-z0-9{}]+)\s*\/\s*([A-Za-z0-9{}]+)/g, "\\frac{$1}{$2}")
+          .replace(/[×·]/g, "\\times ");
+        html += `$${tex}$`;
+        cursor = match.index + match[0].length;
+      }
+      html += escapeHtml(value.slice(cursor));
+      return html.replace(/\n/g, "<br>");
     }
 
     function renderStaged() {
@@ -1201,7 +1638,7 @@
 
       const bubble = document.createElement("div");
       bubble.className = "bai-bubble";
-      bubble.innerHTML = `<div>${escapeHtml(text).replace(/\n/g, "<br>")}</div>`;
+      bubble.innerHTML = `<div>${formatMessageText(text)}</div>`;
 
       if (extra.attachments && extra.attachments.length > 0) {
         const tags = document.createElement("div");
@@ -1228,8 +1665,12 @@
       row.appendChild(badge);
       row.appendChild(wrap);
       stream.appendChild(row);
-      if (role === "ai" && typeof window.typesetMathContent === "function") {
+      if (typeof window.typesetMathContent === "function") {
         window.typesetMathContent(row);
+      } else if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise([row]).catch((error) => {
+          console.error("Impossible de mettre en forme les formules de la réponse.", error);
+        });
       }
       stream.scrollTop = stream.scrollHeight;
       return row;
@@ -1258,8 +1699,9 @@
         pendingMessage.remove();
         addMessage("ai", userFacingReply(reply, text));
       } catch (error) {
+        console.error("La recherche dans les contenus de la plateforme a échoué.", error);
         pendingMessage.remove();
-        addMessage("ai", noInformationReply(text));
+        addMessage("ai", "La recherche a rencontré un problème. Réessayez dans un instant.");
       }
     }
 

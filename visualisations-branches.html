@@ -4,17 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#060a13">
+  <meta name="description" content="Simulations scientifiques 3D interactives pour les cours de biologie, chimie et physique.">
   <title>Visualisations scientifiques | Biologiste Omar Benahmed</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="visualisations-branches.css">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="mobile-responsive.css">
 </head>
 <body class="visualisations-page">
   <header class="navbar">
     <a class="logo" href="index.html">Biologiste <span>Omar Benahmed</span></a>
     <nav aria-label="Navigation principale">
-      <a href="index.html#disciplines">Branches</a>
+      <a href="index.html#disciplines">Branches scientifiques</a>
       <a href="index.html#accueil">Accueil</a>
     </nav>
   </header>
@@ -22,37 +23,107 @@
   <main>
     <section class="viz-hero">
       <span class="badge">LABORATOIRE VISUEL INTERACTIF</span>
-      <h1>Visualisations des branches</h1>
-      <p>Explorez les mécanismes, structures et phénomènes étudiés dans les cours, TD, examens, quiz et travaux pratiques. Chaque thème possède une animation dédiée avec lecture, pause et reprise.</p>
+      <h1>Comprendre en trois dimensions</h1>
+      <p>Choisissez une notion des sept branches, lancez sa simulation puis explorez les mécanismes avec les paramètres, la légende et les explications du cours.</p>
       <div class="viz-hero-meta">
-        <span id="viz-branch-count">Branches</span>
-        <span id="viz-concept-count">Simulations</span>
-        <a href="index.html#disciplines">← Retour au portail</a>
+        <span id="viz-branch-count">7 branches</span>
+        <span id="viz-concept-count">Chargement du catalogue…</span>
+        <a href="index.html#disciplines">← Retour aux branches</a>
       </div>
     </section>
 
-    <section class="viz-browser" aria-labelledby="viz-browser-title">
-      <div class="viz-browser-heading">
-        <div>
-          <h2 id="viz-browser-title">Toutes les branches</h2>
-          <p>Choisissez une branche ou recherchez un concept, un cours ou un thème de TD.</p>
+    <section class="viz-workspace" id="catalogue" aria-label="Catalogue et simulation">
+      <aside class="viz-catalog" aria-labelledby="viz-catalog-title">
+        <div class="viz-catalog-heading">
+          <div>
+            <span class="viz-kicker">CATALOGUE SCIENTIFIQUE</span>
+            <h2 id="viz-catalog-title">Branches &amp; thèmes</h2>
+          </div>
+          <label class="viz-search">
+            <span>Rechercher un thème</span>
+            <input id="viz-search-input" type="search" placeholder="Ex. membrane, Carnot, CCM…" autocomplete="off">
+          </label>
         </div>
-        <label class="viz-search">
-          <span>Recherche rapide</span>
-          <input id="viz-search-input" type="search" placeholder="Ex. membrane, Carnot, chromatographie…" autocomplete="off">
-        </label>
-      </div>
+        <div id="viz-filters" class="viz-filters" role="group" aria-label="Filtrer par branche"></div>
+        <div class="viz-catalog-options">
+          <label for="viz-type-filter">Afficher</label>
+          <select id="viz-type-filter">
+            <option value="all">Simulations et théorie</option>
+            <option value="simulation">Simulations 3D</option>
+            <option value="theory">Notions théoriques</option>
+          </select>
+        </div>
+        <p id="viz-results-status" class="viz-results-status" aria-live="polite"></p>
+        <div id="viz-grid" class="viz-grid"></div>
+        <p id="viz-empty" class="viz-empty" hidden>Aucun thème ne correspond à cette recherche.</p>
+      </aside>
 
-      <div class="viz-filters" id="viz-filters" role="group" aria-label="Filtrer par branche"></div>
-      <p id="viz-results-status" class="viz-results-status" aria-live="polite"></p>
-      <div id="viz-grid" class="viz-grid"></div>
-      <p id="viz-empty" class="viz-empty" hidden>Aucun thème ne correspond à cette recherche.</p>
+      <section class="viz-detail" aria-label="Détail de la simulation">
+        <div id="viz-selection-prompt" class="viz-selection-prompt">
+          <span class="viz-prompt-icon" aria-hidden="true">◇</span>
+          <h2>Choisissez un thème à explorer</h2>
+          <p>Les simulations restent en pause jusqu'à votre clic sur <strong>Lancer</strong>. Faites glisser la scène pour orbiter et utilisez la molette ou le pincement pour zoomer.</p>
+        </div>
+        <article id="viz-active" class="viz-active" hidden>
+          <header class="viz-active-header">
+            <div>
+              <span id="viz-active-branch" class="viz-branch-label"></span>
+              <h2 id="viz-active-title"></h2>
+              <p id="viz-active-summary"></p>
+              <p id="viz-active-source" class="viz-active-source"></p>
+            </div>
+            <button id="viz-close" class="viz-close" type="button" aria-label="Fermer la simulation">✕</button>
+          </header>
+
+          <div class="viz-stage-layout">
+            <div class="viz-stage-column">
+              <div id="viz-stage" class="viz-stage" aria-label="Zone de simulation 3D">
+                <p class="viz-stage-placeholder">Sélectionnez un thème pour préparer la scène 3D.</p>
+              </div>
+              <div class="viz-stage-hint">Glisser : orbiter · Molette / pincement : zoomer</div>
+              <div id="viz-controls" class="viz-controls" role="group" aria-label="Commandes de simulation">
+                <button id="viz-launch" class="viz-launch" type="button">▶ Lancer</button>
+                <button id="viz-pause" class="viz-control" type="button" disabled>⏸ Pause</button>
+                <button id="viz-reset" class="viz-control" type="button" disabled>↺ Réinitialiser</button>
+                <label class="viz-range-control" for="viz-speed">
+                  <span>Vitesse <strong id="viz-speed-value">1×</strong></span>
+                  <input id="viz-speed" type="range" min="0.25" max="2" step="0.25" value="1" disabled>
+                </label>
+                <label id="viz-parameter-wrap" class="viz-range-control" for="viz-parameter" hidden>
+                  <span id="viz-parameter-label"></span>
+                  <input id="viz-parameter" type="range">
+                </label>
+              </div>
+              <p id="viz-engine-status" class="viz-engine-status" role="status" aria-live="polite"></p>
+            </div>
+            <aside class="viz-legend-panel">
+              <h3>Légende de la scène</h3>
+              <ul id="viz-legend" class="viz-legend"></ul>
+            </aside>
+          </div>
+
+          <div class="viz-explanations">
+            <section class="viz-explanation-block">
+              <h3>Ce que c'est — Définition &amp; principe</h3>
+              <p id="viz-definition"></p>
+            </section>
+            <section class="viz-explanation-block">
+              <h3>Comment ça marche — Protocole ou mécanisme</h3>
+              <ol id="viz-protocol"></ol>
+            </section>
+            <section class="viz-explanation-block viz-attention">
+              <h3>Points d'attention &amp; erreurs fréquentes</h3>
+              <p id="viz-attention"></p>
+            </section>
+          </div>
+        </article>
+      </section>
     </section>
   </main>
 
   <footer>
-    <p>© 2026 Biologiste Omar Benahmed — Visualisations pédagogiques</p>
+    <p>© 2026 Biologiste Omar Benahmed — Simulations pédagogiques interactives</p>
   </footer>
-  <script src="visualisations-branches.js"></script>
+  <script type="module" src="visualisations-branches.js"></script>
 </body>
 </html>

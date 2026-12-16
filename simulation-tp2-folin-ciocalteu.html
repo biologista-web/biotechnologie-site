@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulation TP2 : Dosage Folin-Ciocalteu & Gamme d'Étalonnage — FSA Nador</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-light: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --blue-folin: #1d4ed8;
+    --success: #22c55e;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #0369a1, #1e3a8a);
+    padding: 20px;
+    text-align: center;
+    border-bottom: 2px solid var(--accent);
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+  header p { margin: 0; color: #e0f2fe; font-size: 0.95rem; }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px;
+    background: #0b1120;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--panel-light);
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+    font-size: 0.9rem;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  .container {
+    max-width: 1150px;
+    margin: 20px auto;
+    padding: 0 15px;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 20px;
+  }
+  @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--panel-light);
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--panel-light);
+    padding-bottom: 8px;
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  button.action-btn {
+    padding: 11px 14px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    transition: 0.2s;
+    font-size: 0.92rem;
+    text-align: left;
+  }
+  button.action-btn:hover { opacity: 0.9; }
+  button.secondary-btn {
+    background: var(--panel-light);
+    color: var(--text);
+  }
+  select, input[type="number"] {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-light);
+    background: #0f172a;
+    color: var(--text);
+    font-size: 0.92rem;
+  }
+  label { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+
+  .info-box {
+    background: rgba(56, 189, 248, 0.1);
+    border-left: 4px solid var(--accent);
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-top: 12px;
+  }
+
+  /* Lab Bench & Micropipette */
+  .bench {
+    background: #0b1120;
+    border-radius: 10px;
+    padding: 20px;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+  .pipette-zone {
+    height: 95px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    position: relative;
+  }
+  .micropipette {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.6s ease-in-out;
+  }
+  .pip-plunger { width: 14px; height: 14px; background: #38bdf8; border-radius: 3px 3px 0 0; }
+  .pip-body {
+    width: 24px; height: 42px; background: #cbd5e1; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    color: #0f172a; font-size: 0.65rem; font-weight: bold;
+  }
+  .pip-tip {
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 28px solid rgba(255,255,255,0.75);
+    position: relative;
+  }
+  .pip-drop {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #38bdf8;
+    position: absolute;
+    bottom: -10px; left: -4px;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.5s;
+  }
+  .pip-active .pip-drop { opacity: 1; transform: translateY(18px); }
+
+  .rack {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 15px 10px 8px;
+    border-bottom: 6px solid #64748b;
+    border-top: 3px solid #475569;
+    border-radius: 6px;
+    background: rgba(30, 41, 59, 0.4);
+    flex-wrap: wrap;
+  }
+  .tube-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 46px;
+  }
+  .tube {
+    width: 26px;
+    height: 115px;
+    border: 2px solid rgba(255,255,255,0.7);
+    border-top: none;
+    border-radius: 0 0 13px 13px;
+    background: rgba(255,255,255,0.04);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    position: relative;
+  }
+  .liquid {
+    width: 100%;
+    height: 0%;
+    transition: height 0.7s ease, background 0.9s ease;
+  }
+  .tube-label {
+    font-size: 0.72rem;
+    font-weight: bold;
+    margin-top: 5px;
+    color: var(--text);
+  }
+  .tube-conc {
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  /* Spectrophotometer */
+  .spectro-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: #0b1120;
+    padding: 20px;
+    border-radius: 10px;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .beam-line {
+    height: 6px;
+    width: 90px;
+    background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e, #3b82f6);
+    border-radius: 3px;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+  }
+  .cuvette {
+    width: 38px;
+    height: 85px;
+    border: 2px solid #cbd5e1;
+    border-top: none;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(255,255,255,0.05);
+  }
+  .cuvette-liq {
+    width: 100%;
+    height: 75%;
+    background: #1d4ed8;
+    transition: background 0.5s;
+  }
+  .lcd-screen {
+    background: #022c22;
+    border: 2px solid #10b981;
+    color: #34d399;
+    font-family: 'Courier New', monospace;
+    padding: 14px 18px;
+    border-radius: 8px;
+    min-width: 210px;
+    font-size: 0.95rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.85rem;
+  }
+  th, td {
+    border: 1px solid var(--panel-light);
+    padding: 7px 9px;
+    text-align: center;
+  }
+  th { background: #0f172a; color: var(--accent); }
+  canvas {
+    background: #0b1120;
+    border-radius: 8px;
+    border: 1px solid var(--panel-light);
+    width: 100%;
+    max-width: 480px;
+    height: 290px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FSA Nador | Techniques d'Analyse — L2 S3 (TP 2)</h1>
+  <p>Simulation Complète : Prélèvement à la Micropipette, Dilutions en Série, Réaction de Folin-Ciocalteu & Dosage Spectrophotométrique</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('prep', this)">1. Solution Mère & Dilutions (Pipette)</button>
+  <button class="tab-btn" onclick="switchTab('folin', this)">2. Réaction Folin-Ciocalteu & λ = 765 nm</button>
+  <button class="tab-btn" onclick="switchTab('courbe', this)">3. Droite d'Étalonnage (AG)</button>
+  <button class="tab-btn" onclick="switchTab('calcul', this)">4. Calcul C & TPC (Extraits de Thé)</button>
+</div>
+
+<div class="container">
+
+  <!-- ONGLET 1 : SOLUTION MÈRE & DILUTIONS EN SÉRIE -->
+  <div id="prep" class="section active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Protocole de Préparation & Prélèvement</h2>
+        <div class="controls">
+          <button class="action-btn" onclick="stepMère()">Étape 1 : Préparer la Solution Mère d'Acide Gallique (8 mg/mL)</button>
+          <button class="action-btn" onclick="stepSolvant()">Étape 2 : Distribuer l'Éthanol / Eau dans les 10 tubes (2 mL)</button>
+          <button class="action-btn" onclick="stepSerialDilution()">Étape 3 : Prélever à la Micropipette & Diluer en série (Tubes 1 → 10)</button>
+          <button class="action-btn secondary-btn" onclick="resetPrep()">Réinitialiser la paillasse</button>
+        </div>
+
+        <div class="info-box" id="prepInfo">
+          <strong>Formule Solution Mère :</strong><br>
+          m = 0,08 g d'acide gallique solide dissous dans V = 10 mL (10 × 10⁻³ L) d'éthanol :<br>
+          <code>C = m / V = 0,08 / (10 × 10⁻³) = 8 g/L = 8 mg/mL</code>.<br>
+          Cliquez sur <strong>Étape 1</strong> pour commencer.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Portoir : Gamme de Dilution en Série (Tubes 1 à 10)</h2>
+        <div class="bench">
+          <div class="pipette-zone">
+            <div class="micropipette" id="pipette1">
+              <div class="pip-plunger"></div>
+              <div class="pip-body" id="pipVol">P1000</div>
+              <div class="pip-tip"><div class="pip-drop"></div></div>
+            </div>
+          </div>
+
+          <div class="rack" id="serialRack"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tableau de la Gamme de Dilution en Série (Facteur 1/2 à chaque transfert)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Numéro de tube</th>
+              <th>Tube 1</th><th>Tube 2</th><th>Tube 3</th><th>Tube 4</th><th>Tube 5</th>
+              <th>Tube 6</th><th>Tube 7</th><th>Tube 8</th><th>Tube 9</th><th>Tube 10</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Volume final (mL)</strong></td>
+              <td>2 mL</td><td>2 mL</td><td>2 mL</td><td>2 mL</td><td>2 mL</td>
+              <td>2 mL</td><td>2 mL</td><td>2 mL</td><td>2 mL</td><td>2 mL</td>
+            </tr>
+            <tr>
+              <td><strong>Masse AG (mg)</strong></td>
+              <td>4 mg</td><td>2 mg</td><td>1 mg</td><td>0,5 mg</td><td>0,25 mg</td>
+              <td>0,125 mg</td><td>0,0625 mg</td><td>0,03125 mg</td><td>0,0156 mg</td><td>0,0078 mg</td>
+            </tr>
+            <tr>
+              <td><strong>Concentration (mg/mL)</strong></td>
+              <td>2</td><td>1</td><td>0,5</td><td>0,25</td><td>0,125</td>
+              <td>0,0625</td><td>0,03125</td><td>0,0156</td><td>0,0078</td><td>0,0039</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET 2 : RÉACTION FOLIN-CIOCALTEU & SPECTROPHOTOMÈTRE -->
+  <div id="folin" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Protocole Réactionnel (Micropipette)</h2>
+        <div class="controls">
+          <button class="action-btn" onclick="folinStep1()">1. Pipeter 100 µL d'échantillon / étalon AG (Blanc à E7)</button>
+          <button class="action-btn" onclick="folinStep2()">2. Ajouter le réactif de Folin-Ciocalteu (500 µL)</button>
+          <button class="action-btn" onclick="folinStep3()">3. Ajouter Na₂CO₃ (alcalinisation) & Incuber à l'obscurité</button>
+          <button class="action-btn secondary-btn" onclick="resetFolin()">Réinitialiser les tubes</button>
+        </div>
+
+        <div class="info-box" id="folinInfo">
+          En milieu alcalin (Na₂CO₃), les composés phénoliques réduisent le réactif phosphotungstique/phosphomolybdique de <strong>Folin-Ciocalteu</strong> (jaune) en un complexe <strong>bleu</strong> dont l'intensité est proportionnelle à la concentration.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Gamme d'Étalonnage Folin-Ciocalteu (Blanc + E1 à E7)</h2>
+        <div class="bench" style="min-height:260px;">
+          <div class="rack" id="folinRack"></div>
+        </div>
+
+        <h2 style="margin-top:18px;">Lecture au Spectrophotomètre (λ = 765 nm)</h2>
+        <div class="controls" style="margin-bottom:12px;">
+          <label>Sélectionner le tube à placer dans la cuve du spectrophotomètre :</label>
+          <select id="spectroSelect" onchange="measureSpectro()">
+            <option value="0">Blanc (0,00 mg/mL)</option>
+            <option value="1">E1 (0,10 mg/mL)</option>
+            <option value="2">E2 (0,20 mg/mL)</option>
+            <option value="3">E3 (0,30 mg/mL)</option>
+            <option value="4">E4 (0,40 mg/mL)</option>
+            <option value="5">E5 (0,60 mg/mL)</option>
+            <option value="6">E6 (0,80 mg/mL)</option>
+            <option value="7">E7 (1,00 mg/mL)</option>
+            <option value="8">Extrait Thé « teneur élevée »</option>
+            <option value="9">Extrait Thé « teneur faible »</option>
+          </select>
+        </div>
+
+        <div class="spectro-box">
+          <div style="text-align:center;">
+            <small>Source Lumineuse</small>
+            <div class="beam-line"></div>
+          </div>
+          <div class="cuvette">
+            <div class="cuvette-liq" id="cuvetteLiq" style="background: rgba(147,197,253,0.25);"></div>
+          </div>
+          <div class="lcd-screen" id="lcdDisplay">
+            λ = 765 nm<br>
+            Tube : Blanc<br>
+            A₇₆₅ = 0.047
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET 3 : DROITE D'ÉTALONNAGE -->
+  <div id="courbe" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Valeurs d'Étalonnage (Acide Gallique)</h2>
+        <p style="font-size:0.85rem; color:var(--muted);">Données simulées d'entraînement (C max = 1,00 mg/mL) :</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Tube</th>
+              <th>AG (mg/mL)</th>
+              <th>Absorbance A₇₆₅</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Blanc</td><td>0,00</td><td>0,047</td></tr>
+            <tr><td>E1</td><td>0,10</td><td>0,161</td></tr>
+            <tr><td>E2</td><td>0,20</td><td>0,266</td></tr>
+            <tr><td>E3</td><td>0,30</td><td>0,382</td></tr>
+            <tr><td>E4</td><td>0,40</td><td>0,491</td></tr>
+            <tr><td>E5</td><td>0,60</td><td>0,707</td></tr>
+            <tr><td>E6</td><td>0,80</td><td>0,925</td></tr>
+            <tr><td>E7</td><td>1,00</td><td>1,148</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Courbe de Régression Linéaire : A = f(C)</h2>
+        <canvas id="calibCanvas" width="480" height="290"></canvas>
+        <div class="info-box">
+          <strong>Équation de la droite :</strong> <code>A = 1,0977 × C + 0,0494</code><br>
+          <strong>Coefficient de détermination :</strong> <code>R² = 0,99996</code> (C en mg/mL)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET 4 : CALCUL C & TPC -->
+  <div id="calcul" class="section">
+    <div class="card">
+      <h2>Application aux Deux Extraits de Thé (Calcul de C et TPC)</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">
+        Conditions opératoires : masse de thé sec <strong>m = 2,00 g</strong> ; volume d'extrait <strong>V = 40,0 mL</strong> ; facteur de dilution <strong>F = 1</strong>.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Paramètre / Formule</th>
+            <th>Extrait Thé « élevée »</th>
+            <th>Extrait Thé « faible »</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Mesures répétées (A1 ; A2 ; A3)</strong></td>
+            <td>0,818 ; 0,825 ; 0,831</td>
+            <td>0,271 ; 0,279 ; 0,283</td>
+          </tr>
+          <tr>
+            <td><strong>Absorbance moyenne (Aₘₒᵧ)</strong></td>
+            <td><strong>0,825</strong></td>
+            <td><strong>0,278</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Concentration C = (Aₘₒᵧ − b) / a</strong> (mg EAG/mL)</td>
+            <td>(0,825 − 0,0494) / 1,0977 ≈ <strong>0,707</strong></td>
+            <td>(0,278 − 0,0494) / 1,0977 ≈ <strong>0,208</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Teneur TPC = (C × V × F) / m</strong> (mg EAG/g MS)</td>
+            <td>0,7066 × 40,0 × 1 / 2,00 ≈ <strong>14,13</strong></td>
+            <td>0,2083 × 40,0 × 1 / 2,00 ≈ <strong>4,17</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-box" style="margin-top:16px;">
+        <strong>Questions courtes & Interprétation :</strong><br>
+        1. <strong>Extrait le plus riche :</strong> Le thé « élevée » (14,13 mg EAG/g MS &gt; 4,17 mg EAG/g MS).<br>
+        2. <strong>Rapport entre les deux teneurs :</strong> 14,13 / 4,17 ≈ <strong>3,4</strong>.<br>
+        3. <strong>Spécificité de Folin-Ciocalteu :</strong> Non, le réactif est réduit par les phénols mais aussi par d'autres réducteurs (vitamine C, certains sucres), d'où l'expression en <strong>équivalents acide gallique (EAG)</strong>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Calculateur Interactif (Entrez vos propres mesures du TP)</h2>
+      <div class="grid-2">
+        <div class="controls">
+          <label>Absorbance moyenne mesurée (Aₘₒᵧ) :</label>
+          <input type="number" id="inAbs" step="0.001" value="0.825">
+          <label>Pente (a) et Ordonnée à l'origine (b) :</label>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="inA" step="0.0001" value="1.0977" placeholder="a">
+            <input type="number" id="inB" step="0.0001" value="0.0494" placeholder="b">
+          </div>
+        </div>
+        <div class="controls">
+          <label>Volume V (mL), Masse m (g), Facteur dilution F :</label>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="inV" step="0.1" value="40.0" placeholder="V (mL)">
+            <input type="number" id="inM" step="0.01" value="2.00" placeholder="m (g)">
+            <input type="number" id="inF" step="1" value="1" placeholder="F">
+          </div>
+          <button class="action-btn" onclick="calcCustom()">Calculer C et TPC</button>
+          <div id="customOut" style="font-weight:bold; color:var(--success); margin-top:4px;">
+            C = 0,707 mg EAG/mL | TPC = 14,13 mg EAG/g MS
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    if (id === 'courbe') drawCalibrationChart();
+  }
+
+  // --- ONGLET 1 : GAMME DE DILUTION EN SÉRIE ---
+  const serialConcs = [2, 1, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.0156, 0.0078, 0.0039];
+  const serialRack = document.getElementById('serialRack');
+
+  function buildSerialRack() {
+    serialRack.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      serialRack.innerHTML += `
+        <div class="tube-wrap">
+          <div class="tube"><div class="liquid" id="sLiq${i}"></div></div>
+          <div class="tube-label">T${i+1}</div>
+          <div class="tube-conc">${serialConcs[i]}</div>
+        </div>`;
+    }
+  }
+  buildSerialRack();
+
+  function stepMère() {
+    document.getElementById('pipVol').textContent = '8 mg/mL';
+    document.getElementById('prepInfo').innerHTML =
+      `<strong>Étape 1 effectuée :</strong> Solution mère d'acide gallique préparée à <strong>8 mg/mL</strong> (0,08 g dans 10 mL d'éthanol). Passez à l'<strong>Étape 2</strong>.`;
+  }
+
+  function stepSolvant() {
+    document.getElementById('pipVol').textContent = '2000 µL';
+    const pip = document.getElementById('pipette1');
+    pip.classList.add('pip-active');
+    for (let i = 0; i < 10; i++) {
+      const liq = document.getElementById('sLiq' + i);
+      liq.style.height = '45%';
+      liq.style.background = 'rgba(226, 232, 240, 0.35)';
+    }
+    setTimeout(() => pip.classList.remove('pip-active'), 700);
+    document.getElementById('prepInfo').innerHTML =
+      '<strong>Étape 2 effectuée :</strong> 2 mL de solvant distribués dans chacun des 10 tubes. Cliquez sur <strong>Étape 3</strong> pour effectuer les prélèvements successifs à la micropipette.';
+  }
+
+  function stepSerialDilution() {
+    const pip = document.getElementById('pipette1');
+    let step = 0;
+    document.getElementById('prepInfo').innerHTML =
+      'Transfert en cours à la micropipette de tube en tube (dilution au 1/2 à chaque étape)...';
+    const timer = setInterval(() => {
+      if (step >= 10) {
+        clearInterval(timer);
+        pip.style.transform = 'translateX(0px)';
+        document.getElementById('prepInfo').innerHTML =
+          `<strong>Dilution en série terminée (Tubes 1 à 10) !</strong> Concentrations obtenues de <strong>2 mg/mL</strong> (Tube 1) jusqu'à <strong>0,0039 mg/mL</strong> (Tube 10).`;
+        return;
+      }
+      const offset = (step - 4.5) * 44;
+      pip.style.transform = `translateX(${offset}px)`;
+      pip.classList.add('pip-active');
+      document.getElementById('pipVol').textContent = serialConcs[step] + '';
+
+      const liq = document.getElementById('sLiq' + step);
+      liq.style.height = '65%';
+      const alpha = Math.max(0.15, 0.95 - step * 0.085);
+      liq.style.background = `rgba(56, 189, 248, ${alpha})`;
+
+      setTimeout(() => pip.classList.remove('pip-active'), 250);
+      step++;
+    }, 380);
+  }
+
+  function resetPrep() {
+    buildSerialRack();
+    document.getElementById('pipVol').textContent = 'P1000';
+    document.getElementById('pipette1').style.transform = 'translateX(0px)';
+  }
+
+  // --- ONGLET 2 : FOLIN-CIOCALTEU & SPECTRO ---
+  const folinTubes = [
+    { name: 'Blanc', conc: '0,00', abs: 0.047, blue: 0.08 },
+    { name: 'E1', conc: '0,10', abs: 0.161, blue: 0.20 },
+    { name: 'E2', conc: '0,20', abs: 0.266, blue: 0.32 },
+    { name: 'E3', conc: '0,30', abs: 0.382, blue: 0.45 },
+    { name: 'E4', conc: '0,40', abs: 0.491, blue: 0.58 },
+    { name: 'E5', conc: '0,60', abs: 0.707, blue: 0.75 },
+    { name: 'E6', conc: '0,80', abs: 0.925, blue: 0.88 },
+    { name: 'E7', conc: '1,00', abs: 1.148, blue: 1.00 },
+    { name: 'Thé +', conc: '0,707', abs: 0.825, blue: 0.82 },
+    { name: 'Thé −', conc: '0,208', abs: 0.278, blue: 0.34 }
+  ];
+
+  function buildFolinRack() {
+    const rack = document.getElementById('folinRack');
+    rack.innerHTML = '';
+    folinTubes.forEach((t, i) => {
+      rack.innerHTML += `
+        <div class="tube-wrap">
+          <div class="tube"><div class="liquid" id="fLiq${i}"></div></div>
+          <div class="tube-label">${t.name}</div>
+          <div class="tube-conc">${t.conc}</div>
+        </div>`;
+    });
+  }
+  buildFolinRack();
+
+  function folinStep1() {
+    folinTubes.forEach((t, i) => {
+      const el = document.getElementById('fLiq' + i);
+      el.style.height = '25%';
+      el.style.background = 'rgba(226, 232, 240, 0.45)';
+    });
+    document.getElementById('folinInfo').innerHTML =
+      '<strong>Étape 1 :</strong> 100 µL de chaque étalon AG (Blanc à E7) et des extraits de thé prélevés à la micropipette.';
+  }
+
+  function folinStep2() {
+    folinTubes.forEach((t, i) => {
+      const el = document.getElementById('fLiq' + i);
+      el.style.height = '50%';
+      el.style.background = '#eab308'; // Réactif de Folin jaune
+    });
+    document.getElementById('folinInfo').innerHTML =
+      '<strong>Étape 2 :</strong> Ajout du réactif de Folin-Ciocalteu (coloration jaune initiale). Ajoutez maintenant le Na₂CO₃ (Étape 3).';
+  }
+
+  function folinStep3() {
+    folinTubes.forEach((t, i) => {
+      const el = document.getElementById('fLiq' + i);
+      el.style.height = '75%';
+      el.style.background = `rgba(29, 78, 216, ${t.blue})`;
+    });
+    document.getElementById('folinInfo').innerHTML =
+      '<strong>Étape 3 :</strong> Après ajout de Na₂CO₃ et incubation, le complexe <strong>bleu</strong> se développe proportionnellement à la teneur en polyphénols ! Testez chaque tube au spectrophotomètre ci-dessous.';
+    measureSpectro();
+  }
+
+  function resetFolin() { buildFolinRack(); }
+
+  function measureSpectro() {
+    const idx = parseInt(document.getElementById('spectroSelect').value);
+    const t = folinTubes[idx];
+    document.getElementById('cuvetteLiq').style.background = `rgba(29, 78, 216, ${t.blue})`;
+    document.getElementById('lcdDisplay').innerHTML =
+      `λ = 765 nm<br>Tube : <strong>${t.name}</strong> (${t.conc} mg/mL)<br>A₇₆₅ = <strong>${t.abs.toFixed(3)}</strong>`;
+  }
+
+  // --- ONGLET 3 : COURBE D'ÉTALONNAGE ---
+  function drawCalibrationChart() {
+    const canvas = document.getElementById('calibCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const padL = 50, padB = 40, padT = 20, padR = 25;
+    const w = canvas.width - padL - padR;
+    const h = canvas.height - padT - padB;
+
+    // Axes
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + h);
+    ctx.lineTo(padL + w, padT + h);
+    ctx.stroke();
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('A (765 nm)', 8, 16);
+    ctx.fillText('Concentration AG (mg/mL)', padL + w/2 - 55, canvas.height - 8);
+
+    // Droite de régression A = 1.0977 * C + 0.0494
+    const maxC = 1.05, maxA = 1.25;
+    const toX = c => padL + (c / maxC) * w;
+    const toY = a => padT + h - (a / maxA) * h;
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(0.0494));
+    ctx.lineTo(toX(1.0), toY(1.0977 * 1.0 + 0.0494));
+    ctx.stroke();
+
+    // Points expérimentaux
+    const pts = [
+      [0.00, 0.047], [0.10, 0.161], [0.20, 0.266], [0.30, 0.382],
+      [0.40, 0.491], [0.60, 0.707], [0.80, 0.925], [1.00, 1.148]
+    ];
+    ctx.fillStyle = '#22c55e';
+    pts.forEach(([c, a]) => {
+      ctx.beginPath();
+      ctx.arc(toX(c), toY(a), 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  // --- ONGLET 4 : CALCULATEUR ---
+  function calcCustom() {
+    const abs = parseFloat(document.getElementById('inAbs').value);
+    const a = parseFloat(document.getElementById('inA').value);
+    const b = parseFloat(document.getElementById('inB').value);
+    const V = parseFloat(document.getElementById('inV').value);
+    const m = parseFloat(document.getElementById('inM').value);
+    const F = parseFloat(document.getElementById('inF').value);
+
+    const C = (abs - b) / a;
+    const TPC = (C * V * F) / m;
+    document.getElementById('customOut').textContent =
+      `C = ${C.toFixed(3)} mg EAG/mL | TPC = ${TPC.toFixed(2)} mg EAG/g MS`;
+  }
+</script>
+
+</body>
+</html>
