@@ -592,9 +592,9 @@
     });
   }
 
-  function mountCourseIntoContainer() {
+  function mountCourseIntoContainer(target) {
     injectStyles();
-    const container = findExplorerContainer();
+    const container = target || findExplorerContainer();
     if (!container) return null;
 
     let courseEl = document.getElementById("bio-glucides-course");
@@ -684,8 +684,16 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
-  window.renderBiochimieGlucides = () => {
+  window.renderBiochimieGlucides = (target) => {
     isCourseOpen = true;
+    if (target) {
+      const mounted = mountCourseIntoContainer(target);
+      if (mounted) {
+        mounted.style.display = "block";
+        mounted.style.visibility = "visible";
+      }
+      return mounted;
+    }
     syncCourseVisibility(true);
   };
   window.hideBiochimieGlucides = () => {

@@ -124,6 +124,48 @@
     },
     {
       branch: "Biochimie",
+      title: "Organisation de Biochimie en 5 axes",
+      tags: ["biochimie", "5 axes", "cinq axes", "branches", "glucides", "acides aminés", "peptides", "protéines", "acides nucléiques"],
+      answer: "La Biochimie est organisée en 5 axes : Glucides, Acides aminés, Peptides, Protéines et Acides nucléiques. Chaque axe propose les sous-sections Cours, TD, Examens et Quiz.",
+      references: ["Navigation Biochimie de la plateforme"]
+    },
+    {
+      branch: "Biochimie",
+      title: "Axe de Biochimie : Glucides",
+      tags: ["biochimie", "glucides", "oses", "osides", "glucose", "fructose", "glucide", "axe"],
+      answer: "L’axe Glucides couvre les oses, les osides, les structures de Fischer et de Haworth, les propriétés chimiques et les exercices. Il possède des sections Cours, TD, Examens et Quiz; le cours complet et les ressources interactives préexistants sont conservés.",
+      references: ["Cours de Biochimie — Glucides"]
+    },
+    {
+      branch: "Biochimie",
+      title: "Axe de Biochimie : Acides aminés",
+      tags: ["biochimie", "acides aminés", "aminoacides", "pHi", "zwitterion", "fischer", "liaison peptidique", "sanger", "edman", "axe"],
+      answer: "L’axe Acides aminés présente leur structure Cα, les codes à trois et une lettre, les classifications, la chiralité et les propriétés optiques, le calcul du pHi, les réactions chimiques, les liaisons peptidiques et le séquençage. Ses sections Cours, TD (10 exercices corrigés), Examens et Quiz sont dédiées.",
+      references: ["Cours de Biochimie — Acides aminés"]
+    },
+    {
+      branch: "Biochimie",
+      title: "Axe de Biochimie : Peptides",
+      tags: ["biochimie", "peptides", "liaison peptidique", "nomenclature", "trypsine", "chymotrypsine", "brcn", "séquençage", "axe"],
+      answer: "L’axe Peptides traite la liaison peptidique, la nomenclature N-terminal vers C-terminal, les propriétés acido-basiques, l’hydrolyse, les coupures par trypsine, chymotrypsine et BrCN, ainsi que des TD, examens et quiz.",
+      references: ["Cours de Biochimie — Peptides"]
+    },
+    {
+      branch: "Biochimie",
+      title: "Axe de Biochimie : Protéines",
+      tags: ["biochimie", "protéines", "structure primaire", "structure secondaire", "tertiaire", "quaternaire", "repliement", "dénaturation", "purification", "dosage", "axe"],
+      answer: "L’axe Protéines couvre les niveaux de structure primaire à quaternaire, le repliement, la dénaturation, la solubilité, la purification et le dosage (A280, Biuret, Bradford, Lowry), avec des cours, TD, examens et quiz.",
+      references: ["Cours de Biochimie — Protéines"]
+    },
+    {
+      branch: "Biochimie",
+      title: "Axe de Biochimie : Acides nucléiques",
+      tags: ["biochimie", "acides nucléiques", "adn", "arn", "nucléotides", "appariement", "absorbance", "température de fusion", "tm", "axe"],
+      answer: "L’axe Acides nucléiques présente nucléosides et nucléotides, ADN et ARN, les appariements complémentaires, les liaisons phosphodiester, l’absorbance UV à 260 nm et la température de fusion Tm, avec des TD, examens et quiz.",
+      references: ["Cours de Biochimie — Acides nucléiques"]
+    },
+    {
+      branch: "Biochimie",
       title: "Définition d’une enzyme",
       tags: ["enzyme", "catalyse", "catalyseur", "réaction", "biochimie"],
       answer: "Une enzyme est un catalyseur biologique qui accélère une réaction en abaissant son énergie d’activation, sans être consommé au cours du bilan de la réaction.",
@@ -1785,13 +1827,6 @@
         el.dataset.baiPlaced = "true";
         const aiBtn = createAiButton();
         el.insertAdjacentElement("afterend", aiBtn);
-
-        const visualisationsBtn = document.createElement("a");
-        visualisationsBtn.className = "bai-hero-btn bai-visualisations-btn";
-        visualisationsBtn.href = "visualisations-branches.html";
-        visualisationsBtn.setAttribute("aria-label", "Ouvrir les visualisations scientifiques de toutes les branches");
-        visualisationsBtn.innerHTML = `<span aria-hidden="true">✦</span><span>Visualisations</span>`;
-        aiBtn.insertAdjacentElement("afterend", visualisationsBtn);
       }
     });
   }

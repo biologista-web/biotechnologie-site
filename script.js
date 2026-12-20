@@ -725,6 +725,435 @@ const disciplinesData = [
     }
 ];
 
+function bioAminoBadgeClass(aa) {
+    if (aa.name === "Proline") return "bio-badge-rose";
+    if (/acide/i.test(aa.family)) return "bio-badge-red";
+    if (/basique/i.test(aa.family)) return "bio-badge-blue";
+    if (/aromatique/i.test(aa.family)) return "bio-badge-violet";
+    if (/soufr/i.test(aa.family)) return "bio-badge-amber";
+    if (/hydroxyl|amide/i.test(aa.family) || /polaire/i.test(aa.polarity)) return "bio-badge-teal";
+    return "bio-badge-green";
+}
+
+function bioAminoStructureSvg(aa) {
+    const isProline = aa.name === "Proline";
+    const sideLabel = isProline
+        ? "R = cycle pyrrolidine relié à N"
+        : `R = ${aa.side}`;
+    const aminoGroup = isProline
+        ? `<path d="M150 61 125 40 102 56 111 82 136 91 150 70" fill="none" stroke="#fbbf24" stroke-width="2.5"/><text x="125" y="42" fill="#5eead4" text-anchor="middle" font-size="12" font-weight="700">N</text>`
+        : `<path d="M123 61H75" stroke="#93c5fd" stroke-width="2.5"/><text x="68" y="66" fill="#5eead4" text-anchor="end" font-size="14" font-weight="700">H₂N</text>`;
+    const sideChain = isProline
+        ? ""
+        : `<path d="M150 66V88" stroke="#93c5fd" stroke-width="2.5"/><text x="150" y="105" fill="#fbbf24" text-anchor="middle" font-size="14" font-weight="700">R</text>`;
+    return `<svg class="bio-aa-structure-svg" viewBox="0 0 300 142" role="img" aria-label="Squelette C alpha et chaîne latérale de ${aa.name}" xmlns="http://www.w3.org/2000/svg"><title>${aa.name} : squelette Cα et chaîne latérale</title><g stroke="#93c5fd" stroke-width="2.5"><path d="M150 57V31M177 61H218"/></g>${aminoGroup}<circle cx="150" cy="61" r="25" fill="#172554" stroke="#38bdf8" stroke-width="2.5"/><text x="150" y="66" fill="#f8fafc" text-anchor="middle" font-size="14" font-weight="700">Cα</text><text x="150" y="24" fill="#e2e8f0" text-anchor="middle" font-size="13">H</text><text x="225" y="66" fill="#fca5a5" font-size="14" font-weight="700">COOH</text>${sideChain}<text x="150" y="133" fill="#cbd5e1" text-anchor="middle" font-size="12">${sideLabel}</text></svg>`;
+}
+
+function bioAminoFamilyDiagramSvg(family) {
+    const isProline = family.id === "proline";
+    const aminoGroup = isProline
+        ? `<path d="M130 53 99 32 73 48 82 77 110 82 130 53" fill="none" stroke="#fbbf24" stroke-width="2.5"/><text x="99" y="34" fill="#5eead4" text-anchor="middle" font-size="12" font-weight="700">N</text>`
+        : `<path d="M108 53H58" stroke="#93c5fd" stroke-width="2.5"/><text x="54" y="58" fill="#5eead4" text-anchor="end" font-size="12" font-weight="700">H₂N</text>`;
+    const sideGroup = isProline
+        ? ""
+        : `<path d="M130 78V91" stroke="#fbbf24" stroke-width="2.5"/><text x="130" y="106" fill="#fbbf24" text-anchor="middle" font-size="12" font-weight="700">R</text>`;
+    const featureMark = {
+        aliphatiques: `<path d="M130 112V120M130 120 114 132M130 120 146 132" fill="none" stroke="#4ade80" stroke-width="2.5"/><circle cx="112" cy="135" r="8" fill="rgba(34,197,94,.2)" stroke="#4ade80"/><circle cx="148" cy="135" r="8" fill="rgba(34,197,94,.2)" stroke="#4ade80"/><text x="130" y="139" fill="#bbf7d0" text-anchor="middle" font-size="9">CH₃</text>`,
+        hydroxyles: `<rect x="108" y="116" width="44" height="22" rx="10" fill="rgba(13,148,136,.2)" stroke="#5eead4"/><text x="130" y="131" fill="#99f6e4" text-anchor="middle" font-size="12" font-weight="700">OH</text>`,
+        soufres: `<circle cx="130" cy="127" r="13" fill="rgba(180,83,9,.2)" stroke="#fbbf24"/><text x="130" y="132" fill="#fde68a" text-anchor="middle" font-size="12" font-weight="700">S</text>`,
+        acides: `<rect x="98" y="116" width="64" height="22" rx="8" fill="rgba(185,28,28,.2)" stroke="#fca5a5"/><text x="130" y="131" fill="#fecaca" text-anchor="middle" font-size="10">COO⁻</text>`,
+        basiques: `<rect x="98" y="116" width="64" height="22" rx="8" fill="rgba(109,40,217,.2)" stroke="#c4b5fd"/><text x="130" y="131" fill="#ddd6fe" text-anchor="middle" font-size="10">NH₃⁺</text>`,
+        amides: `<rect x="96" y="116" width="68" height="22" rx="8" fill="rgba(37,99,235,.2)" stroke="#93c5fd"/><text x="130" y="131" fill="#bfdbfe" text-anchor="middle" font-size="9">CONH₂</text>`,
+        aromatiques: `<path d="M130 111 144 119 144 135 130 143 116 135 116 119Z" fill="rgba(109,40,217,.16)" stroke="#c4b5fd" stroke-width="2"/><text x="130" y="131" fill="#ddd6fe" text-anchor="middle" font-size="10">Ar</text>`
+    }[family.id];
+    const prolineFrame = isProline
+        ? `<path d="M8 12H252V138H8Z" fill="rgba(2,6,23,.55)" stroke="rgba(96,165,250,.32)"/>`
+        : `<rect x="8" y="12" width="244" height="126" rx="12" fill="rgba(2,6,23,.55)" stroke="rgba(96,165,250,.32)"/>`;
+    const alphaCenter = isProline ? { x: 130, y: 53 } : { x: 130, y: 53 };
+    const backbone = `<g stroke="#93c5fd" stroke-width="2.5"><path d="M130 34V27M152 53H181"/></g>`;
+    const labels = `<text x="130" y="23" fill="#e2e8f0" text-anchor="middle" font-size="12">H</text>`;
+    return `<figure class="bio-aa-family-figure"><svg viewBox="0 0 260 150" role="img" aria-label="Schéma du squelette C alpha et du groupement latéral de la famille ${family.title}" xmlns="http://www.w3.org/2000/svg"><title>${family.title} : squelette Cα et groupement latéral</title>${prolineFrame}${backbone}${aminoGroup}<circle cx="${alphaCenter.x}" cy="${alphaCenter.y}" r="22" fill="#172554" stroke="#38bdf8" stroke-width="2.5"/><text x="${alphaCenter.x}" y="${alphaCenter.y + 5}" fill="#f8fafc" text-anchor="middle" font-size="12" font-weight="700">Cα</text>${labels}<text x="183" y="58" fill="#fca5a5" font-size="12" font-weight="700">COOH</text>${sideGroup}${featureMark || ""}</svg></figure>`;
+}
+
+const BIOCHIMIE_AMINO_ACIDS = [
+    { name: "Alanine", code3: "Ala", code1: "A", side: "CH₃", family: "Aliphatique", polarity: "Apolaire", nutrition: "Non essentielle", fate: "Glucogène" },
+    { name: "Arginine", code3: "Arg", code1: "R", side: "(CH₂)₃–NH–C(=NH)–NH₂", family: "Basique", polarity: "Polaire, chargée +", nutrition: "Conditionnellement essentielle", fate: "Glucogène" },
+    { name: "Asparagine", code3: "Asn", code1: "N", side: "CH₂–CONH₂", family: "Amide", polarity: "Polaire neutre", nutrition: "Non essentielle", fate: "Glucogène" },
+    { name: "Aspartate", code3: "Asp", code1: "D", side: "CH₂–COOH", family: "Acide", polarity: "Polaire, chargée −", nutrition: "Non essentielle", fate: "Glucogène" },
+    { name: "Cystéine", code3: "Cys", code1: "C", side: "CH₂–SH", family: "Soufré", polarity: "Polaire neutre", nutrition: "Conditionnellement essentielle", fate: "Glucogène" },
+    { name: "Glutamine", code3: "Gln", code1: "Q", side: "CH₂–CH₂–CONH₂", family: "Amide", polarity: "Polaire neutre", nutrition: "Conditionnellement essentielle", fate: "Glucogène" },
+    { name: "Glutamate", code3: "Glu", code1: "E", side: "CH₂–CH₂–COOH", family: "Acide", polarity: "Polaire, chargée −", nutrition: "Non essentielle", fate: "Glucogène" },
+    { name: "Glycine", code3: "Gly", code1: "G", side: "H", family: "Aliphatique", polarity: "Apolaire (achirale)", nutrition: "Non essentielle", fate: "Glucogène" },
+    { name: "Histidine", code3: "His", code1: "H", side: "CH₂–imidazole", family: "Basique, aromatique", polarity: "Polaire, charge variable", nutrition: "Essentielle", fate: "Glucogène" },
+    { name: "Isoleucine", code3: "Ile", code1: "I", side: "CH(CH₃)–CH₂–CH₃", family: "Aliphatique ramifié (BCAA)", polarity: "Hydrophobe", nutrition: "Essentielle", fate: "Glucogène et cétogène" },
+    { name: "Leucine", code3: "Leu", code1: "L", side: "CH₂–CH(CH₃)₂", family: "Aliphatique ramifié (BCAA)", polarity: "Hydrophobe", nutrition: "Essentielle", fate: "Cétogène" },
+    { name: "Lysine", code3: "Lys", code1: "K", side: "(CH₂)₄–NH₂", family: "Basique", polarity: "Polaire, chargée +", nutrition: "Essentielle", fate: "Cétogène" },
+    { name: "Méthionine", code3: "Met", code1: "M", side: "CH₂–CH₂–S–CH₃", family: "Soufré (thioéther)", polarity: "Hydrophobe", nutrition: "Essentielle", fate: "Glucogène" },
+    { name: "Phénylalanine", code3: "Phe", code1: "F", side: "CH₂–C₆H₅", family: "Aromatique", polarity: "Hydrophobe", nutrition: "Essentielle", fate: "Glucogène et cétogène" },
+    { name: "Proline", code3: "Pro", code1: "P", side: "-(CH₂)₃- (cycle avec N)", family: "Cyclique, α-iminé", polarity: "Apolaire", nutrition: "Non essentielle", fate: "Glucogène" },
+    { name: "Sérine", code3: "Ser", code1: "S", side: "CH₂–OH", family: "Hydroxylé", polarity: "Polaire neutre", nutrition: "Non essentielle", fate: "Glucogène" },
+    { name: "Thréonine", code3: "Thr", code1: "T", side: "CH(OH)–CH₃", family: "Hydroxylé", polarity: "Polaire neutre", nutrition: "Essentielle", fate: "Glucogène et cétogène" },
+    { name: "Tryptophane", code3: "Trp", code1: "W", side: "CH₂–indole", family: "Aromatique", polarity: "Hydrophobe", nutrition: "Essentielle", fate: "Glucogène et cétogène" },
+    { name: "Tyrosine", code3: "Tyr", code1: "Y", side: "CH₂–C₆H₄–OH", family: "Aromatique (phénol)", polarity: "Polaire aromatique", nutrition: "Conditionnellement essentielle", fate: "Glucogène et cétogène" },
+    { name: "Valine", code3: "Val", code1: "V", side: "CH(CH₃)₂", family: "Aliphatique ramifié (BCAA)", polarity: "Hydrophobe", nutrition: "Essentielle", fate: "Glucogène" }
+];
+
+const BIOCHIMIE_AMINO_EXERCISES = [
+    { title: "Exercice 1 — Chiralité, stéréochimie et séries D/L", statement: "Parmi Glycine, Alanine et Thréonine : repérer les carbones asymétriques, donner le nombre de stéréoisomères et rappeler le critère de Fischer pour la série L.", correction: "La glycine (R = H) n’a aucun C* et n’a pas de stéréoisomère. L’alanine possède un C* : 2 énantiomères (L et D). La thréonine en possède deux : 4 stéréoisomères (L-Thr, D-Thr, L-allo-Thr, D-allo-Thr). En Fischer, la série L place –NH₂ à gauche." },
+    { title: "Exercice 2 — Classification des chaînes latérales", statement: "Classer Leucine, Sérine, Cystéine, Glutamate, Lysine et Phénylalanine par nature chimique et polarité.", correction: "Leucine : aliphatique ramifiée, apolaire; Sérine : hydroxylée, polaire non ionisable; Cystéine : soufrée (thiol), polaire; Glutamate : dicarboxylique, acide et chargé négativement; Lysine : basique et chargée positivement; Phénylalanine : aromatique et hydrophobe." },
+    { title: "Exercice 3 — pHi de la valine", statement: "Pour la valine, pKa = 2,32 et pK₂ (NH₃⁺) = 9,62. Calculer le pHi et donner la charge à pH 1, 5,97 et 11.", correction: "pHi = (2,32 + 9,62)/2 = 5,97. La valine passe de Val⁺ à pH 1, au zwitterion Val⁰ à pH 5,97, puis à Val⁻ à pH 11." },
+    { title: "Exercice 4 — pHi de l’acide aspartique", statement: "Pour l’aspartate, pKa = 2,09, pKr = 3,86 et pK₂ = 9,82. Calculer le pHi et justifier le choix des pK.", correction: "Les formes sont A⁺ → A⁰ → A⁻ → A²⁻. La forme neutre est encadrée par pKa et pKr : pHi = (2,09 + 3,86)/2 = 2,98." },
+    { title: "Exercice 5 — pHi de la lysine", statement: "Pour la lysine, pKa = 2,18, pK₂ = 8,95 et pKr = 10,79. Décrire les formes ioniques et calculer le pHi.", correction: "A²⁺ → A⁺ → A⁰ → A⁻. La forme neutre est encadrée par pK₂ et pKr : pHi = (8,95 + 10,79)/2 = 9,87." },
+    { title: "Exercice 6 — Électrophorèse et échange d’anions", statement: "À pH 5, comparer Glu (pHi 3,22) et His (pHi 7,59) : préciser leur charge, leur migration et leur comportement sur une résine échangeuse d’anions.", correction: "Glu : pH > pHi, charge nette négative, migration vers l’anode (+); retenu par la résine échangeuse d’anions chargée + et élué ensuite. His : pH < pHi, charge positive, migration vers la cathode (−); non retenue et éluée en premier." },
+    { title: "Exercice 7 — Échange de cations", statement: "Un mélange contient Asp (pHi 2,98), Gly (5,97), Cys (6,25) et Lys (9,87). Choisir le pH de dépôt et l’ordre d’élution avec un gradient de pH croissant.", correction: "Déposer à pH inférieur au plus petit pHi (par exemple 2,0), afin que tous soient cationiques. L’ordre d’élution selon les pHi croissants est Asp, Gly, Cys, puis Lys." },
+    { title: "Exercice 8 — Courbe de titrage", statement: "Les deux plateaux de demi-neutralisation se trouvent à pH 2,34 et 9,60. Les identifier et calculer le pHi de l’acide aminé neutre.", correction: "Le premier plateau correspond à pKa (α–COOH), le second à pK₂ (α–NH₃⁺); le point d’inflexion central correspond à A⁰. pHi = (2,34 + 9,60)/2 = 5,97." },
+    { title: "Exercice 9 — Réactions d’identification", statement: "Associer : Sanger (FDNB), Edman (PITC), ninhydrine et Biuret aux observations : Cu²⁺ bleu-violet; proline jaune; DNP-AA jaune à 360 nm; PTH-AA récurrent.", correction: "Sanger → DNP-AA jaune à 360 nm; Edman → PTH-AA et séquençage N-terminal récurrent; ninhydrine → violet pour amines primaires et jaune-orangé pour la proline; Biuret → complexe bleu-violet avec Cu²⁺ en milieu alcalin." },
+    { title: "Exercice 10 — Séquençage de Glu–Met–Ser–Lys", statement: "Indiquer les fragments du BrCN et de la trypsine, puis la migration à pH 7 si pHi(Glu–Met) = 3,27 et pHi(Ser–Lys) = 9,97.", correction: "BrCN coupe après Met : Glu–Met et Ser–Lys. La trypsine n’agit pas, Lys étant déjà en C-terminal. À pH 7, Glu–Met est négatif (pH > pHi) et migre vers l’anode; Ser–Lys est positif (pH < pHi) et migre vers la cathode." }
+];
+
+const BIOCHIMIE_AXES = [
+    {
+        id: "glucides", name: "Glucides", summary: "Cours complet existant sur les oses, les osides, leurs structures, leurs propriétés et les exercices.",
+        course: `<section class="bio-lesson-section"><h3>Biochimie structurale : les glucides</h3><p>Le cours détaillé des glucides déjà présent sur le site est conservé à l’identique dans son module dédié.</p><div class="bio-glucides-slot" id="bio-glucides-course-slot"></div></section><section class="bio-lesson-section"><h3>Compléments transversaux préexistants</h3><h4>Glucides et lipides : structures et fonctions</h4><ul><li><strong>Glucides :</strong> oses (aldoses/cétoses, par exemple glucose et fructose), liaisons osidiques, disaccharides (maltose, saccharose, lactose) et polysaccharides (amidon, glycogène, cellulose).</li><li><strong>Lipides :</strong> acides gras saturés ou insaturés cis/trans, triglycérides de réserve, phospholipides membranaires et cholestérol/stéroïdes.</li></ul><h4>Enzymologie et métabolisme énergétique</h4><p>Une enzyme possède un site actif et sa cinétique peut suivre $v_0 = \\frac{V_{\\max}[S]}{K_m + [S]}$. La glycolyse transforme le glucose en deux pyruvates avec production d’ATP et de NADH; le pyruvate alimente ensuite le cycle de Krebs et la phosphorylation oxydative.</p></section>`,
+        td: null,
+        exams: `<h3>Examens — Biochimie : glucides</h3><p>Sujets d’examens et corrigés de biochimie.</p><details class="bio-exam-item"><summary>Sujet d’entraînement : oses et osides</summary><ol><li>Classer glucose, fructose et ribose selon la fonction et le nombre de carbones.</li><li>Comparer maltose, lactose et saccharose selon leur liaison et leur pouvoir réducteur.</li><li>Décrire la cyclisation du glucose et différencier les anomères α et β.</li></ol><p><strong>Éléments de correction :</strong> glucose = aldohexose; fructose = cétohexose; ribose = aldopentose. Maltose et lactose sont réducteurs; le saccharose ne l’est pas, car ses deux carbones anomériques participent à la liaison. α/β diffèrent par la configuration du carbone anomérique.</p></details>`,
+        quiz: [
+            { question: "Le glucose est principalement classé comme :", choices: ["Aldohexose", "Cétohexose", "Aldopentose"], answer: 0 },
+            { question: "Lequel de ces osides est non réducteur ?", choices: ["Maltose", "Lactose", "Saccharose"], answer: 2 },
+            { question: "La cellulose est constituée principalement de :", choices: ["Glucose avec liaisons β(1→4)", "Fructose avec liaisons α(1→2)", "Ribose avec liaisons β(1→5)"], answer: 0 }
+        ]
+    },
+    {
+        id: "acides-amines", name: "Acides aminés", summary: "Les cinq étapes du cours complet : structure et nomenclature, classification, propriétés, pHi, réactions et séquençage.",
+        course: `
+            <header class="bio-aa-hero"><span class="bio-aa-kicker">OMAR BENAHMED BIOLOGISTE • COURS COMPLET</span><h3>Les 20 acides aminés protéinogènes</h3><p>Structures, codes, classifications, propriétés physiques et optiques, pHi, liaison peptidique et séquençage.</p></header>
+            <section class="bio-lesson-section bio-aa-overview tex2jax_ignore" id="bio-aa-overview"><h3>Répertoire illustré — les 20 acides aminés</h3><p>Chaque schéma montre le squelette commun centré sur Cα et la chaîne latérale R propre à l’acide aminé.</p>
+                <div class="bio-table-responsive"><table class="bio-aa-table"><thead><tr><th scope="col">Acide aminé</th><th scope="col">Codes 3 / 1 lettres</th><th scope="col">Squelette Cα et chaîne latérale R</th><th scope="col">Famille et polarité</th><th scope="col">Nutrition / devenir</th></tr></thead><tbody>${BIOCHIMIE_AMINO_ACIDS.map((aa) => {
+                    const badgeClass = bioAminoBadgeClass(aa);
+                    return `<tr><th scope="row">${aa.name}</th><td data-label="Codes 3 / 1 lettres"><span class="bio-code-badge ${badgeClass}">${aa.code3}</span><span class="bio-code-badge bio-code-single ${badgeClass}">${aa.code1}</span></td><td data-label="Structure Cα / chaîne R" class="bio-aa-structure-cell">${bioAminoStructureSvg(aa)}<span class="bio-aa-side-formula">R = ${aa.side}</span></td><td data-label="Famille et polarité"><span class="bio-aa-badge ${badgeClass}">${aa.family}</span><br><span class="bio-aa-muted">${aa.polarity}</span></td><td data-label="Nutrition / devenir">${aa.nutrition}<br><span class="bio-aa-muted">${aa.fate}</span></td></tr>`;
+                }).join("")}</tbody></table></div>
+            </section>
+            <section class="bio-lesson-section" id="bio-aa-step-1"><h3>Étape 1 — Définition, structure générale, nomenclature et exemples</h3>
+                <p>Les acides aminés sont les motifs structuraux de base des protéines. Le carbone α (Cα) porte une fonction carboxyle, une fonction amine (secondaire et cyclique pour la proline), un hydrogène et une chaîne latérale R qui distingue chaque molécule.</p>
+                <figure class="bio-svg-card"><svg viewBox="0 0 520 190" role="img" aria-labelledby="aa-ca-title" xmlns="http://www.w3.org/2000/svg"><title id="aa-ca-title">Structure générale centrée sur le carbone alpha</title><g stroke="#93c5fd" stroke-width="3"><path d="M260 95 260 40M260 95 130 95M260 95 390 95M260 95 260 150"/></g><circle cx="260" cy="95" r="31" fill="#172554" stroke="#38bdf8" stroke-width="3"/><text x="260" y="101" fill="#f8fafc" text-anchor="middle" font-size="18" font-weight="700">Cα</text><text x="260" y="28" fill="#e2e8f0" text-anchor="middle" font-size="17">H</text><text x="115" y="101" fill="#5eead4" text-anchor="end" font-size="17" font-weight="700">H₂N</text><text x="405" y="101" fill="#fca5a5" font-size="17" font-weight="700">COOH</text><text x="260" y="176" fill="#fbbf24" text-anchor="middle" font-size="18" font-weight="700">R</text></svg><figcaption>Structure commune : la chaîne R varie d’un acide aminé à l’autre.</figcaption></figure>
+                <h4>Numérotation officielle des carbones : exemple de la lysine (Lys, K)</h4>
+                <figure class="bio-svg-card"><svg viewBox="0 0 620 150" role="img" aria-labelledby="aa-lys-title" xmlns="http://www.w3.org/2000/svg"><title id="aa-lys-title">Numérotation C1 à C6 de la lysine et lettres grecques</title><g stroke="#60a5fa" stroke-width="3"><path d="M70 78H150M150 78H230M230 78H310M310 78H390M390 78H470M470 78H550"/></g><g fill="#e2e8f0" text-anchor="middle" font-size="15" font-weight="700"><text x="70" y="53">COOH</text><text x="150" y="104">CH(NH₂)</text><text x="230" y="104">CH₂</text><text x="310" y="104">CH₂</text><text x="390" y="104">CH₂</text><text x="470" y="104">CH₂</text><text x="550" y="53" fill="#5eead4">NH₂ ε</text></g><g fill="#fbbf24" text-anchor="middle" font-size="12"><text x="70" y="130">C1</text><text x="150" y="130">C2 · α</text><text x="230" y="130">C3 · β</text><text x="310" y="130">C4 · γ</text><text x="390" y="130">C5 · δ</text><text x="470" y="130">C6 · ε</text></g></svg><figcaption>La numérotation commence au carbone carboxylique : C1, Cα=C2, puis β=C3, γ=C4, δ=C5 et ε=C6. La chaîne de Lys porte quatre –CH₂– avant l’amine ε terminale.</figcaption></figure>
+                <p>Environ 500 acides aminés sont répertoriés dans le vivant, mais 20 sont directement codés et incorporés lors de la traduction. Les autres peuvent résulter de modifications post-traductionnelles (hydroxyproline, hydroxylysine) ou être des intermédiaires métaboliques (ornithine, citrulline, homocystéine, S-adénosylméthionine). La sélénocystéine (Sec, U) est un acide aminé spécial codé dans certains contextes.</p>
+            </section>
+            <section class="bio-lesson-section" id="bio-aa-step-2"><h3>Étape 2 — Classification détaillée des 20 acides aminés</h3><p>La classification considère la structure de R, la polarité et la charge, le devenir catabolique et l’origine alimentaire.</p>
+                <div class="bio-aa-family-grid tex2jax_ignore">${[
+                    { id: "aliphatiques", title: "Aliphatiques / BCAA", badgeClass: "bio-badge-blue", members: [{ name: "Gly", side: "H" }, { name: "Ala", side: "CH₃" }, { name: "Val", side: "CH(CH₃)₂" }, { name: "Leu", side: "CH₂–CH(CH₃)₂" }, { name: "Ile", side: "CH(CH₃)–CH₂–CH₃" }], description: "Glycine est le plus petit résidu et ne possède pas de carbone asymétrique. Valine, leucine et isoleucine sont les BCAA; le document les cite en complémentation sportive et les associe à la réduction de la fatigue centrale, à l’épargne du glycogène et à la stimulation de la synthèse protéique musculaire." },
+                    { id: "hydroxyles", title: "Hydroxylés", badgeClass: "bio-badge-teal", members: [{ name: "Ser", side: "CH₂–OH" }, { name: "Thr", side: "CH(OH)–CH₃" }, { name: "Tyr", side: "CH₂–C₆H₄–OH" }], description: "Sérine et thréonine portent une fonction alcool et sont polaires. La tyrosine porte un phénol et appartient aussi aux aromatiques. La thréonine possède deux carbones asymétriques." },
+                    { id: "soufres", title: "Soufrés", badgeClass: "bio-badge-amber", members: [{ name: "Cys", side: "CH₂–SH" }, { name: "Met", side: "CH₂–CH₂–S–CH₃" }], description: "La cystéine porte un thiol, dont l’oxydation de deux groupes forme un pont disulfure S–S. La méthionine contient un thioéther." },
+                    { id: "acides", title: "Acides / dicarboxyliques", badgeClass: "bio-badge-red", members: [{ name: "Asp", side: "CH₂–COO⁻" }, { name: "Glu", side: "CH₂–CH₂–COO⁻" }], description: "Aspartate et glutamate possèdent une fonction carboxylate supplémentaire et portent une charge négative au pH physiologique." },
+                    { id: "basiques", title: "Basiques / dibasiques", badgeClass: "bio-badge-violet", members: [{ name: "Lys", side: "(CH₂)₄–NH₃⁺" }, { name: "Arg", side: "(CH₂)₃–guanidinium" }, { name: "His", side: "CH₂–imidazole" }], description: "La lysine possède une amine ε, l’arginine un groupement guanidinium et l’histidine un noyau imidazole. Leurs chaînes latérales peuvent être chargées positivement." },
+                    { id: "amides", title: "À fonction amide", badgeClass: "bio-badge-blue", members: [{ name: "Asn", side: "CH₂–CONH₂" }, { name: "Gln", side: "CH₂–CH₂–CONH₂" }], description: "Asparagine et glutamine sont les dérivés amidés de l’aspartate et du glutamate, respectivement." },
+                    { id: "aromatiques", title: "Aromatiques", badgeClass: "bio-badge-violet", members: [{ name: "Phe", side: "CH₂–C₆H₅" }, { name: "Tyr", side: "CH₂–C₆H₄–OH" }, { name: "Trp", side: "CH₂–indole" }], description: "Les noyaux de phénylalanine, tyrosine et tryptophane absorbent dans l’UV. Tyr et Trp contribuent fortement à l’absorbance à 280 nm." },
+                    { id: "proline", title: "α-iminé atypique", badgeClass: "bio-badge-amber", members: [{ name: "Pro", side: "cycle pyrrolidine relié à N" }], description: "La proline est une amine secondaire intégrée à un cycle pyrrolidine rigide, qui impose une contrainte à la conformation spatiale." }
+                ].map((family) => `<article class="bio-aa-family-card"><div class="bio-aa-family-heading"><span class="bio-aa-badge ${family.badgeClass}">${family.title}</span></div>${bioAminoFamilyDiagramSvg(family)}<ul class="bio-aa-family-formulas">${family.members.map((member) => `<li><strong>${member.name}</strong><span>R = ${member.side}</span></li>`).join("")}</ul><p>${family.description}</p></article>`).join("")}</div>
+                <aside class="bio-aa-polarity tex2jax_ignore" aria-label="Résumé de polarité, de devenir catabolique et d'acides aminés essentiels"><h4>Polarité, devenir et origine alimentaire</h4><div class="bio-aa-polarity-grid">
+                    <article class="bio-aa-polarity-item"><h5>Polarité et charge</h5><p><strong>Hydrophobes / apolaires :</strong> Ala, Val, Leu, Ile, Met, Phe, Trp et Pro.</p><p><strong>Polaires neutres :</strong> Ser, Thr, Asn, Gln et Cys.</p><p><strong>Acides :</strong> Asp et Glu. <strong>Basiques :</strong> Arg, Lys et His; leur charge varie avec le pH.</p></article>
+                    <article class="bio-aa-polarity-item"><h5>Devenir catabolique</h5><p><strong>Cétogènes :</strong> Leu et Lys.</p><p><strong>Glucogènes et cétogènes :</strong> Ile, Phe, Thr, Trp et Tyr.</p><p>Les autres sont principalement glucogènes.</p></article>
+                    <article class="bio-aa-polarity-item"><h5>Acides aminés essentiels</h5><p>Chez l’adulte : His, Ile, Leu, Lys, Met, Phe, Thr, Trp et Val.</p></article>
+                </div></aside>
+            </section>
+            <section class="bio-lesson-section" id="bio-aa-step-3"><h3>Étape 3 — Propriétés physiques, optiques et stéréochimie</h3><h4>Solubilité et absorption UV</h4><p>La majorité des acides aminés est soluble dans l’eau et les solvants polaires, et peu soluble dans les solvants apolaires. Les petites chaînes favorisent généralement la solubilité (la glycine est un exemple de petit résidu très soluble); les fonctions –OH, –NH₂ et –COOH peuvent former des liaisons hydrogène. Les acides aminés sont incolores dans le visible et absorbent dans l’UV lointain (&lt;230 nm). Phe absorbe vers 260 nm; Tyr et Trp vers 280 nm, utile pour le dosage des protéines; le tryptophane est fluorescent.</p><h4>Chiralité et projections de Fischer D/L</h4><p>Un carbone asymétrique C* porte quatre substituants différents. La glycine (R=H) est achirale; les 19 autres acides aminés standard ont au moins un C*. Dans la projection de Fischer, la série L place –NH₂ à gauche et correspond aux acides aminés des protéines naturelles; la série D place –NH₂ à droite et se rencontre notamment dans les parois bactériennes et certains peptides antibiotiques.</p>
+                <figure class="bio-svg-card"><svg viewBox="0 0 620 230" role="img" aria-labelledby="aa-fischer-title" xmlns="http://www.w3.org/2000/svg"><title id="aa-fischer-title">Projections de Fischer des séries L et D</title><g stroke="#93c5fd" stroke-width="3"><path d="M150 70V165M110 115H190M430 70V165M390 115H470"/></g><g fill="#e2e8f0" text-anchor="middle" font-size="17" font-weight="700"><text x="150" y="52">COOH</text><text x="150" y="190">R</text><text x="430" y="52">COOH</text><text x="430" y="190">R</text></g><text x="102" y="121" fill="#5eead4" text-anchor="end" font-size="16" font-weight="700">NH₂</text><text x="198" y="121" fill="#fbbf24" font-size="16">H</text><text x="382" y="121" fill="#fbbf24" text-anchor="end" font-size="16">H</text><text x="478" y="121" fill="#5eead4" font-size="16" font-weight="700">NH₂</text><text x="150" y="220" fill="#5eead4" text-anchor="middle" font-size="15" font-weight="700">Série L</text><text x="430" y="220" fill="#60a5fa" text-anchor="middle" font-size="15" font-weight="700">Série D</text></svg><figcaption>Les formes L et D sont des énantiomères en miroir. La lettre D/L ne prédit pas le signe du pouvoir rotatoire.</figcaption></figure>
+                <p>Le nombre de stéréoisomères théoriques est 2ⁿ pour n centres chiraux : alanine (n=1) donne 2 énantiomères; thréonine et isoleucine (n=2) peuvent donner 4 formes (deux paires d’énantiomères et des épimères, dont les formes allo-). Le pouvoir rotatoire dévie la lumière polarisée : dextrogyre (+) vers la droite, lévogyre (−) vers la gauche. Un mélange racémique 50/50 a une rotation nette nulle; D/L et (+)/(−) sont indépendants.</p>
+            </section>
+            <section class="bio-lesson-section" id="bio-aa-step-4"><h3>Étape 4 — Propriétés ioniques, caractère amphotère et pH isoélectrique</h3><p>Les acides aminés sont des ampholytes. En milieu acide, l’amine est protonée (–NH₃⁺); en milieu alcalin, le carboxyle est déprotoné (–COO⁻). À un pH intermédiaire prédomine le zwitterion A⁰, de charge nette nulle. Les pK décrivent les demi-dissociations des groupes α-carboxyle (pKa), α-amine (noté pKb dans le document; pK₂/pKa de –NH₃⁺ dans les conventions usuelles) et, si elle est ionisable, de R (pKᵣ).</p><ul><li>pH &lt; pHi : charge nette positive, migration vers la cathode (−).</li><li>pH &gt; pHi : charge nette négative, migration vers l’anode (+).</li><li>pH = pHi : charge nette nulle, pas de migration nette.</li></ul><p>Plages indicatives : acides aminés neutres 4,8–6,3; acides 2,7–3,2; basiques 7,8–10,8. Le pHi est la moyenne des deux pK qui encadrent la forme neutre.</p>
+                <figure class="bio-svg-card"><svg viewBox="0 0 620 310" role="img" aria-labelledby="aa-titration-title" xmlns="http://www.w3.org/2000/svg"><title id="aa-titration-title">Courbe de titrage de la glycine avec pKa, pHi et pK2</title><g stroke="#64748b" stroke-width="2"><path d="M75 250H555M75 250V35"/></g><path d="M90 225C145 220 165 205 185 170S220 130 260 125 300 120 330 90 370 55 410 50 475 45 535 42" fill="none" stroke="#38bdf8" stroke-width="5"/><g stroke="#5eead4" stroke-dasharray="6 6" stroke-width="2"><path d="M190 250V166"/><path d="M335 250V92"/><path d="M75 168H190"/><path d="M75 90H335"/></g><g fill="#e2e8f0" font-size="14"><text x="28" y="45">pH</text><text x="365" y="285">Équivalents de OH⁻ ajoutés</text><text x="150" y="154">pKa = 2,4</text><text x="285" y="78">pHi = 6,0</text><text x="365" y="40">pK₂ = 9,6</text><text x="100" y="208">A⁺</text><text x="275" y="145">A⁰</text><text x="455" y="75">A⁻</text><text x="65" y="270">0</text><text x="175" y="270">0,5</text><text x="325" y="270">1</text><text x="455" y="270">1,5</text></g><circle cx="260" cy="125" r="6" fill="#fbbf24"/></svg><figcaption>Glycine : les deux plateaux marquent pKa et pK₂; le point central correspond au pHi.</figcaption></figure>
+                <ul><li><strong>Glycine :</strong> pKa=2,4; pK₂=9,6; pHi=(2,4+9,6)/2=6,0; états A⁺ → A⁰ → A⁻.</li><li><strong>Acide glutamique :</strong> pKa=2,19; pKᵣ=4,25; pK₂=9,67; pHi=(2,19+4,25)/2=3,22.</li><li><strong>Histidine :</strong> pKa=1,82; pKᵣ=6,00; pK₂=9,17; pHi=(6,00+9,17)/2=7,59.</li></ul>
+            </section>
+            <section class="bio-lesson-section" id="bio-aa-step-5"><h3>Étape 5 — Propriétés chimiques, liaison peptidique et séquençage</h3><h4>Réactions des fonctions</h4><ul><li><strong>–COOH :</strong> estérification (esters volatils en chromatographie gazeuse et synthèse peptidique), décarboxylation (CO₂ perdu, formation d’amines biologiques) et amidification.</li><li><strong>–NH₂ :</strong> bases de Schiff avec aldéhydes (sauf proline), N-acylation, Sanger (FDNB → DNP-AA jaune à 360 nm; dégradation utilisée pour établir la structure primaire de l’insuline en 1953), Edman (PITC → PTH-AA, retrait récurrent du N-terminal sans détruire le peptide), dansylation (DNS-Cl fluorescent), ninhydrine (violet pour amines primaires; jaune/orange pour proline).</li><li><strong>Chaînes R :</strong> Ser, Thr et Tyr peuvent être phosphorylées/sulfatées; deux thiols de Cys peuvent s’oxyder en pont disulfure S–S.</li></ul><h4>Condensation et géométrie de la liaison peptidique</h4><p>L’α–COOH d’un acide aminé se condense avec l’α–NH₂ du suivant en libérant H₂O. La mésomérie donne à la liaison C–N un caractère de double liaison partielle : elle est plane, rigide et ne tourne pas librement. Six atomes sont coplanaires. Le test du Biuret utilise Cu²⁺ en milieu alcalin et donne une coloration bleue/violette pour les peptides d’au moins quatre résidus.</p>
+                <figure class="bio-svg-card"><svg viewBox="0 0 720 210" role="img" aria-labelledby="aa-peptide-title" xmlns="http://www.w3.org/2000/svg"><title id="aa-peptide-title">Formation de la liaison peptidique et six atomes coplanaires</title><g fill="#e2e8f0" text-anchor="middle" font-size="16" font-weight="700"><text x="130" y="100">H₂N–CH(R₁)–C(=O)–</text><text x="360" y="100">+</text><text x="590" y="100">–NH–CH(R₂)–COOH</text></g><rect x="290" y="74" width="145" height="44" rx="8" fill="rgba(13,148,136,.18)" stroke="#2dd4bf" stroke-width="2"/><text x="362" y="102" fill="#99f6e4" text-anchor="middle" font-size="15" font-weight="700">C(=O)–NH</text><text x="362" y="150" fill="#fbbf24" text-anchor="middle" font-size="14">− H₂O</text><text x="360" y="190" fill="#5eead4" text-anchor="middle" font-size="14">…Cα – C(=O) – N(H) – Cα…  •  liaison plane, rigide, à caractère de double liaison partielle</text></svg><figcaption>Condensation de deux acides aminés : l’amide formée est la liaison peptidique.</figcaption></figure>
+                <h4>Coupures et détermination de séquence</h4><ul><li><strong>Hydrolyse acide totale :</strong> HCl 6 M, 110 °C, 24 h; détruit Trp et convertit Asn/Gln en Asp/Glu + NH₃.</li><li><strong>Bromure de cyanogène (BrCN) :</strong> coupe du côté C-terminal de Met.</li><li><strong>Trypsine :</strong> coupe après Lys ou Arg, sauf si le résidu suivant est Pro.</li><li><strong>Chymotrypsine :</strong> coupe après Phe, Trp ou Tyr, sauf si le résidu suivant est Pro.</li></ul><p><strong>Exemple :</strong> la trypsine donne Trp–Val, Gly–Arg et Phe–Ala–Lys; la chymotrypsine donne Ala–Lys–Trp, Gly–Arg–Phe et Val. Séquence : Nt–Gly–Arg–Phe–Ala–Lys–Trp–Val–Ct.</p>
+            </section>`,
+        td: `<h3>Travaux dirigés — 10 exercices corrigés sur les acides aminés</h3><p>Chaque exercice reprend l’énoncé et son corrigé; dépliez la correction après avoir tenté le calcul.</p>${BIOCHIMIE_AMINO_EXERCISES.map((exercise) => `<details class="bio-exam-item"><summary>${exercise.title}</summary><p><strong>Énoncé :</strong> ${exercise.statement}</p><p><strong>Corrigé :</strong> ${exercise.correction}</p></details>`).join("")}`,
+        exams: `<h3>Examens — Acides aminés</h3><p>Sujets de révision répartis par compétences; les corrigés sont accessibles après chaque sujet.</p><details class="bio-exam-item"><summary>Sujet 1 — Classification, stéréochimie et pHi</summary><ol><li>Associer codes à trois et une lettre pour Gly, Asp, Glu, Trp, Lys et His.</li><li>Comparer les chaînes R de Cys, Met, Asp, Lys et Phe.</li><li>Calculer le pHi de Glu (2,19; 4,25; 9,67) et Lys (2,18; 8,95; 10,79).</li><li>Donner la charge d’un acide aminé à pH inférieur et supérieur à son pHi.</li></ol><p><strong>Corrigé :</strong> Glu pHi=(2,19+4,25)/2=3,22; Lys pHi=(8,95+10,79)/2=9,87. En dessous du pHi la charge nette est positive; au-dessus elle est négative. Cys est thiol, Met thioéther, Asp acide, Lys basique et Phe aromatique hydrophobe.</p></details><details class="bio-exam-item"><summary>Sujet 2 — Réactions, peptides et séquençage</summary><ol><li>Expliquer la réaction du Biuret et la liaison peptidique.</li><li>Indiquer les spécificités de BrCN, trypsine et chymotrypsine.</li><li>Déduire la séquence à partir de fragments complémentaires.</li></ol><p><strong>Corrigé :</strong> la liaison résulte d’une condensation COOH/NH₂ avec perte d’eau; elle est plane et rigide. BrCN coupe après Met; trypsine après Lys/Arg sauf avant Pro; chymotrypsine après Phe/Trp/Tyr sauf avant Pro.</p></details>`,
+        quiz: [
+            { question: "Quel code à une lettre représente le tryptophane ?", choices: ["T", "W", "Y"], answer: 1 },
+            { question: "À pH inférieur au pHi, la charge nette d’un acide aminé est généralement :", choices: ["Positive", "Nulle", "Négative"], answer: 0 },
+            { question: "La trypsine coupe préférentiellement après :", choices: ["Phe et Tyr", "Lys et Arg", "Met uniquement"], answer: 1 },
+            { question: "La glycine est achirale car :", choices: ["Elle porte deux hydrogènes sur Cα", "Elle possède un cycle", "Elle est chargée en permanence"], answer: 0 },
+            { question: "Le BrCN coupe du côté C-terminal de :", choices: ["Lysine", "Méthionine", "Glycine"], answer: 1 }
+        ]
+    },
+    {
+        id: "peptides", name: "Peptides", summary: "Liaison peptidique, nomenclature des séquences, ionisation, hydrolyse et coupures spécifiques.",
+        course: `<section class="bio-lesson-section"><h3>Liaison peptidique et nomenclature</h3><p>Un peptide est une chaîne d’acides aminés reliés par des liaisons amide. La convention écrit la séquence du N-terminal libre vers le C-terminal libre. Les résidus se nomment avec le suffixe « -yl », sauf le dernier : Gly–Ala–Ser se lit glycyl-alanyl-sérine. Une chaîne courte est appelée oligopeptide; les chaînes longues constituent des polypeptides.</p><h4>Planarité, conformation et interactions</h4><p>La liaison C–N peptidique a un caractère partiel de double liaison et reste plane; la rotation est surtout permise autour des liaisons N–Cα (φ) et Cα–C (ψ). Les angles φ/ψ et les chaînes latérales déterminent la conformation. Les formes cis sont rares (plus fréquentes avant Proline); la conformation trans prédomine.</p></section><section class="bio-lesson-section"><h3>Propriétés acido-basiques et coupures</h3><p>Les extrémités N-terminales, C-terminales et les chaînes latérales ionisables déterminent le pHi et la charge nette. Les résidus acides (Asp/Glu), basiques (Lys/Arg/His) et le pH du milieu gouvernent la migration et les interactions électrostatiques.</p><ul><li><strong>Trypsine :</strong> coupe après Lys/Arg, sauf avant Pro.</li><li><strong>Chymotrypsine :</strong> coupe après Phe/Trp/Tyr, sauf avant Pro.</li><li><strong>BrCN :</strong> coupe après Met.</li><li><strong>Hydrolyse acide :</strong> rompt globalement les liaisons peptidiques; Trp est détruit et Asn/Gln sont désamidés.</li></ul><p>Les fragments de plusieurs digestions spécifiques se recouvrent pour établir l’ordre des résidus. Edman identifie successivement l’extrémité N-terminale.</p></section>`,
+        td: `<h3>TD — Peptides</h3><details class="bio-exam-item"><summary>Exercice 1 — Nomenclature et charge</summary><p>Nommer Ala–Gly–Lys dans le sens N→C et discuter qualitativement sa charge à pH 2 puis à pH 12.</p><p><strong>Corrigé :</strong> alanyl-glycyl-lysine. À pH très acide, les extrémités et groupes ionisables sont protonés; à pH très alcalin, ils sont déprotonés. La charge exacte demande les pK de chaque groupe ionisable.</p></details><details class="bio-exam-item"><summary>Exercice 2 — Carte de coupure</summary><p>Pour Ala–Lys–Gly–Phe–Arg–Pro–Met, donner les coupures théoriques de trypsine, chymotrypsine et BrCN.</p><p><strong>Corrigé :</strong> trypsine coupe après Lys et après Arg seulement si le résidu suivant n’est pas Pro; chymotrypsine après Phe (ici suivi d’Arg); BrCN après Met si un résidu suit. Respecter les exceptions avant Pro.</p></details>`,
+        exams: `<h3>Examens — Peptides</h3><details class="bio-exam-item"><summary>Sujet — Séquençage par fragments</summary><p>Un peptide donne des fragments chevauchants après traitement par trypsine, chymotrypsine et BrCN. Expliquer comment reconstituer la séquence et préciser la contribution de l’analyse des extrémités.</p><p><strong>Correction :</strong> classer chaque fragment par enzyme, respecter les positions de coupure et les exceptions avant Pro, puis superposer les séquences communes. Une analyse N-terminale (Edman) et l’identification du C-terminal lèvent l’ambiguïté d’orientation.</p></details>`,
+        quiz: [
+            { question: "Dans quelle direction écrit-on conventionnellement une séquence peptidique ?", choices: ["C-terminal vers N-terminal", "N-terminal vers C-terminal", "Du résidu le plus lourd au plus léger"], answer: 1 },
+            { question: "Quelle enzyme coupe après les résidus aromatiques ?", choices: ["Chymotrypsine", "Trypsine", "Amylase"], answer: 0 },
+            { question: "La liaison peptidique est plane principalement à cause :", choices: ["De la charge du carbone α", "De sa résonance et de son caractère partiel de double liaison", "De la présence obligatoire de proline"], answer: 1 }
+        ]
+    },
+    {
+        id: "proteines", name: "Protéines", summary: "Organisation primaire à quaternaire, repliement, dénaturation, propriétés, purification et dosage.",
+        course: `<section class="bio-lesson-section"><h3>Niveaux de structure</h3><ol><li><strong>Primaire :</strong> ordre des acides aminés et ponts disulfure éventuels.</li><li><strong>Secondaire :</strong> hélice α et feuillet β stabilisés par liaisons hydrogène entre les groupements du squelette.</li><li><strong>Tertiaire :</strong> repliement tridimensionnel d’une chaîne, stabilisé par interactions hydrophobes, liaisons H, interactions ioniques, Van der Waals et ponts disulfure.</li><li><strong>Quaternaire :</strong> association de plusieurs sous-unités polypeptidiques.</li></ol><h4>Repliement et dénaturation</h4><p>La séquence et l’environnement orientent le repliement vers un état fonctionnel; les chaperonnes limitent les agrégations et favorisent l’acquisition de la conformation. La chaleur, les pH extrêmes, solvants, détergents ou agents chaotropes peuvent déstabiliser les interactions et dénaturer la protéine. La structure primaire est généralement conservée lors d’une dénaturation non hydrolytique; l’activité peut être perdue et l’agrégation devenir irréversible.</p></section><section class="bio-lesson-section"><h3>Propriétés, purification et dosage</h3><p>La solubilité dépend du pH, de la force ionique, de la température et de la composition en acides aminés. Au pHi, la charge nette est minimale et la solubilité peut diminuer. Les protéines sont amphotères, absorbent dans l’UV (notamment Tyr/Trp à 280 nm) et peuvent précipiter par relargage salin.</p><ul><li><strong>Purification :</strong> centrifugation différentielle, précipitation au sulfate d’ammonium, dialyse, chromatographie d’exclusion, échange d’ions, affinité et électrophorèse.</li><li><strong>Dosage :</strong> A₂₈₀ estime les protéines riches en aromatiques; Biuret détecte les liaisons peptidiques; Bradford (Coomassie) et Lowry sont des méthodes colorimétriques étalonnées avec une gamme de référence.</li></ul><p>Comparer les résultats à un blanc et à une courbe d’étalonnage; tenir compte de toute dilution.</p></section><section class="bio-lesson-section"><h3>Complément préexistant : enzymologie et métabolisme</h3><p>Les enzymes possèdent un site actif. Dans le modèle de Michaelis-Menten : $v_0 = \\frac{V_{\\max}[S]}{K_m+[S]}$; $K_m$ est la concentration en substrat pour laquelle $v_0=V_{\\max}/2$ dans les conditions du modèle. La glycolyse cytosolique forme deux pyruvates, de l’ATP et du NADH; le cycle de Krebs et la phosphorylation oxydative complètent le métabolisme énergétique.</p></section>`,
+        td: `<h3>TD — Protéines</h3><details class="bio-exam-item"><summary>Exercice 1 — Niveaux structuraux</summary><p>Associer une hélice α, l’ordre des résidus, une association de sous-unités et le repliement global à leur niveau structural.</p><p><strong>Corrigé :</strong> hélice α = secondaire; ordre des résidus = primaire; repliement d’une chaîne = tertiaire; association de sous-unités = quaternaire.</p></details><details class="bio-exam-item"><summary>Exercice 2 — Dosage par étalonnage</summary><p>Une solution diluée donne une absorbance située dans la gamme étalon. Décrire les étapes pour obtenir la concentration de l’échantillon initial.</p><p><strong>Corrigé :</strong> établir la droite d’étalonnage, interpoler la concentration de la solution mesurée, multiplier par le facteur de dilution et rapporter l’incertitude ainsi que la méthode utilisée.</p></details>`,
+        exams: `<h3>Examens — Protéines</h3><details class="bio-exam-item"><summary>Sujet — Structure, dénaturation et purification</summary><p>Décrire les quatre niveaux de structure, expliquer une dénaturation thermique et proposer une stratégie pour isoler une protéine d’un extrait complexe puis la doser.</p><p><strong>Correction :</strong> définir chaque niveau; la chaleur perturbe les interactions non covalentes et peut faire perdre l’activité sans rompre la séquence; clarifier l’extrait, fractionner par solubilité ou chromatographie selon charge/taille/affinité, vérifier la pureté par électrophorèse et doser par méthode adaptée avec étalonnage.</p></details>`,
+        quiz: [
+            { question: "Les liaisons hydrogène du squelette stabilisent surtout :", choices: ["La structure secondaire", "La structure primaire", "La séquence génétique"], answer: 0 },
+            { question: "Une protéine est souvent la moins soluble autour de :", choices: ["Son pHi", "pH 7 uniquement", "Son pKa le plus élevé"], answer: 0 },
+            { question: "Quel dosage exploite l’absorbance des résidus aromatiques ?", choices: ["A₂₈₀", "Biuret uniquement", "Ninhydrine"], answer: 0 }
+        ]
+    },
+    {
+        id: "acides-nucleiques", name: "Acides nucléiques", summary: "Nucléotides, ADN, ARN, complémentarité, absorbance UV, dénaturation et température de fusion.",
+        course: `<section class="bio-lesson-section"><h3>Nucléotides et nucléosides</h3><p>Un nucléotide comprend une base azotée, un pentose et un ou plusieurs phosphates; base + sucre sans phosphate = nucléoside. Les bases puriques sont A et G; les pyrimidiques sont C, T et U. Le ribose est présent dans l’ARN; le désoxyribose dans l’ADN. Les nucléotides sont reliés par des liaisons phosphodiester 3′–5′, donnant un squelette sucre-phosphate orienté.</p><h4>ADN et ARN</h4><p>L’ADN est généralement une double hélice formée de deux brins antiparallèles et complémentaires : A s’apparie avec T (2 liaisons hydrogène) et G avec C (3). L’ARN utilise U à la place de T; il est souvent simple brin mais peut se replier en structures secondaires. Les principales formes fonctionnelles comprennent ARNm, ARNt et ARNr.</p><h4>Propriétés spectrales et thermiques</h4><p>Les bases absorbent à 260 nm. La dénaturation des doubles brins augmente l’absorbance à 260 nm (effet hyperchrome). La température de fusion Tm dépend de la longueur, de la teneur en GC, de la force ionique et de la séquence; les paires G≡C contribuent généralement à une Tm plus élevée. Le refroidissement peut permettre la renaturation si les brins complémentaires et des conditions adaptées sont présents.</p><div class="bio-formula-highlight">ADN : A = T, G ≡ C • ARN : A = U, G ≡ C • Tm augmente avec la fraction GC à longueur et conditions comparables</div></section>`,
+        td: `<h3>TD — Acides nucléiques</h3><details class="bio-exam-item"><summary>Exercice 1 — Complémentarité</summary><p>Écrire le brin complémentaire antiparallèle de 5′–ATGCCGTA–3′.</p><p><strong>Corrigé :</strong> 3′–TACGGCAT–5′. Écrit dans le sens 5′→3′, le brin complémentaire inversé est 5′–TACGGCAT–3′.</p></details><details class="bio-exam-item"><summary>Exercice 2 — Composition en bases</summary><p>Un ADN bicaténaire contient 20 % de A. Déterminer les proportions de T, G et C.</p><p><strong>Corrigé :</strong> A=T=20 %; les 60 % restants sont répartis également entre G et C : 30 % chacun.</p></details><details class="bio-exam-item"><summary>Exercice 3 — Dénaturation</summary><p>Expliquer l’effet hyperchrome et citer deux facteurs qui modifient la Tm.</p><p><strong>Corrigé :</strong> la séparation des brins expose les bases et augmente l’absorbance à 260 nm. La teneur GC, la longueur, la séquence et la force ionique influencent la Tm.</p></details>`,
+        exams: `<h3>Examens — Acides nucléiques</h3><details class="bio-exam-item"><summary>Sujet — Nucléotides, appariement et propriétés</summary><ol><li>Comparer nucléoside et nucléotide; distinguer purines et pyrimidines.</li><li>Écrire le complémentaire d’un fragment donné en indiquant les polarités.</li><li>Interpréter une augmentation d’absorbance à 260 nm pendant la fusion.</li><li>Prédire l’effet d’une augmentation de la fraction GC sur Tm.</li></ol><p><strong>Correction :</strong> nucléotide = nucléoside + phosphate; A/G sont purines et C/T/U pyrimidines. Les brins sont complémentaires et antiparallèles. L’absorbance augmente à la dénaturation (effet hyperchrome); à conditions comparables, plus de GC tend à élever Tm.</p></details>`,
+        quiz: [
+            { question: "Quelle base remplace la thymine dans l’ARN ?", choices: ["Uracile", "Cytosine", "Guanine"], answer: 0 },
+            { question: "Quelle paire de bases forme trois liaisons hydrogène ?", choices: ["A–T", "G–C", "A–U"], answer: 1 },
+            { question: "Les acides nucléiques absorbent principalement dans l’UV autour de :", choices: ["280 nm", "260 nm", "450 nm"], answer: 1 },
+            { question: "Les deux brins d’ADN sont généralement :", choices: ["Parallèles et identiques", "Antiparallèles et complémentaires", "Sans orientation"], answer: 1 }
+        ]
+    }
+];
+
+function injectBiochimieNavigationStyles() {
+    if (document.getElementById("biochimie-navigation-styles")) return;
+    const style = document.createElement("style");
+    style.id = "biochimie-navigation-styles";
+    style.textContent = `
+        #biochimie-hub-screen, #biochimie-section-view { width:100%; min-width:0; max-width:1140px; margin:20px auto 30px; color:#f8fafc; }
+        .bio-axis-grid, .bio-section-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:16px; }
+        .bio-axis-card, .bio-section-card { width:100%; min-width:0; padding:22px; border-radius:16px; text-align:left; color:#f8fafc; background:linear-gradient(180deg,rgba(30,58,138,.46),rgba(15,23,42,.94)); border:1px solid rgba(96,165,250,.34); cursor:pointer; transition:transform .18s ease,border-color .18s ease,background .18s ease; }
+        .bio-axis-card:hover, .bio-section-card:hover, .bio-axis-card:focus-visible, .bio-section-card:focus-visible { transform:translateY(-2px); border-color:#38bdf8; background:linear-gradient(180deg,rgba(30,64,175,.55),rgba(15,23,42,.98)); outline:none; }
+        .bio-axis-card h3, .bio-section-card h3 { margin:5px 0 8px; color:#f8fafc; }
+        .bio-axis-card p, .bio-section-card p { margin:0; color:#cbd5e1; line-height:1.55; }
+        .bio-card-kicker { color:#60a5fa; font-weight:800; letter-spacing:.1em; font-size:.72rem; }
+        .bio-navtrail { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 18px; color:#94a3b8; font-size:.9rem; }
+        .bio-navtrail button, .bio-nav-back { border:1px solid rgba(96,165,250,.36); border-radius:9px; padding:8px 12px; color:#dbeafe; background:rgba(30,41,59,.86); cursor:pointer; }
+        .bio-navtrail button:hover, .bio-nav-back:hover { border-color:#38bdf8; color:#fff; }
+        .bio-section-panel { min-width:0; width:100%; padding:clamp(14px,3vw,24px); border:1px solid rgba(96,165,250,.3); border-radius:16px; background:rgba(15,23,42,.92); }
+        .bio-section-panel > h2 { margin:0 0 8px; color:#f8fafc; }
+        .bio-course-content { min-width:0; color:#e2e8f0; line-height:1.7; overflow-wrap:anywhere; }
+        .bio-course-content .bio-lesson-section { margin:18px 0; padding:clamp(14px,2.4vw,22px); border:1px solid rgba(96,165,250,.18); border-radius:14px; background:rgba(15,23,42,.66); }
+        .bio-course-content .bio-lesson-section h3 { color:#7dd3fc; margin:0 0 12px; border-bottom:1px solid rgba(56,189,248,.2); padding-bottom:7px; }
+        .bio-course-content h4 { color:#f8fafc; margin:15px 0 7px; }
+        .bio-course-content ul, .bio-course-content ol { padding-left:22px; }
+        .bio-table-responsive { width:100%; max-width:100%; overflow-x:auto; margin:14px 0; border:1px solid rgba(56,189,248,.28); border-radius:12px; -webkit-overflow-scrolling:touch; }
+        .bio-aa-table { width:100%; min-width:690px; border-collapse:collapse; background:rgba(2,6,23,.54); }
+        .bio-aa-table th, .bio-aa-table td { padding:9px 10px; text-align:left; border-bottom:1px solid rgba(148,163,184,.15); vertical-align:top; }
+        .bio-aa-table thead th { background:rgba(30,64,175,.58); color:#dbeafe; }
+        .bio-aa-table tbody th { color:#f8fafc; }
+        .bio-aa-table code { color:#5eead4; background:rgba(20,184,166,.12); border-radius:5px; padding:2px 5px; white-space:nowrap; }
+        .bio-code-badge, .bio-aa-badge { display:inline-block; padding:3px 8px; margin:2px; border-radius:999px; color:#bfdbfe; background:rgba(37,99,235,.25); border:1px solid rgba(96,165,250,.35); font-weight:800; font-size:.78rem; }
+        .bio-code-single { color:#99f6e4; background:rgba(13,148,136,.2); border-color:rgba(45,212,191,.36); }
+        .bio-aa-muted { color:#94a3b8; font-size:.88rem; }
+        .bio-aa-hero { padding:20px; margin-bottom:16px; border-radius:14px; border:1px solid rgba(96,165,250,.35); background:linear-gradient(135deg,rgba(30,64,175,.35),rgba(15,23,42,.94)); }
+        .bio-aa-hero h3 { margin:4px 0; color:#fff; font-size:1.45rem; }
+        .bio-aa-hero p { margin:0; color:#cbd5e1; }
+        .bio-aa-kicker { font-size:.72rem; color:#7dd3fc; letter-spacing:.1em; font-weight:800; }
+        .bio-aa-family-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); gap:12px; margin:14px 0; }
+        .bio-aa-family-grid article { min-width:0; padding:14px; border-radius:11px; background:rgba(30,41,59,.64); border:1px solid rgba(148,163,184,.15); }
+        .bio-aa-family-grid p { margin:7px 0 0; }
+        .bio-badge-blue { color:#bfdbfe; background:rgba(37,99,235,.22); }
+        .bio-badge-teal { color:#99f6e4; background:rgba(13,148,136,.2); }
+        .bio-badge-amber { color:#fde68a; background:rgba(180,83,9,.2); }
+        .bio-badge-red { color:#fecaca; background:rgba(185,28,28,.2); }
+        .bio-badge-violet { color:#ddd6fe; background:rgba(109,40,217,.2); }
+        .bio-badge-green { color:#bbf7d0; background:rgba(22,163,74,.2); border-color:rgba(74,222,128,.32); }
+        .bio-badge-rose { color:#fbcfe8; background:rgba(190,24,93,.2); border-color:rgba(244,114,182,.3); }
+        .bio-svg-card { margin:14px 0; padding:12px; max-width:100%; text-align:center; border-radius:12px; background:rgba(2,6,23,.58); border:1px solid rgba(96,165,250,.24); }
+        .bio-svg-card svg { display:block; width:100%; max-width:720px; height:auto; margin:auto; }
+        .bio-svg-card figcaption { margin-top:8px; color:#cbd5e1; font-size:.86rem; }
+        .bio-formula-highlight { padding:12px; text-align:center; border-radius:9px; color:#a5f3fc; background:rgba(8,145,178,.14); border:1px solid rgba(34,211,238,.25); }
+        .bio-exam-item { margin:12px 0; padding:14px; border:1px solid rgba(96,165,250,.25); border-radius:11px; background:rgba(30,41,59,.58); }
+        .bio-exam-item summary { color:#bfdbfe; font-weight:700; cursor:pointer; }
+        .bio-quiz-question { margin:14px 0; padding:15px; border:1px solid rgba(96,165,250,.25); border-radius:12px; background:rgba(30,41,59,.6); }
+        .bio-quiz-question fieldset { border:0; padding:0; margin:0; }
+        .bio-quiz-question legend { margin-bottom:9px; font-weight:700; color:#f8fafc; }
+        .bio-quiz-option { display:flex; align-items:flex-start; gap:8px; padding:5px 0; color:#dbeafe; }
+        .bio-quiz-option input { margin-top:5px; accent-color:#38bdf8; }
+        .bio-quiz-check { margin-top:10px; padding:8px 12px; border:1px solid rgba(56,189,248,.45); border-radius:8px; color:#e0f2fe; background:rgba(30,64,175,.35); cursor:pointer; }
+        .bio-quiz-feedback { min-height:1.4em; margin:8px 0 0; font-weight:700; }
+        @media(max-width:600px) { .bio-axis-card,.bio-section-card { padding:17px; } .bio-navtrail { align-items:flex-start; } }
+    `;
+    document.head.appendChild(style);
+}
+
+function mountBiochimieBranch() {
+    injectBiochimieNavigationStyles();
+    clearSimTimers();
+
+    const explorer = document.getElementById("explorateur");
+    const title = document.getElementById("exp-title");
+    const video = document.getElementById("video-area");
+    const axes = document.getElementById("axes-list");
+    const detailTitle = document.getElementById("detail-title");
+    const summary = document.getElementById("axe-summary-section");
+    const description = document.getElementById("exp-desc");
+    const videoStage = video && video.closest(".video-stage");
+    const contentPanel = axes && axes.closest(".content-panel");
+    [description, videoStage, contentPanel, summary].forEach((el) => {
+        if (el) el.style.display = "none";
+    });
+    if (video) {
+        const player = video.querySelector("video");
+        if (player) player.pause();
+    }
+
+    let hub = document.getElementById("biochimie-hub-screen");
+    if (!hub) {
+        hub = document.createElement("div");
+        hub.id = "biochimie-hub-screen";
+        title.parentElement.insertAdjacentElement("afterend", hub);
+    }
+    let sectionView = document.getElementById("biochimie-section-view");
+    if (!sectionView) {
+        sectionView = document.createElement("div");
+        sectionView.id = "biochimie-section-view";
+        hub.insertAdjacentElement("afterend", sectionView);
+    }
+    hub.style.display = "block";
+    sectionView.style.display = "none";
+    sectionView.innerHTML = "";
+
+    const hideGlucidesCourse = () => {
+        if (typeof window.hideBiochimieGlucides === "function") {
+            window.hideBiochimieGlucides();
+        }
+    };
+    const breadcrumb = (axis, section) => `
+        <nav class="bio-navtrail" aria-label="Fil d’Ariane Biochimie">
+            ${axis ? `<button type="button" data-bio-back="axes">Biochimie (5 axes)</button><span aria-hidden="true">›</span><button type="button" data-bio-back="sections">${axis.name}</button>` : `<span aria-current="page">Biochimie (5 axes)</span>`}
+            ${section ? `<span aria-hidden="true">›</span><span aria-current="page">${section}</span>` : ""}
+        </nav>`;
+
+    const showAxes = () => {
+        hideGlucidesCourse();
+        sectionView.style.display = "none";
+        sectionView.innerHTML = "";
+        hub.style.display = "block";
+        hub.innerHTML = `
+            ${breadcrumb(null, null)}
+            <h3>Choisissez un axe de Biochimie</h3>
+            <p style="color:#cbd5e1;margin:0 0 18px;">Chaque axe rassemble son Cours, ses TD, ses Examens et son Quiz.</p>
+            <div class="bio-axis-grid">${BIOCHIMIE_AXES.map((axis, index) => `
+                <button type="button" class="bio-axis-card" data-bio-axis="${axis.id}">
+                    <span class="bio-card-kicker">AXE ${String(index + 1).padStart(2, "0")}</span>
+                    <h3>${axis.name}</h3><p>${axis.summary}</p>
+                </button>`).join("")}</div>
+            <button type="button" class="bio-nav-back" data-bio-back="disciplines" style="margin-top:18px;">← Retour aux disciplines</button>
+        `;
+        hub.querySelectorAll("[data-bio-axis]").forEach((card) => {
+            card.addEventListener("click", () => showSections(card.dataset.bioAxis));
+        });
+        hub.querySelector('[data-bio-back="disciplines"]').addEventListener("click", closeExplorer);
+    };
+
+    const showQuiz = (axis) => axis.quiz.map((item, index) => {
+        const groupName = `bioquiz-${axis.id}-${index}`;
+        return `
+            <section class="bio-quiz-question">
+                <fieldset><legend>${index + 1}. ${item.question}</legend>
+                    ${item.choices.map((choice, choiceIndex) => `
+                        <label class="bio-quiz-option"><input type="radio" name="${groupName}" value="${choiceIndex}"><span>${choice}</span></label>
+                    `).join("")}
+                </fieldset>
+                <button type="button" class="bio-quiz-check" data-bio-quiz="${index}">Vérifier</button>
+                <p class="bio-quiz-feedback" id="${groupName}-feedback" aria-live="polite"></p>
+            </section>`;
+    }).join("");
+
+    const showSections = (axisId) => {
+        const axis = BIOCHIMIE_AXES.find((item) => item.id === axisId);
+        if (!axis) return;
+        hideGlucidesCourse();
+        sectionView.style.display = "none";
+        sectionView.innerHTML = "";
+        hub.style.display = "block";
+        hub.innerHTML = `
+            ${breadcrumb(axis, null)}
+            <h3>${axis.name} — choisissez une sous-section</h3>
+            <p style="color:#cbd5e1;margin:0 0 18px;">Accédez aux ressources dédiées à cet axe.</p>
+            <div class="bio-section-grid">
+                ${[["cours", "Cours", "Notions, schémas et rappels structurés."], ["td", "TD", "Exercices d’application et corrigés."], ["examens", "Examens", "Sujets de révision avec éléments de correction."], ["quiz", "Quiz", "Questions interactives pour s’autoévaluer."]].map(([id, label, description], index) => `
+                    <button type="button" class="bio-section-card" data-bio-section="${id}">
+                        <span class="bio-card-kicker">SECTION ${String(index + 1).padStart(2, "0")}</span>
+                        <h3>${label}</h3><p>${description}</p>
+                    </button>`).join("")}
+            </div>
+            <button type="button" class="bio-nav-back" data-bio-back="axes" style="margin-top:18px;">← Retour à Biochimie (5 axes)</button>
+        `;
+        hub.querySelectorAll("[data-bio-section]").forEach((card) => {
+            card.addEventListener("click", () => showSection(axis, card.dataset.bioSection));
+        });
+        hub.querySelector('[data-bio-back="axes"]').addEventListener("click", showAxes);
+    };
+
+    const showSection = (axis, section) => {
+        hideGlucidesCourse();
+        hub.style.display = "none";
+        sectionView.style.display = "block";
+        const label = section === "td" ? "TD" : section === "examens" ? "Examens" : section === "quiz" ? "Quiz" : "Cours";
+        let content = "";
+
+        if (axis.id === "glucides" && section === "td") {
+            const src = "td_glucides_svi_s3_100ex.html";
+            content = `<h2>Travaux Dirigés — Glucides (100 Exercices Interactifs)</h2><p>La série d’exercices existante est conservée.</p><div class="bio-table-responsive"><iframe src="${src}" title="Travaux Dirigés — Glucides (100 Exercices Interactifs)" style="display:block;width:100%;height:880px;border:0;border-radius:12px;background:#f8fafc;" loading="lazy"></iframe></div><a href="${src}" target="_blank" rel="noopener">Ouvrir les TD en plein écran ↗</a>`;
+        } else if (axis.id === "glucides" && section === "quiz") {
+            const src = "quiz_glucides_svi_s3_100q.html";
+            content = `<h2>Quiz — Biochimie Structurale : Les Glucides (100 Questions)</h2><p>Le quiz interactif existant est conservé.</p><div class="bio-table-responsive"><iframe src="${src}" title="Quiz — Biochimie Structurale : Les Glucides (100 Questions)" style="display:block;width:100%;height:880px;border:0;border-radius:12px;background:#f8fafc;" loading="lazy"></iframe></div><a href="${src}" target="_blank" rel="noopener">Ouvrir le quiz en plein écran ↗</a>`;
+        } else if (section === "cours") {
+            content = axis.course;
+        } else if (section === "td") {
+            content = axis.td || `<h2>TD — ${axis.name}</h2><p>Exercices corrigés dédiés à cet axe.</p>`;
+        } else if (section === "examens") {
+            content = axis.exams;
+        } else {
+            content = `<h2>Quiz interactif — ${axis.name}</h2><p>Sélectionnez une réponse pour chaque question, puis vérifiez-la.</p>${showQuiz(axis)}`;
+        }
+
+        sectionView.innerHTML = `
+            <div class="bio-section-panel">
+                ${breadcrumb(axis, label)}
+                <button type="button" class="bio-nav-back" data-bio-back="sections" style="margin-bottom:16px;">← Retour aux sections de ${axis.name}</button>
+                <div class="bio-course-content">${content}</div>
+            </div>`;
+        sectionView.querySelectorAll(".bio-svg-card").forEach((figure) => figure.classList.add("tex2jax_ignore"));
+        sectionView.querySelector('[data-bio-back="axes"]').addEventListener("click", showAxes);
+        sectionView.querySelectorAll('[data-bio-back="sections"]').forEach((button) => {
+            button.addEventListener("click", () => showSections(axis.id));
+        });
+
+        if (axis.id === "glucides" && section === "cours") {
+            const slot = sectionView.querySelector("#bio-glucides-course-slot");
+            if (slot && typeof window.renderBiochimieGlucides === "function") {
+                window.renderBiochimieGlucides(slot);
+            }
+        }
+        sectionView.querySelectorAll("[data-bio-quiz]").forEach((button) => {
+            button.addEventListener("click", () => {
+                const questionIndex = Number(button.dataset.bioQuiz);
+                const question = axis.quiz[questionIndex];
+                const groupName = `bioquiz-${axis.id}-${questionIndex}`;
+                const selected = sectionView.querySelector(`input[name="${groupName}"]:checked`);
+                const feedback = sectionView.querySelector(`#${groupName}-feedback`);
+                if (!selected) {
+                    feedback.textContent = "Choisissez une réponse avant de vérifier.";
+                    feedback.style.color = "#fbbf24";
+                    return;
+                }
+                const correct = Number(selected.value) === question.answer;
+                feedback.textContent = correct ? "Bonne réponse !" : `Réponse incorrecte. Réponse attendue : ${question.choices[question.answer]}.`;
+                feedback.style.color = correct ? "#5eead4" : "#fca5a5";
+            });
+        });
+        if (typeof window.typesetMathContent === "function") {
+            window.typesetMathContent(sectionView);
+        }
+    };
+
+    showAxes();
+}
+
 const grid = document.getElementById("branches-grid");
 let currentBranch = null;
 
@@ -777,6 +1206,11 @@ function openExplorer(branch) {
         btn.onclick = () => selectAxe(index, btn);
         axesList.appendChild(btn);
     });
+
+    if (branch.id === "biochimie") {
+        mountBiochimieBranch();
+        return;
+    }
 
     if (branch.axes.length > 0 && axesList.firstChild) {
         selectAxe(0, axesList.firstChild);
